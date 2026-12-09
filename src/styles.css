@@ -872,3 +872,21 @@ textarea.input { resize: none; }
 .checkin-pop { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); }
 
 .date-unsure { display: flex; align-items: center; color: var(--muted); font-weight: 700; }
+
+/* ---------------- thumb glide & scrub (v1.7) ---------------- */
+.tabbar { touch-action: none; -webkit-user-select: none; user-select: none; }
+.segmented, .mood-row, .quick-grid, .add-grid, .chips, .more-grid, .glow-grid { touch-action: pan-y; }
+.tab, .segmented button, .mood-row button, .quick, .chip, .more-tile, .glow-grid button {
+  transition: scale 260ms var(--spring), translate 260ms var(--spring), background 200ms, color 200ms; -webkit-tap-highlight-color: transparent; }
+/* bottom bar: dock-style lens that follows the thumb */
+.tabbar.gliding .tab { scale: var(--mag, 1); translate: 0 var(--lift, 0px); transition: scale 90ms ease-out, translate 90ms ease-out; }
+.tabbar.gliding .tab.under-thumb { color: var(--text); }
+.tabbar.gliding .tab.under-thumb .ico { color: var(--accent); }
+.tabbar.gliding .tab.under-thumb::before { content: ''; position: absolute; inset: 2px 4px; border-radius: 20px; z-index: -1;
+  background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* everything else: whatever is under the finger grows a little */
+.gliding .under-thumb:not(.tab) { scale: 1.12; position: relative; z-index: 2; }
+.gliding .chip.under-thumb, .gliding .segmented button.under-thumb { scale: 1.1; }
+.gliding .more-tile.under-thumb { scale: 1.05; }
+.mood-row.gliding .under-thumb { scale: 1.3; }
+.segmented.gliding button.under-thumb { color: var(--text); }
