@@ -2,6 +2,20 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.17.0-alpha · Safer required doses, smoother app, tidier More
+_2026-12-09_
+
+- Required medicines no longer say "due" before any dose is logged. Instead a calm card asks you to log the last dose with the time it was really given, so the next one is worked out properly.
+- Logging a required dose before it's due now shows a clear "Not due yet" warning with the due time and when it was last given. You have to hold the button to log it anyway.
+- The medicine form shows when that medicine was last logged at the top, and the first-ever log reminds you to use the real time it was given.
+- If you share by file swap, the dose form reminds you that your partner's doses only appear after you swap.
+- Required-dose reminders are worked out from the dose's actual time (so a dose logged after the fact won't set the next reminder too late), and say to check nobody else has given it.
+- Today's required-dose alert shows when it was last given, and its button says Log dose instead of Give.
+- Smoother: the low-stock glow, the moon's breathing, live-timer pulses and the overdue-dose glow were redrawing their whole card about 60 times a second. They now run on the graphics chip only, which cut idle redraws from ~70 a second to ~4.
+- The moving background updates in small steps and freezes the moment your finger touches the screen, so swipes start smoothly. Background bookkeeping for file swaps waits for a quiet moment.
+- Settings has moved off the top of Today. It lives in More.
+- More is now a tidy settings-style list: your child at the top, then Trackers (Nappy, Moments and the rest, marked "in bar" if they're in the bottom bar), Help & sharing, and App (Settings, What's new, Check for updates).
+
 ## 0.16.2-alpha · Tidier top & feed form
 _2026-12-09_
 

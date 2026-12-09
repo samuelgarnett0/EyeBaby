@@ -5,7 +5,8 @@ import { fmtTime, fmtDur, fmtDateTime, fmtDay, toLocalInput, fromLocalInput, unt
 import { haptic, scheduleReminder, notifyNow, scheduleDaily, cancelReminder, resizeImage } from '../lib/native.js';
 import { Card, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, Segmented, Toggle, useNow, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
-import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus } from '../lib/meds.js';
+import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus, earlyDoseWarning } from '../lib/meds.js';
+import { getSyncStatus } from '../lib/sync.js';
 
 const cap = (x) => String(x || '').replace(/^\p{L}/u, (c) => c.toUpperCase());
 const MED_COLORS = ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fda4af', '#5eead4', '#fdba74'];
@@ -27,6 +28,8 @@ export const medsForChild = (s, childId = s.baby.id, { stopped = false } = {}) =
 export const stoppedMedsForChild = (s, childId = s.baby.id) => medsForChild(s, childId, { stopped: true }).filter((m) => m.stopped);
 
 /** Doses for any child: the active one lives at the top level, others in profiles. */
+const swapPartners = () => { try { return JSON.parse(localStorage.getItem('everycoo:swap-meta') || '{}').partners || {}; } catch { return {}; } };
+
 export function childDoses(s, id) { return id === s.baby.id ? s.doses : s.profiles[id]?.doses || []; }
 
 function forNames(med) {
@@ -62,7 +65,7 @@ export function scheduleMedTimes(med) {
   if (!s.settings.medReminders || med.stopped) return;
   const req = med.kind === 'required';
   (med.schedule || []).forEach((hhmm, i) => scheduleDaily(`sched-${med.id}-${i}`, hhmm,
-    req ? `⚠️ ${med.name} is due now` : `${med.name} due 💊`,
+    req ? `${med.name} due for ${forNames(med)}` : `${med.name} due 💊`,
     `${req ? 'Required dose' : 'Scheduled dose'} for ${forNames(med)} at ${hhmm}. Check it hasn't already been given, then log it.`));
 }
 
@@ -75,8 +78,11 @@ export function scheduleAfterDose(med) {
   const who = s.baby.name || 'baby';
   if (med.kind === 'required') {
     if (med.schedule?.length) return; // daily scheduled reminders already cover it
-    const due = Date.now() + (med.minGapH || 24) * HOUR;
-    scheduleReminder(key, due, `⚠️ ${med.name} due now for ${who}`, `This is a required medicine. Give the next dose and log it in everycoo.`);
+    // work it out from the latest logged dose (which may have been logged after the fact), not from "now"
+    const r = requiredStatus(med, s.doses, Date.now());
+    const due = r?.dueAt;
+    if (!due || due < Date.now()) return;
+    scheduleReminder(key, due, `${med.name} due for ${who}`, `Required dose due at ${fmtTime(due)}. Check nobody else has given it yet, then log it in everycoo.`);
     scheduleReminder(`${key}-late`, due + 30 * MIN, `⚠️ ${med.name} still not logged`, `${who}'s required dose was due 30 minutes ago.`);
     return;
   }
@@ -137,7 +143,13 @@ function DoseForm({ medId, initial, close }) {
   useEffect(() => { if (!initial && med) { setDose(med.dose || ''); setBottle('same'); } }, [mid]);
   if (!meds.length) return <Empty icon="💊" text="Add a medicine first." action={<Btn onClick={() => { close(); openMedEditor(); }}>Add medicine</Btn>} />;
   if (!med) return null;
-  const warnings = doseWarnings(med, s.meds, doses, t, initial?.id);
+  let warnings = doseWarnings(med, s.meds, doses, t, initial?.id);
+  const early = earlyDoseWarning(med, doses, t, initial?.id);
+  if (early) warnings.splice(0, warnings.length, ...warnings.filter((w) => w.title !== 'Too soon for another dose'));
+  if (early) warnings.unshift({ level: 'danger', title: 'Not due yet', text: `The next ${med.name} dose is due at ${fmtTime(early.dueAt)} (${until(early.dueAt)}${t > Date.now() + MIN ? ' after this time' : ''}).${early.last ? ` Last given ${fmtDateTime(early.last)}.` : ''} Giving it now could mean an extra dose.` });
+  const lastDose = doses.filter((d) => d.medId === med.id && d.id !== initial?.id).sort((a, b) => b.t - a.t)[0];
+  const firstEver = !initial && !lastDose;
+  const partnerByFile = !initial && Object.keys(swapPartners()).length > 0 && !['synced', 'syncing'].includes(getSyncStatus().state);
   const danger = warnings.some((w) => w.level === 'danger');
   const tracking = med.stock?.track;
   const amt = parseDose(dose) || 0;
@@ -204,6 +216,11 @@ function DoseForm({ medId, initial, close }) {
           {med.photo && <span class="muted">tap the photo to check it's the right bottle</span>}
         </div>
       </div>
+      {!initial && (lastDose
+        ? <div class="last-given"><Icon name="clock" size={18} /><span>Last logged <b>{fmtDateTime(lastDose.t)}</b> · {ago(lastDose.t)}{lastDose.dose ? ` · ${fmtDoseAmt(med, lastDose.dose)}` : ''}</span></div>
+        : <div class="last-given none"><Icon name="clock" size={18} /><span>No {med.name} doses logged yet.</span></div>)}
+      {firstEver && med.kind === 'required' && <div class="alert info pop-in"><Icon name="alert" size={20} /><div><b>Logging the first one?</b><p>If a dose was already given earlier, set the time below to when it was given (not now) so the next dose is worked out from it.</p></div></div>}
+      {partnerByFile && <p class="muted small">Doses your partner gave only show here after you swap updates. If unsure, ask them first.</p>}
       <Field label="Time given">
         <div class="row gap">
           <input class="input" type="datetime-local" value={toLocalInput(t)} onInput={(e) => { const v = fromLocalInput(e.currentTarget.value); if (v) setT(v); }} />
@@ -456,7 +473,7 @@ export function MedCard({ med, compact, delay = 0 }) {
   const req = requiredStatus(med, s.doses, Math.max(now, Date.now()));
   const kids = childList(s);
   const others = kids.filter((k) => k.id !== s.baby.id && medsForChild(s, k.id).some((m) => m.id === med.id));
-  const reqTxt = req && (req.state === 'overdue' ? `Overdue – was due ${req.dueAt ? fmtTime(req.dueAt) : ''} (${ago(req.dueAt)})` : req.state === 'due' ? (req.never ? 'Required – no doses logged yet' : `Due now (${fmtTime(req.dueAt)})`) : req.dueAt ? `Next required dose ${fmtTime(req.dueAt)} (${until(req.dueAt)})` : null);
+  const reqTxt = req && (req.state === 'overdue' ? `Overdue – was due ${req.dueAt ? fmtTime(req.dueAt) : ''} (${ago(req.dueAt)})` : req.state === 'due' ? `Due now (${fmtTime(req.dueAt)})` : req.state === 'start' ? 'No doses logged yet – log the last one given to start the timer' : req.dueAt ? `Next required dose ${fmtTime(req.dueAt)} (${until(req.dueAt)})` : null);
   return (
     <Card class={`med-card ${st.safeNow ? '' : 'locked'} ${info?.low ? 'low' : ''} ${req ? `required req-${req.state}` : ''}`} delay={delay}>
       <div class="med-top" onClick={() => !compact && openMedEditor(med)}>

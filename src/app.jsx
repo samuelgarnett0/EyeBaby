@@ -13,7 +13,7 @@ import { SleepScreen } from './screens/Sleep.jsx';
 import { HealthScreen } from './screens/Health.jsx';
 import { MilestonesScreen } from './screens/Milestones.jsx';
 import { NappyScreen } from './screens/Nappy.jsx';
-import { Onboarding, openSettings } from './screens/Settings.jsx';
+import { Onboarding } from './screens/Settings.jsx';
 import { openChildren, Avatar } from './screens/Children.jsx';
 import { fmtAge } from './lib/format.js';
 import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
@@ -96,10 +96,24 @@ export function App() {
     const on = () => {
       if (root.dataset.scrolling !== '1') root.dataset.scrolling = '1';
       clearTimeout(t);
-      t = setTimeout(() => { root.dataset.scrolling = '0'; }, 250);
+      t = setTimeout(() => { root.dataset.scrolling = '0'; }, 400);
     };
-    document.addEventListener('scroll', on, { capture: true, passive: true });
-    return () => { clearTimeout(t); document.removeEventListener('scroll', on, { capture: true }); };
+    // a finger on the glass freezes it straight away, so a swipe starts on a still background
+    let down = false;
+    const touch = () => { down = true; clearTimeout(t); if (root.dataset.scrolling !== '1') root.dataset.scrolling = '1'; };
+    const lift = () => { down = false; on(); };
+    const on2 = () => { if (!down) on(); };
+    document.addEventListener('scroll', on2, { capture: true, passive: true });
+    document.addEventListener('touchstart', touch, { capture: true, passive: true });
+    document.addEventListener('touchend', lift, { capture: true, passive: true });
+    document.addEventListener('touchcancel', lift, { capture: true, passive: true });
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('scroll', on2, { capture: true });
+      document.removeEventListener('touchstart', touch, { capture: true });
+      document.removeEventListener('touchend', lift, { capture: true });
+      document.removeEventListener('touchcancel', lift, { capture: true });
+    };
   }, []);
   // Header hides while scrolling down and slides back in as soon as you scroll up.
   useEffect(() => {
@@ -195,7 +209,6 @@ function TopBar({ onTop }) {
           {baby.birth && <span class="age-pill">{fmtAge(baby.birth)}</span>}
         </button>
         <button type="button" class="tb-space" aria-label="Back to top" onClick={onTop} />
-        <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
       </div>
     </div>
   );

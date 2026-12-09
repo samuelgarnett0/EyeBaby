@@ -38,7 +38,8 @@ function slotsFor(med, at) {
  * For a required medicine: is a dose due or overdue for this child right now?
  * - With scheduled times: each time today must have a dose given from 2 h before it (or since the previous slot).
  * - Without: due again `minGapH` after the last dose (e.g. once a day = 24 h).
- * Returns { state: 'ok' | 'soon' | 'due' | 'overdue', dueAt, nextAt }
+ * Returns { state: 'start' | 'ok' | 'soon' | 'due' | 'overdue', dueAt, nextAt, last }
+ * 'start' = an unscheduled required medicine with no doses logged yet (we don't know when it's due).
  */
 export function requiredStatus(med, doses, now = Date.now()) {
   if (med.kind !== 'required') return null;
@@ -58,13 +59,28 @@ export function requiredStatus(med, doses, now = Date.now()) {
     // the next slot that hasn't already been given early (e.g. the 15:30 dose given at 14:00)
     const upcoming = [...slotsFor(med, now), ...slotsFor(med, now + DAY), ...slotsFor(med, now + 2 * DAY)]
       .find((x) => x > now + 15 * MIN && !mine.some((d) => d.t >= x - EARLY && d.t <= now + 10 * MIN));
-    if (missed != null) return { state: now > missed + GRACE ? 'overdue' : 'due', dueAt: missed, nextAt: upcoming };
-    return { state: upcoming && upcoming - now < HOUR ? 'soon' : 'ok', dueAt: upcoming, nextAt: upcoming };
+    if (missed != null) return { state: now > missed + GRACE ? 'overdue' : 'due', dueAt: missed, nextAt: upcoming, last: mine[0]?.t };
+    return { state: upcoming && upcoming - now < HOUR ? 'soon' : 'ok', dueAt: upcoming, nextAt: upcoming, last: mine[0]?.t };
   }
   const last = mine[0];
-  if (!last) return { state: 'due', dueAt: null, nextAt: null, never: true };
+  // Nothing logged yet: we can't know when it's due, so never claim it is. Ask for the last dose instead.
+  if (!last) return { state: 'start', dueAt: null, nextAt: null, never: true };
   const dueAt = last.t + (med.minGapH || 24) * HOUR;
-  if (now >= dueAt + GRACE) return { state: 'overdue', dueAt, nextAt: dueAt };
-  if (now >= dueAt) return { state: 'due', dueAt, nextAt: dueAt };
-  return { state: dueAt - now < HOUR ? 'soon' : 'ok', dueAt, nextAt: dueAt };
+  if (now >= dueAt + GRACE) return { state: 'overdue', dueAt, nextAt: dueAt, last: last.t };
+  if (now >= dueAt) return { state: 'due', dueAt, nextAt: dueAt, last: last.t };
+  return { state: dueAt - now < HOUR ? 'soon' : 'ok', dueAt, nextAt: dueAt, last: last.t };
+}
+
+/**
+ * Warning for logging a required dose at time `t` before it's due. Uses the status just before `t`
+ * (ignoring the dose being edited), so a correct on-time dose never triggers it.
+ */
+export function earlyDoseWarning(med, doses, t, ignoreId = null) {
+  if (med.kind !== 'required') return null;
+  const others = doses.filter((d) => d.id !== ignoreId && d.t < t - MIN);
+  const r = requiredStatus(med, others, t);
+  if (!r || r.state === 'start' || r.state === 'due' || r.state === 'overdue' || !r.dueAt) return null;
+  const lead = med.schedule?.length ? 2 * HOUR : 15 * MIN; // scheduled doses can be given up to 2 h early
+  if (r.dueAt - t <= lead) return null;
+  return { dueAt: r.dueAt, last: r.last };
 }

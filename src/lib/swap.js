@@ -51,7 +51,15 @@ function refresh(initial = false) {
 export function startSwapTracking() {
   const first = load();
   refresh(first);
-  subscribe(() => { clearTimeout(refreshT); refreshT = setTimeout(() => refresh(), 800); });
+  // Re-check in a quiet moment rather than straight after a change, so it never lands mid-animation.
+  // (Sending a file refreshes first anyway, so nothing is missed.)
+  const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 4000 }) : (fn) => setTimeout(fn, 0);
+  let queued = false;
+  subscribe(() => {
+    clearTimeout(refreshT);
+    refreshT = setTimeout(() => { if (queued) return; queued = true; idle(() => { queued = false; refresh(); }); }, 2000);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(refreshT); refresh(); } });
 }
 
 // ---------- file format ----------

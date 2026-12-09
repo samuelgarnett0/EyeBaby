@@ -16,7 +16,6 @@ import { SleepTimerCard, startSleep, wakeUp, openSleepForm } from './Sleep.jsx';
 import { openDose, openReading } from './Health.jsx';
 import { openMilestone, openWord } from './Milestones.jsx';
 import { openMadeBottle, MadeBottlesCard } from './MadeBottle.jsx';
-import { openSettings } from './Settings.jsx';
 import { openSick, sickAlerts, SickAlert, SICK_COLOURS, SICK_AMOUNTS } from './Sick.jsx';
 import { openGrowth, growthDue } from './Growth.jsx';
 import { openLadderLog } from './Allergy.jsx';
@@ -333,22 +332,34 @@ function RequiredMeds() {
   const rows = [];
   kids.forEach((k) => medsForChild(s, k.id).forEach((m) => {
     const r = requiredStatus(m, childDoses(s, k.id), Math.max(now, Date.now()));
-    if (r && (r.state === 'due' || r.state === 'overdue')) rows.push({ k, m, r });
+    if (r && (r.state === 'due' || r.state === 'overdue' || (r.state === 'start' && k.id === s.baby.id))) rows.push({ k, m, r });
   }));
   if (!rows.length) return null;
   const mine = rows.filter((x) => x.k.id === s.baby.id);
   const others = rows.filter((x) => x.k.id !== s.baby.id);
+  const starts = mine.filter((x) => x.r.state === 'start');
+  const dueRows = mine.filter((x) => x.r.state !== 'start');
   return (
     <>
-      {mine.map(({ m, r }) => (
+      {dueRows.map(({ m, r }) => (
         <div key={m.id} class={`req-alert ${r.state} ${r.state === 'overdue' ? 'shake' : 'pop-in'}`}>
           <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : '💊'}</div>
           <div class="grow">
             <div class="req-kicker">{r.state === 'overdue' ? 'Required dose overdue' : 'Required dose due'}</div>
             <b class="req-name">{m.name}{m.dose ? ` · ${fmtDoseAmt(m, m.dose)}` : ''}</b>
-            <div class="small">{r.never ? 'No doses logged yet' : r.state === 'overdue' ? `Was due at ${fmtTime(r.dueAt)} – ${ago(r.dueAt)}` : `Due at ${fmtTime(r.dueAt)}`}</div>
+            <div class="small">{r.state === 'overdue' ? `Was due at ${fmtTime(r.dueAt)} – ${ago(r.dueAt)}` : `Due at ${fmtTime(r.dueAt)}`}{r.last ? ` · last given ${fmtTime(r.last)}` : ''}</div>
           </div>
-          <Btn onClick={() => openDose(m.id)}>Give</Btn>
+          <Btn onClick={() => openDose(m.id)}>Log dose</Btn>
+        </div>
+      ))}
+      {starts.map(({ m }) => (
+        <div key={m.id} class="req-alert start pop-in">
+          <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : '💊'}</div>
+          <div class="grow">
+            <div class="req-kicker">Set up {m.name}</div>
+            <div class="small">Not due until we know the last dose. Log it with the time it was given.</div>
+          </div>
+          <Btn kind="ghost" onClick={() => openDose(m.id)}>Log last dose</Btn>
         </div>
       ))}
       {others.length > 0 && (
@@ -459,9 +470,6 @@ export function TodayScreen() {
             </button>
             {baby.birth && <div class="age-pill">{fmtAge(baby.birth)}</div>}
           </div>
-        </div>
-        <div class="head-actions">
-          <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
         </div>
       </header>
       <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing}

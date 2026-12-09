@@ -7,7 +7,10 @@ import { useStore, updateSettings, childList } from '../lib/store.js';
 import { haptic } from '../lib/native.js';
 import { Card, Btn, SectionTitle, openSheet, toast } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
-import { ChildChip, openChildren } from './Children.jsx';
+import { ChildChip, openChildren, Avatar } from './Children.jsx';
+import { fmtAge } from '../lib/format.js';
+import { updatesSupported } from '../lib/updater.js';
+import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { openSettings } from './Settings.jsx';
 import { openExport } from './Export.jsx';
 import { GrowthPanel } from './Growth.jsx';
@@ -46,33 +49,57 @@ function Page({ title, children }) {
 export const GrowthScreen = () => <Page title="Growth"><GrowthPanel /></Page>;
 export const AllergyScreen = () => <Page title="Allergies"><AllergyPanel /></Page>;
 
+/** One settings-style row: icon, title, subtitle, optional tag, chevron. */
+function Row({ ico, title, sub, tag, onClick }) {
+  return (
+    <button type="button" class="list-row" onClick={() => { haptic('light'); onClick(); }}>
+      <span class="row-ico">{ico}</span>
+      <span class="row-main"><span class="row-title">{title}</span>{sub && <span class="row-sub">{sub}</span>}</span>
+      {tag && <span class="tag">{tag}</span>}
+      <Icon name="chevron" size={18} />
+    </button>
+  );
+}
+
 export function MoreScreen({ go }) {
   const s = useStore();
+  const baby = s.baby;
   const dock = dockIds(s);
-  const rest = visiblePages(s).filter((p) => !dock.includes(p.id));
-  const inDock = visiblePages(s).filter((p) => dock.includes(p.id));
+  const kids = childList(s);
   return (
-    <div class="screen">
-      <header class="screen-head"><h1>More</h1><ChildChip /></header>
-      <div class="more-grid">
-        {[...rest, ...inDock].map((p, i) => (
-          <button type="button" key={p.id} class="more-tile glass pop-in" style={{ '--d': `${i * 40}ms` }} onClick={() => { haptic('light'); go(p.id); }}>
-            <span class="more-emoji">{p.emoji}</span>
-            <b>{p.label}</b>
-            <small>{p.desc}</small>
-            {dock.includes(p.id) && <i class="more-pin">in bar</i>}
-          </button>
-        ))}
-      </div>
-      <Card>
-        <button type="button" class="list-row" onClick={openChildren}><span class="row-ico">👨‍👩‍👧</span><span class="row-main"><span class="row-title">Children</span><span class="row-sub">{childList(s).length} · add, switch or edit</span></span><Icon name="chevron" size={18} /></button>
-        <button type="button" class="list-row" onClick={openSymptomHelper}><span class="row-ico">🩺</span><span class="row-main"><span class="row-title">Symptom helper</span><span class="row-sub">Not sure what's wrong? Step-by-step, with NHS links</span></span><Icon name="chevron" size={18} /></button>
-        <button type="button" class="list-row" onClick={openFamily}><span class="row-ico">💞</span><span class="row-main"><span class="row-title">Family sharing</span><span class="row-sub">Swap updates by file, or link phones live</span></span><Icon name="chevron" size={18} /></button>
-        <button type="button" class="list-row" onClick={openExport}><span class="row-ico">📤</span><span class="row-main"><span class="row-title">Export, share & import</span><span class="row-sub">PDFs for GP & nursery, backup, Huckleberry</span></span><Icon name="chevron" size={18} /></button>
-        <button type="button" class="list-row" onClick={openDockEditor}><span class="row-ico">🧭</span><span class="row-main"><span class="row-title">Customise the bottom bar</span><span class="row-sub">Pick up to {MAX_DOCK} pages to keep one tap away</span></span><Icon name="chevron" size={18} /></button>
-        <button type="button" class="list-row" onClick={openSettings}><span class="row-ico">⚙️</span><span class="row-main"><span class="row-title">Settings</span><span class="row-sub">Look & feel, units, reminders, lists</span></span><Icon name="chevron" size={18} /></button>
-        <button type="button" class="list-row" onClick={openChangelog}><span class="row-ico">✨</span><span class="row-main"><span class="row-title">What's new</span><span class="row-sub">everycoo {VERSION} · alpha changelog</span></span><Icon name="chevron" size={18} /></button>
+    <div class="screen more-screen">
+      <header class="screen-head"><h1>More</h1></header>
+      <Card class="more-profile">
+        <button type="button" class="list-row" onClick={() => { haptic('light'); openChildren(); }}>
+          <Avatar child={baby} size={52} ring />
+          <span class="row-main">
+            <span class="row-title big">{baby.name || 'Little one'}</span>
+            <span class="row-sub">{baby.birth ? `${fmtAge(baby.birth)} · ` : ''}{kids.length > 1 ? `${kids.length} children · switch or edit` : 'Edit, or add another child'}</span>
+          </span>
+          <Icon name="chevron" size={18} />
+        </button>
       </Card>
+
+      <h3 class="more-head">Trackers</h3>
+      <Card class="more-list">
+        {visiblePages(s).map((p) => <Row key={p.id} ico={p.emoji} title={p.label} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
+        <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} onClick={openDockEditor} />
+      </Card>
+
+      <h3 class="more-head">Help & sharing</h3>
+      <Card class="more-list">
+        <Row ico="🩺" title="Symptom helper" sub="Not sure what's wrong? Step-by-step, with NHS links" onClick={openSymptomHelper} />
+        <Row ico="💞" title="Family sharing" sub="Swap updates by file, or link phones live" onClick={openFamily} />
+        <Row ico="📤" title="Export, share & import" sub="PDFs for GP & nursery, backup, Huckleberry" onClick={openExport} />
+      </Card>
+
+      <h3 class="more-head">App</h3>
+      <Card class="more-list">
+        <Row ico="⚙️" title="Settings" sub="Look & feel, units, reminders, trackers" onClick={openSettings} />
+        <Row ico="✨" title="What's new" sub="Changelog for this alpha" onClick={openChangelog} />
+        {updatesSupported() && <Row ico="⬇️" title="Check for updates" sub={`You're on ${VERSION}`} onClick={() => { toast('Checking…'); checkNow(true); }} />}
+      </Card>
+      <p class="muted small center more-foot">everycoo {VERSION}</p>
     </div>
   );
 }

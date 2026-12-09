@@ -136,7 +136,7 @@ p { margin: 0; }
 .float { animation: float 3.4s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-8px) rotate(-4deg); } }
 .breathe { animation: breathe 3.6s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(1.12); filter: drop-shadow(0 0 14px var(--accent)); } }
+@keyframes breathe { 50% { transform: scale(1.12); } }
 .shake { animation: shake 520ms cubic-bezier(.36, .07, .19, .97) both, popIn 500ms var(--spring) both; }
 @keyframes shake { 10%, 90% { translate: -1px 0; } 20%, 80% { translate: 3px 0; } 30%, 50%, 70% { translate: -6px 0; } 40%, 60% { translate: 6px 0; } }
 
@@ -262,8 +262,12 @@ textarea.input { resize: none; }
 .side-btn { aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 1px var(--glass-hi), var(--glass-shadow); position: relative; }
 .side-btn.running { background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent2) 40%, transparent));
-  animation: pulseRing 2s ease-out infinite; transform: scale(1.04); }
-@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 26px transparent; } }
+  transform: scale(1.04); }
+/* pulses use only transform + opacity so they run on the GPU without repainting the glass every frame */
+.side-btn.running::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none;
+  animation: ringOut 2s ease-out infinite; will-change: transform, opacity; }
+@keyframes ringOut { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes livePulse { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
 .side-letter { font-weight: 800; font-size: 16px; }
 .side-clock { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .side-ico { opacity: 0.8; }
@@ -365,7 +369,7 @@ textarea.input { resize: none; }
 
 /* ---------------- live cards ---------------- */
 .live-card { flex-direction: row; align-items: center; overflow: hidden; }
-.live-pulse { position: absolute; left: 22px; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 14px; animation: pulseRing 1.8s ease-out infinite; }
+.live-pulse { position: absolute; left: 22px; top: 50%; width: 40px; height: 40px; margin-top: -20px; border-radius: 14px; background: var(--accent); animation: livePulse 1.8s ease-out infinite; will-change: transform, opacity; }
 .sleep-live-top { display: flex; align-items: center; gap: 14px; }
 .moon-orb { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; flex: none;
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), color-mix(in srgb, var(--accent) 25%, transparent)); border: 1px solid var(--glass-border); }
@@ -579,8 +583,10 @@ textarea.input { resize: none; }
 .after-pill { font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 14px; background: var(--chip-bg); text-align: center; }
 .after-pill.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
 .low-banner { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px;
-  background: rgba(251, 191, 36, 0.13); border: 1px solid rgba(251, 191, 36, 0.45); animation: popIn var(--spring-dur) var(--spring) both, lowPulse 2.6s ease-in-out 1s 3; }
-@keyframes lowPulse { 50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.35); } }
+  background: rgba(251, 191, 36, 0.13); border: 1px solid rgba(251, 191, 36, 0.45); animation: popIn var(--spring-dur) var(--spring) both; position: relative; }
+.low-banner::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 26px rgba(251, 191, 36, 0.35); pointer-events: none;
+  opacity: 0; animation: lowPulse 2.6s ease-in-out 1s 3; will-change: opacity; }
+@keyframes lowPulse { 50% { opacity: 1; } }
 .low-row { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
 .low-row > span:first-child { font-size: 22px; }
 .low-thumb { width: 34px; height: 34px; border-radius: 10px; flex: none; }
@@ -732,13 +738,20 @@ textarea.input { resize: none; }
   background: linear-gradient(135deg, rgba(251, 191, 36, .22), rgba(251, 146, 60, .14)); border: 1.5px solid rgba(251, 191, 36, .6);
   box-shadow: 0 0 0 4px rgba(251, 191, 36, .1), 0 10px 30px rgba(251, 146, 60, .2); }
 .req-alert.overdue { background: linear-gradient(135deg, rgba(255, 90, 120, .26), rgba(255, 148, 114, .14)); border-color: rgba(255, 107, 138, .75);
-  box-shadow: 0 0 0 4px rgba(255, 107, 138, .14), 0 10px 30px rgba(255, 70, 110, .28); animation: shake 520ms cubic-bezier(.36,.07,.19,.97) both, reqPulse 2.4s ease-in-out 600ms infinite; }
-@keyframes reqPulse { 50% { box-shadow: 0 0 0 9px rgba(255, 107, 138, .06), 0 10px 34px rgba(255, 70, 110, .38); } }
+  box-shadow: 0 0 0 4px rgba(255, 107, 138, .14), 0 10px 30px rgba(255, 70, 110, .28); animation: shake 520ms cubic-bezier(.36,.07,.19,.97) both; position: relative; }
+.req-alert.overdue::after { content: ''; position: absolute; inset: -6px; border-radius: 27px; border: 2px solid rgba(255, 107, 138, .55); pointer-events: none;
+  opacity: 0; animation: reqRing 2.4s ease-in-out 600ms infinite; will-change: opacity; }
+@keyframes reqRing { 50% { opacity: 1; } }
 .req-ico { width: 48px; height: 48px; flex: none; border-radius: 16px; display: grid; place-items: center; font-size: 26px; background: rgba(255,255,255,.12); overflow: hidden; }
 .req-ico img { width: 100%; height: 100%; object-fit: cover; }
 .req-kicker { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--warn); }
 .req-alert.overdue .req-kicker { color: var(--danger); }
 .req-name { font-size: 16px; }
+.req-alert.start { background: var(--glass-bg); border-color: var(--glass-border); box-shadow: var(--glass-shadow); }
+.req-alert.start .req-kicker { color: var(--muted); }
+.req-alert.start .btn { flex: none; white-space: nowrap; }
+.last-given { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.08); font-size: 14px; }
+.last-given.none { opacity: .75; }
 .req-others { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag.req { background: rgba(251, 191, 36, .25); color: var(--warn); }
 .med-state.due { color: var(--danger); font-weight: 800; }
@@ -777,17 +790,19 @@ textarea.input { resize: none; }
 /* ---------------- moving background (v1.5) ---------------- */
 /* Transform-only drift: cheap for the GPU. (The v1.5 colour sway and blurred aurora layer forced every
    frosted panel to re-blur each frame, which made sheets lag and flicker on Android.) */
-:root[data-bganim='on'] .b1 { animation: wander1 34s ease-in-out infinite alternate; }
-:root[data-bganim='on'] .b2 { animation: wander2 41s ease-in-out infinite alternate; }
-:root[data-bganim='on'] .b3 { animation: wander3 47s ease-in-out infinite alternate; }
-:root[data-bganim='on'] .b4 { animation: wander4 38s ease-in-out infinite alternate; }
+:root[data-bganim='on'] .b1 { animation: wander1 34s steps(160) infinite alternate; }
+:root[data-bganim='on'] .b2 { animation: wander2 41s steps(160) infinite alternate; }
+:root[data-bganim='on'] .b3 { animation: wander3 47s steps(160) infinite alternate; }
+:root[data-bganim='on'] .b4 { animation: wander4 38s steps(160) infinite alternate; }
 @keyframes wander1 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(24vw, 10vh) scale(1.2); } 66% { transform: translate(8vw, 30vh) scale(.9); } 100% { transform: translate(30vw, 18vh) scale(1.1); } }
 @keyframes wander2 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-26vw, 14vh) scale(.85); } 66% { transform: translate(-10vw, 32vh) scale(1.15); } 100% { transform: translate(-30vw, 6vh) scale(1); } }
 @keyframes wander3 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(22vw, -14vh) scale(1.25); } 66% { transform: translate(34vw, -28vh) scale(.95); } 100% { transform: translate(6vw, -22vh) scale(1.1); } }
 @keyframes wander4 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-20vw, -18vh) scale(.9); } 66% { transform: translate(-32vw, -6vh) scale(1.2); } 100% { transform: translate(-12vw, -30vh) scale(1); } }
 :root[data-bganim='off'] .blob { animation: none !important; }
 /* Freeze the background while hidden, while a sheet is open and while scrolling, so the glass doesn't redraw. */
-:root[data-hidden='1'] .blob, :root[data-sheet='1'] .blob, :root[data-scrolling='1'] .blob { animation-play-state: paused !important; }
+/* The drift steps ~12 times a second rather than every frame: it moves a few pixels a second, so it looks the same,
+   but every frosted card behind it only re-blurs a fraction as often. */
+:root[data-hidden='1'] .blob, :root[data-sheet='1'] .blob, :root[data-scrolling='1'] .blob, :root[data-boardedit='1'] .blob { animation-play-state: paused !important; }
 .ambient { contain: strict; }
 /* Sheets: no stacked live blurs. A near-solid panel scrolls smoothly and nothing inside it vanishes. */
 .sheet-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 2, 14, 0.6); }
@@ -799,10 +814,10 @@ textarea.input { resize: none; }
 .sheet .pop-in { animation: none; }
 /* The background is very slow, so keep it moving even with the phone's "reduce motion" on – it has its own off switch. */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-bganim='on'] .b1 { animation: wander1 34s ease-in-out infinite alternate !important; }
-  :root[data-bganim='on'] .b2 { animation: wander2 41s ease-in-out infinite alternate !important; }
-  :root[data-bganim='on'] .b3 { animation: wander3 47s ease-in-out infinite alternate !important; }
-  :root[data-bganim='on'] .b4 { animation: wander4 38s ease-in-out infinite alternate !important; }
+  :root[data-bganim='on'] .b1 { animation: wander1 34s steps(160) infinite alternate !important; }
+  :root[data-bganim='on'] .b2 { animation: wander2 41s steps(160) infinite alternate !important; }
+  :root[data-bganim='on'] .b3 { animation: wander3 47s steps(160) infinite alternate !important; }
+  :root[data-bganim='on'] .b4 { animation: wander4 38s steps(160) infinite alternate !important; }
 }
 
 /* ---------------- More page & dock editor ---------------- */
@@ -1236,10 +1251,10 @@ textarea.input { resize: none; }
 .sound.on .sound-ico { animation: breathe 3.2s ease-in-out infinite; }
 .sound .eq { position: absolute; top: 7px; right: 8px; }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-.eq i { width: 3px; border-radius: 2px; background: var(--accent); animation: eq 900ms ease-in-out infinite alternate; }
+.eq i { width: 3px; height: 12px; border-radius: 2px; background: var(--accent); transform-origin: bottom; animation: eq 900ms ease-in-out infinite alternate; }
 .eq i:nth-child(2) { animation-delay: -300ms; }
 .eq i:nth-child(3) { animation-delay: -600ms; }
-@keyframes eq { from { height: 3px; } to { height: 12px; } }
+@keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 .sound-controls { display: flex; align-items: center; gap: 10px; }
 .sound-vol-ico { font-size: 15px; opacity: 0.7; }
 .sound-timer { align-items: center; flex-wrap: wrap; }
@@ -1301,3 +1316,16 @@ html[data-boardedit='1'] .top-bar { transform: translateY(-110%); pointer-events
 .update-wrap { transition: transform 420ms var(--spring-soft), opacity 300ms; }
 :root[data-sheet='1'] .update-wrap { transform: translateY(-130%); opacity: 0; pointer-events: none; }
 :root[data-sheet='1'] .update-wrap .update-card { pointer-events: none; }
+
+/* More tab: grouped, settings-style lists */
+.more-head { margin: 18px 6px 6px; font-size: 12px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.more-list { padding: 4px 6px; }
+.more-list .list-row { padding: 11px 8px; }
+.more-list .list-row + .list-row { border-top: 1px solid rgba(127, 127, 127, .14); border-radius: 0; }
+.more-list .row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-list .row-main { min-width: 0; }
+.more-list .tag { flex: none; }
+.more-profile { padding: 6px; }
+.row-title.big { font-size: 19px; font-weight: 800; }
+.more-foot { margin-top: 14px; opacity: .6; }
+.more-list::before, .more-profile::before { opacity: .3; } /* a softer sheen so the first row stays crisp */
