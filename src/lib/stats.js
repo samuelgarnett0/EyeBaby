@@ -99,7 +99,7 @@ export function feedStats(feeds, now = Date.now()) {
   const gaps = [];
   for (let i = 1; i < sortedMilk.length; i++) {
     const g = sortedMilk[i].start - sortedMilk[i - 1].start;
-    if (g > 20 * MIN && g < 10 * HOUR) gaps.push(g);
+    if (g > 45 * MIN && g < 10 * HOUR) gaps.push(g); // top-ups within 45 min are the same feed
   }
   const nightFeeds = milk.filter((f) => f.night ?? isNight(f.start));
   const breastMins = breast.map((b) => ((b.durL || 0) + (b.durR || 0)) / 60);
@@ -151,7 +151,7 @@ export function predictFeeds(feeds, now = Date.now()) {
   const gapSamples = [], amtSamples = [], durSamples = [];
   for (let i = 1; i < milk.length; i++) {
     const g = milk[i].start - milk[i - 1].start;
-    if (g > 20 * MIN && g < 10 * HOUR) {
+    if (g > 45 * MIN && g < 10 * HOUR) {
       gapSamples.push({ m: minuteOfDay(milk[i - 1].start), v: g, ageDays: (now - milk[i].start) / DAY });
     }
   }

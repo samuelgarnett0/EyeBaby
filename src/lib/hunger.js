@@ -49,26 +49,84 @@ export function mealFullness(feeds, foods, items, at = Date.now()) {
   return { ratio: kcal / cap, kcal, cap };
 }
 
+// ---------------- tummy "energy bar" ----------------
+// Feeds top the tank up and it drains steadily between feeds, like an energy bar.
+// Bits logged close together (10 ml, then 40 ml, then a 10 ml top-up) are one sitting.
+export const SITTING_GAP = 45 * MIN;
+const MILK = ['bottle', 'breast'];
+const fillOf = (f) => (f.type === 'bottle' ? f.amount || 0 : f.type === 'breast' ? ((f.durL || 0) + (f.durR || 0)) / 60 : 0);
+
+/** Groups milk feeds into sittings: [{ start, end, type, total, feeds }] oldest first. */
+export function sittings(feeds, before = Infinity) {
+  const milk = feeds.filter((f) => MILK.includes(f.type) && f.start <= before && fillOf(f) > 0).sort((a, b) => a.start - b.start);
+  const out = [];
+  milk.forEach((f) => {
+    const cur = out[out.length - 1];
+    const end = f.end || f.start;
+    if (cur && cur.type === f.type && f.start - cur.end <= SITTING_GAP) { cur.total += fillOf(f); cur.end = Math.max(cur.end, end); cur.feeds.push(f); }
+    else out.push({ start: f.start, end, type: f.type, total: fillOf(f), feeds: [f] });
+  });
+  return out;
+}
+
+/** Usual sitting size (ml for bottles, minutes for breast) and usual time between sittings. */
+function habits(feeds, before) {
+  const all = sittings(feeds, before);
+  // a feed still in progress shouldn't move the yardstick it's measured against
+  const done = all.filter((x) => x.end < before - SITTING_GAP);
+  const cap = {};
+  ['bottle', 'breast'].forEach((t) => { cap[t] = ewma(done.filter((x) => x.type === t).map((x) => x.total).slice(-20)); });
+  const recent = all.filter((x) => x.start > before - 7 * 24 * HOUR);
+  const gaps = [];
+  for (let i = 1; i < recent.length; i++) { const g = recent[i].start - recent[i - 1].start; if (g < 10 * HOUR) gaps.push(g); }
+  gaps.sort((x, y) => x - y);
+  const gap = gaps.length >= 3 ? gaps[Math.floor(gaps.length / 2)] : null;
+  return { cap, gap };
+}
+
 /**
- * Live tummy level for the home screen. Starts at the fullness of the last feed/meal
- * and empties linearly over the learned gap between feeds.
+ * Live tummy level. Replays the last day: each feed adds (amount ÷ usual sitting) and the
+ * tank drains at a steady rate so a usual sitting lasts the usual gap. 1 = full, >1 = extra full.
  */
 export function tummyLevel(feeds, foods, avgGap, now = Date.now()) {
-  const last = feeds.filter((f) => ['bottle', 'breast', 'solids'].includes(f.type) && f.start <= now).sort((a, b) => b.start - a.start)[0];
-  if (!last) return null;
-  let full = 1;
-  if (last.type === 'bottle') { const c = milkCapacity(feeds, last.start); full = c ? last.amount / c : 1; }
-  else if (last.type === 'solids' && last.items?.length) { const m = mealFullness(feeds, foods, last.items, last.start); full = m ? m.ratio : 1; }
-  else if (last.type === 'breast') {
-    const durs = feeds.filter((f) => f.type === 'breast' && f.start < last.start).map((f) => (f.durL || 0) + (f.durR || 0));
-    const c = ewma(durs.slice(-20));
-    full = c ? ((last.durL || 0) + (last.durR || 0)) / c : 1;
-  }
-  full = Math.min(1.6, Math.max(0.15, full));
-  const gap = avgGap || 3 * HOUR;
-  const elapsed = now - (last.end || last.start);
-  const level = Math.max(0, full * (1 - elapsed / (gap * Math.max(0.6, full))));
-  return { level, start: full, last, emptyAt: (last.end || last.start) + gap * Math.max(0.6, full), elapsed: elapsed / MIN };
+  const recent = feeds.filter((f) => ['bottle', 'breast', 'solids'].includes(f.type) && f.start <= now && f.start > now - 24 * HOUR)
+    .sort((a, b) => a.start - b.start);
+  if (!recent.length) return null;
+  const { cap, gap: learned } = habits(feeds, now);
+  const gap = Math.min(6 * HOUR, Math.max(90 * MIN, learned || avgGap || 3 * HOUR));
+  const drain = 1 / gap; // per ms
+  // judge each feed against the usual size as it stood when that sitting began, so the bar never jumps afterwards
+  const memo = new Map();
+  const capAt = (f) => {
+    const sit = sittings(feeds, f.start).filter((x) => x.type === f.type).pop();
+    const from = sit && f.start - sit.end <= SITTING_GAP ? sit.start : f.start;
+    if (!memo.has(from)) memo.set(from, habits(feeds, from - 1).cap);
+    return memo.get(from);
+  };
+  let level = 0, t = recent[0].start, firstFeed = true;
+  recent.forEach((f) => {
+    const at = f.end && f.type === 'breast' ? f.end : f.start;
+    level = Math.max(0, level - (at - t) * drain);
+    let add;
+    if (f.type === 'solids') { const m = f.items?.length ? mealFullness(feeds, foods, f.items, f.start) : null; add = 0.6 * (m ? m.ratio : 1); }
+    else { const c = capAt(f)[f.type]; add = c ? fillOf(f) / c : 1; }
+    // without history before the first feed of the window, assume they came to it hungry
+    level = Math.min(1.5, (firstFeed ? 0 : level) + add);
+    firstFeed = false;
+    t = Math.max(t, at);
+  });
+  level = Math.max(0, level - (now - t) * drain);
+  const last = recent[recent.length - 1];
+  const sit = sittings(feeds, now).filter((x) => x.type === last.type).pop();
+  const inSitting = last.type !== 'solids' && sit && now - sit.end <= SITTING_GAP && sit.feeds.length > 1;
+  return {
+    level,
+    last,
+    gap,
+    emptyAt: now + (level / drain),
+    sitting: inSitting ? { total: sit.total, type: sit.type, n: sit.feeds.length, ratio: capAt(sit.feeds[0])[sit.type] ? sit.total / capAt(sit.feeds[0])[sit.type] : null } : null,
+    usual: cap,
+  };
 }
 
 export function fullnessLabel(r) {

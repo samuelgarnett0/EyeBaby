@@ -302,11 +302,12 @@ function TummyCard() {
   const t = tummyLevel(s.feeds, foods, st.avgGap);
   if (!t) return null;
   const pct = Math.round(t.level * 100);
-  const soon = t.emptyAt > Date.now();
+  const soon = t.level > 0.08;
+  const unit = (v, type) => (type === 'breast' ? `${Math.round(v)} min` : fmtVol(v));
   return (
     <Card class="tummy-card" delay={60}>
       <div class="tummy-head">
-        <span class="tummy-ico">{t.level > 1 ? '🤰' : t.level > 0.5 ? '😋' : t.level > 0.2 ? '🤔' : '😩'}</span>
+        <span class="tummy-ico">{t.level > 1.05 ? '🤰' : t.level > 0.6 ? '😋' : t.level > 0.25 ? '🙂' : t.level > 0.08 ? '🤔' : '😩'}</span>
         <div class="row-main">
           <b>Tummy</b>
           <span class="row-sub">{fullnessLabel(t.level)} · {soon ? `likely hungry around ${fmtTime(t.emptyAt)}` : 'probably ready for a feed'}</span>
@@ -314,7 +315,12 @@ function TummyCard() {
         <b class="tummy-pct">{pct}%</b>
       </div>
       <FullnessBar ratio={t.level} small />
-      <div class="muted small">Last {t.last.type === 'solids' ? 'meal' : 'feed'} filled {Math.round(t.start * 100)}% of their usual – EyeBaby learns their appetite as you log.</div>
+      <div class="muted small">
+        {t.sitting
+          ? `This feed so far: ${unit(t.sitting.total, t.sitting.type)} over ${t.sitting.n} goes${t.sitting.ratio ? ` (${Math.round(t.sitting.ratio * 100)}% of usual)` : ''}. `
+          : ''}
+        Fills with each feed and slowly empties towards the next one (usually every {fmtDur(t.gap)}).
+      </div>
     </Card>
   );
 }

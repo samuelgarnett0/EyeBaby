@@ -101,7 +101,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 
 **Tummy bar** (on by default, turn off in Settings)
 - Learns how much your child usually eats, per food and per meal (an exponentially-weighted average, α = 0.35). Two waffles last time, one today = half full; three = over-full; keep eating three and their "full" grows to three
-- A live tummy card on Today drains over their usual gap between feeds
+- A live tummy card on Today works like an energy bar: each feed tops it up (judged against their usual feed size), and it drains steadily so it reaches empty around the next usual feed time. Top-ups logged within 45 minutes count as one feed, so 10 ml + 40 ml + 10 ml builds up as one running total instead of resetting (v1.9)
 
 **Growth**
 - Weight, length/height and head circumference with WHO / UK-WHO centiles (LMS method), plotted on a centile chart

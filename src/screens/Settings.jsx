@@ -160,7 +160,7 @@ function Settings({ close }) {
         </div>
       </Card>
       <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.8</p>
+      <p class="muted small center">EyeBaby v1.9</p>
     </div>
   );
 }
