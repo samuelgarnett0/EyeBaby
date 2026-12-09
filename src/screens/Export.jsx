@@ -77,14 +77,14 @@ function ExportSheet({ close }) {
         <div class="export-head"><span class="export-ico">📚</span><div><b>Everything</b><div class="muted small">A full record of every entry, or a spreadsheet you can open in Excel / Google Sheets.</div></div></div>
         <div class="grid2">
           <Btn kind="secondary" onClick={() => pdf('full', () => buildFull(kid), 'full-record', 'Full record')} disabled={!!busy}>{busy === 'full' ? 'Making…' : 'Full record PDF'}</Btn>
-          <Btn kind="secondary" onClick={() => run('csv', () => shareOrDownload(`eyebaby-${name}-${todayIso()}.csv`, buildCsv(kid), 'Spreadsheet'))} disabled={!!busy}>Spreadsheet (CSV)</Btn>
+          <Btn kind="secondary" onClick={() => run('csv', () => shareOrDownload(`everycoo-${name}-${todayIso()}.csv`, buildCsv(kid), 'Spreadsheet'))} disabled={!!busy}>Spreadsheet (CSV)</Btn>
         </div>
       </Card>
 
       <Card class="export-card">
         <div class="export-head"><span class="export-ico">💾</span><div><b>Backup & restore</b><div class="muted small">A complete copy of all children, medicines and settings. Use it to move to a new phone.</div></div></div>
         <div class="grid2">
-          <Btn kind="secondary" onClick={() => run('bak', () => shareOrDownload(`eyebaby-backup-${todayIso()}.json`, exportJSON(), 'EyeBaby backup'))}>Export backup</Btn>
+          <Btn kind="secondary" onClick={() => run('bak', () => shareOrDownload(`everycoo-backup-${todayIso()}.json`, exportJSON(), 'everycoo backup'))}>Export backup</Btn>
           <Btn kind="secondary" onClick={() => pickFile('application/json,.json', (text) => { importJSON(text); toast('Backup restored'); close(); })}>Restore backup</Btn>
         </div>
       </Card>
@@ -228,7 +228,7 @@ function HuckPreview({ data, close }) {
           </Field>
           {bottleOnly && <Toggle value={tidyQuick} onChange={setTidyQuick} label="Bottle-fed: hide Breastfeed & Pump buttons" sub="Only on this child's home screen. You can add them back any time." />}
           {target === '__new' && <Field label="Name"><input class="input" value={newName} onInput={(e) => setNewName(e.currentTarget.value)} placeholder="Child's name" /></Field>}
-          <p class="muted small">Huckleberry's export format isn't published, so EyeBaby reads it as best it can. Please give the imported entries a quick check – anything odd can be edited or deleted.</p>
+          <p class="muted small">Huckleberry's export format isn't published, so everycoo reads it as best it can. Please give the imported entries a quick check – anything odd can be edited or deleted.</p>
           <Btn class="full" onClick={go}>Import {total} entries</Btn>
         </>
       ) : (

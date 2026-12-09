@@ -74,7 +74,7 @@ export function scheduleAfterDose(med) {
   if (med.kind === 'required') {
     if (med.schedule?.length) return; // daily scheduled reminders already cover it
     const due = Date.now() + (med.minGapH || 24) * HOUR;
-    scheduleReminder(key, due, `⚠️ ${med.name} due now for ${who}`, `This is a required medicine. Give the next dose and log it in EyeBaby.`);
+    scheduleReminder(key, due, `⚠️ ${med.name} due now for ${who}`, `This is a required medicine. Give the next dose and log it in everycoo.`);
     scheduleReminder(`${key}-late`, due + 30 * MIN, `⚠️ ${med.name} still not logged`, `${who}'s required dose was due 30 minutes ago.`);
     return;
   }

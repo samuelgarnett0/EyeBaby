@@ -1,4 +1,4 @@
-/* ================= EyeBaby – liquid glass ================= */
+/* ================= everycoo – liquid glass ================= */
 :root {
   --bg: #0b0716;
   --text: #f6f2ff;
@@ -914,3 +914,17 @@ textarea.input { resize: none; }
 .fix-banner { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 6px; border-radius: 18px; text-align: left;
   background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
 .fix-banner > span:first-child { font-size: 22px; }
+
+/* ---------------- changelog (0.11) ---------------- */
+.changelog { display: flex; flex-direction: column; gap: 16px; }
+.cl-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; }
+.cl-logo { font-size: 34px; }
+.alpha-pill { display: inline-block; margin-left: 6px; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent) 25%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.cl-release { display: flex; flex-direction: column; gap: 4px; }
+.cl-release + .cl-release { border-top: 1px solid var(--glass-border); padding-top: 14px; }
+.cl-head { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.cl-ver { padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 800; background: var(--chip-bg); border: 1px solid var(--glass-border); }
+.cl-ver.new { background: var(--accent); color: #0b0716; border-color: transparent; }
+.cl-release ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.45; }
+.version-link { display: block; width: 100%; text-decoration: underline; text-underline-offset: 3px; }

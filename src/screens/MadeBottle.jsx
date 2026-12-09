@@ -1,4 +1,4 @@
-// Made-up bottles: log a bottle when you make it and EyeBaby counts down how long it's still good for
+// Made-up bottles: log a bottle when you make it and everycoo counts down how long it's still good for
 // (room temperature or fridge, from Settings), reminds you before it goes off, and turns it into a
 // feed in one tap when it's drunk.
 import { useState } from 'preact/hooks';

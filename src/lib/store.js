@@ -216,7 +216,7 @@ export function exportJSON() {
 export function importJSON(text) {
   const parsed = JSON.parse(text);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.feeds)) {
-    throw new Error('This file does not look like an EyeBaby backup.');
+    throw new Error('This file does not look like an everycoo (or EyeBaby) backup.');
   }
   state = normalise(parsed);
   persist();

@@ -1,7 +1,7 @@
 {
   "name": "eyebaby",
   "version": "1.0.0",
-  "description": "EyeBaby – baby feeding, sleep, meds, health and milestone tracker",
+  "description": "everycoo – baby feeding, sleep, meds, health and milestone tracker",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

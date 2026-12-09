@@ -1,4 +1,6 @@
-# EyeBaby 👁️👶
+# everycoo 🕊️ (alpha)
+
+> Formerly EyeBaby. See [CHANGELOG.md](CHANGELOG.md) for every release so far – also in the app under More → What's new.
 
 A baby tracker for Android with a liquid-glass UI, ambient glows and bouncy spring animations.
 It tracks feeds, sleep, medicine, illness and milestones, and estimates what comes next from your own last 7 days of logs.
@@ -68,17 +70,17 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Spring physics animations in three styles: Bouncy, Smooth or Calm. Sheets can be dragged down to dismiss, and buttons give haptic feedback
 - Units: ml/oz, °C/°F, 12h/24h clock
 
-**Personal & tidy** (v1.5)
-- Bottle milk types: formula, breast milk, mixed, cows' milk, lactose-free and other (oat, soya, goat…). Only cows' milk asks for the UK bottle top – gold (creamiest), blue (whole), green (semi-skimmed), orange (1%), red (skimmed). Only breast milk has the optional colour note. Lactose-free warns if the child has a cows' milk allergy (it's still milk protein) (v1.8)
-- Thumb glide: slide across the bottom bar and the tabs magnify under your thumb like a dock – let go to open that page. Segmented switches and the check-in faces scrub the same way, and quick-log buttons, chips and tiles grow as your finger passes over them (v1.7)
-- New words can be saved with the date as "Not sure" – handy when backdating a toddler's vocabulary. They still count, and the choice sticks while you add a batch (v1.7)
+**Personal & tidy**
+- Bottle milk types: formula, breast milk, mixed, cows' milk, lactose-free and other (oat, soya, goat…). Only cows' milk asks for the UK bottle top – gold (creamiest), blue (whole), green (semi-skimmed), orange (1%), red (skimmed). Only breast milk has the optional colour note. Lactose-free warns if the child has a cows' milk allergy (it's still milk protein)
+- Thumb glide: slide across the bottom bar and the tabs magnify under your thumb like a dock – let go to open that page. Segmented switches and the check-in faces scrub the same way, and quick-log buttons, chips and tiles grow as your finger passes over them
+- New words can be saved with the date as "Not sure" – handy when backdating a toddler's vocabulary. They still count, and the choice sticks while you add a batch
 - Your name on the welcome screen and greeting, and a small once-a-day "how are you doing?" pop-up with five faces. Low faces gently offer to write it down or see who to talk to – nothing pushy. A little sign-off card at the bottom of Today, with clear buttons to change today's answer or add your name. The check-in can be turned off
 - Each child has their own home buttons, with sensible defaults for their age (no breastfeeding buttons for a toddler)
 - Customisable bottom bar: Today and More are fixed, pick up to 4 pages in between. Everything else lives in More (Nappy, Allergy, Growth, Moments, Children, Export, Settings)
 - Health is simpler (Medicine, Sick, Illness) with links to Allergies and Growth
-- The background glow slowly drifts; turn it off in Settings → Look & feel. It pauses while you scroll or have a sheet open, and sheets use a solid panel instead of stacked blur, so Settings, Export and the bottom-bar editor scroll smoothly (v1.7)
+- The background glow slowly drifts; turn it off in Settings → Look & feel. It pauses while you scroll or have a sheet open, and sheets use a solid panel instead of stacked blur, so Settings, Export and the bottom-bar editor scroll smoothly
 
-**Allergies & milk ladder** (v1.4)
+**Allergies & milk ladder**
 - Record allergies (milk, egg, peanut… or anything else): immediate or delayed, severity up to anaphylaxis, symptoms, and what to do if they react. Severe allergies show their plan at the top of the page
 - Meals warn you when a food contains something they're allergic to
 - **Milk ladder** (iMAP, as used by the NHS for cows' milk allergy): 6 steps from biscuit to fresh milk. Log each day's amount and any reaction. After 3 good full-amount days it suggests the next step; a reaction suggests going back a step; a severe reaction shows a call-999 alert. Meals warn if a milk food is above their current step
@@ -86,32 +88,32 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 
 **Theme** follows the phone's light/dark setting by default (or pick Dark or Light).
 
-**Deleting medicines safely** (v1.10)
+**Deleting medicines safely**
 - Deleting a medicine shows an Undo button, and it stays under Settings → Customise → "Recently deleted medicines" to restore any time
 - Every dose remembers its medicine's name, so history never turns into "Deleted medicine"
 - Doses whose medicine was deleted before this version can be fixed: tap one (or the banner above Dose history) and choose which medicine it was – an existing one, or bring it back by name. Fix just that dose, all doses from the same deleted medicine, or all of them at once, and optionally set the dose amount. Times and dates are never changed
 
-**Medicines** (v1.3)
+**Medicines**
 - Share a medicine between several children (or everyone). Stock is shared; double-dose checks are per child, and each card shows when the others last had it
 - Tablets and capsules: "I have 24 tablets", the dose is how many (½, 1, 2…), optional strength (e.g. 10 mg each). "New pack" adds to what's left
 - **When needed** (e.g. paracetamol): a gentle "can be given again if needed" note when the window opens
 - **Required** (e.g. omeprazole): set the times it's due. A due or missed dose shows a prominent alert at the top of Today (and for the other children too), with "due now" and "still not logged" notifications
 
-**Solids & weaning** (v1.2)
+**Solids & weaning**
 - 150+ built-in foods with cartoon pictures and average nutrition per 100 g (energy, protein, carbs, fat, fibre, iron, calcium) and allergen tags
-- Add your own food and EyeBaby searches open-licence emoji sets online (Fluent, Noto, Twemoji, OpenMoji) for a cartoon picture, e.g. "waffles". Falls back to an emoji offline
+- Add your own food and everycoo searches open-licence emoji sets online (Fluent, Noto, Twemoji, OpenMoji) for a cartoon picture, e.g. "waffles". Falls back to an emoji offline
 - Log how many of each food was eaten; see today's nutrition, foods tried (toward 100 before 1), favourites, allergens introduced, and a first-time allergen tip
 - **Feeding guide** (NHS / Start for Life): the stage for your baby's age, expected milk a day (150–200 ml/kg under 6 months using their latest weight, then ~600/400/350 ml), meals, snacks and textures. Every stage can be edited to match your health visitor's advice, and reset
 - **Cows' milk** with the bottle top colour (blue, gold, green, orange, red) and an age check against NHS advice
 
-**Made-up bottles** (v1.9)
+**Made-up bottles**
 - A "Made bottle" home button starts a countdown for a bottle you've just made: ready to use (default 2 hours) or in the fridge (default 24 hours), both changeable in Settings → Customise
 - A card on Today shows how long each bottle has left, turns amber in the last 15 minutes, and red once it's no longer good. Notifications 15 minutes before and when it expires
 - "Fed it" logs the bottle feed pre-filled with its milk and amount; "Out of fridge" restarts the room-temperature clock; "Bin" clears it
 
 **Tummy bar** (on by default, turn off in Settings)
 - Learns how much your child usually eats, per food and per meal (an exponentially-weighted average, α = 0.35). Two waffles last time, one today = half full; three = over-full; keep eating three and their "full" grows to three
-- A live tummy card on Today works like an energy bar: each feed tops it up (judged against their usual feed size), and it drains steadily so it reaches empty around the next usual feed time. Top-ups logged within 45 minutes count as one feed, so 10 ml + 40 ml + 10 ml builds up as one running total instead of resetting (v1.9)
+- A live tummy card on Today works like an energy bar: each feed tops it up (judged against their usual feed size), and it drains steadily so it reaches empty around the next usual feed time. Top-ups logged within 45 minutes count as one feed, so 10 ml + 40 ml + 10 ml builds up as one running total instead of resetting
 
 **Growth**
 - Weight, length/height and head circumference with WHO / UK-WHO centiles (LMS method), plotted on a centile chart
@@ -127,7 +129,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - PDF "All about me" for nursery, childminders or school (routine, foods, allergies, medicines, words, milestones, plus your own notes)
 - Full record PDF and CSV spreadsheet
 - JSON backup and restore
-- Import a Huckleberry CSV export (feeds, sleep, nappies, pumping, solids, growth, temperature, medicine) into any child or a new one. Duplicates are skipped. Reads Huckleberry's nappy sizes ("Both, pee:medium poo:small"), poo colour and consistency; merges misspelt or variant medicine names ("Omperazole" + "Omeprazole MUPS" → Omeprazole) and sets up known medicines with sensible rules (Calpol → paracetamol; omeprazole as a required once-a-day medicine at its usual time); 0 ml bottles aren't counted as feeds; and a bottle-only history offers to hide the Breastfeed and Pump buttons (v1.8)
+- Import a Huckleberry CSV export (feeds, sleep, nappies, pumping, solids, growth, temperature, medicine) into any child or a new one. Duplicates are skipped. Reads Huckleberry's nappy sizes ("Both, pee:medium poo:small"), poo colour and consistency; merges misspelt or variant medicine names ("Omperazole" + "Omeprazole MUPS" → Omeprazole) and sets up known medicines with sensible rules (Calpol → paracetamol; omeprazole as a required once-a-day medicine at its usual time); 0 ml bottles aren't counted as feeds; and a bottle-only history offers to hide the Breastfeed and Pump buttons
 
 Data stays on the phone. You can also load a demo week to explore the app.
 
@@ -150,6 +152,6 @@ npm run build && npx cap sync android   # needs Node 24+
 cd android && ./gradlew assembleDebug   # needs Android SDK (platform 37) + JDK 21
 ```
 
-The APK is signed with a committed sideload key (`android/app/eyebaby.keystore`), so new builds install over the old one. Every push runs GitHub Actions (`.github/workflows/android.yml`), which builds `EyeBaby.apk`. The APK is attached to a `latest-*` release so you can download it straight onto a phone.
+The APK is signed with a committed sideload key (`android/app/eyebaby.keystore`), so new builds install over the old one. Every push runs GitHub Actions (`.github/workflows/android.yml`), which builds `everycoo.apk`. The APK is attached to a `latest-*` release so you can download it straight onto a phone.
 
-> EyeBaby is a tracker, not medical advice. Always follow medicine labels and professional guidance.
+> everycoo is a tracker, not medical advice. Always follow medicine labels and professional guidance.

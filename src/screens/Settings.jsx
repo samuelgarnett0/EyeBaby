@@ -9,6 +9,8 @@ import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, 
 import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
 import { restoreMed } from './Meds.jsx';
+import { openChangelog } from './Changelog.jsx';
+import { VERSION } from '../lib/changelog.js';
 import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
 import { openDockEditor } from './More.jsx';
@@ -87,7 +89,7 @@ function Settings({ close }) {
     <div class="form settings">
       <Card>
         <SectionTitle>You & your children</SectionTitle>
-        <Field label="Your name"><input class="input" value={st.parentName} placeholder="So EyeBaby can say hello" onInput={(e) => set({ parentName: e.currentTarget.value })} /></Field>
+        <Field label="Your name"><input class="input" value={st.parentName} placeholder="So everycoo can say hello" onInput={(e) => set({ parentName: e.currentTarget.value })} /></Field>
         <Toggle label="Daily check-in for you" sub="A quick 'how are you doing?' on the Today screen" value={st.wellbeing} onChange={(v) => set({ wellbeing: v })} />
         <Btn kind="secondary" onClick={openChildren}>👨‍👩‍👧 Manage children ({childList(s).length})</Btn>
         <Field label="Name (active child)"><input class="input" value={s.baby.name} onInput={(e) => setState((x) => ({ baby: { ...x.baby, name: e.currentTarget.value } }))} /></Field>
@@ -156,7 +158,7 @@ function Settings({ close }) {
         </Field>
         <Field label="Breast milk colours"><MilkColourEditor /></Field>
         <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
-        <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and EyeBaby finds a cartoon picture online.">
+        <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and everycoo finds a cartoon picture online.">
           <div class="chips">
             {s.custom.customFoods.map((f) => <button type="button" class="chip on" key={f.id} onClick={() => openAddFood(f.name, f)}><FoodIcon food={f} size={18} /> {f.name}</button>)}
             <button type="button" class="chip ghost" onClick={() => openAddFood()}>+ Add</button>
@@ -173,8 +175,8 @@ function Settings({ close }) {
           <Btn kind="danger" onClick={() => confirmDelete('Erase ALL data on this phone? This cannot be undone.', () => { resetAll(); close(); })}>Erase all</Btn>
         </div>
       </Card>
-      <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.10</p>
+      <p class="muted small center disclaimer">everycoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
+      <button type="button" class="muted small center version-link" onClick={openChangelog}>everycoo {VERSION} · what's new</button>
     </div>
   );
 }
@@ -194,8 +196,8 @@ export function Onboarding() {
       <div class="onboard-card glass-strong bounce-in" key={step}>
         {step === 0 ? (
           <>
-            <div class="onboard-logo float">👶</div>
-            <h1>Welcome to EyeBaby</h1>
+            <div class="onboard-logo float">🕊️</div>
+            <h1>Welcome to everycoo</h1>
             <p class="muted">Feeds, sleep, medicine safety, health and milestones – with smart estimates learned from your own week.</p>
             <Field label="Your name"><input class="input" value={parent} onInput={(e) => setParent(e.currentTarget.value)} placeholder="e.g. Sam" /></Field>
             <Field label="Baby's name"><input class="input" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Luna" /></Field>

@@ -175,7 +175,7 @@ function Words({ words, birth }) {
           </button>
         ))}
       </div>
-      {!words.length && <Empty icon="🗣️" text="Log every new word – EyeBaby will count the vocabulary and chart how it grows." />}
+      {!words.length && <Empty icon="🗣️" text="Log every new word – everycoo will count the vocabulary and chart how it grows." />}
     </>
   );
 }

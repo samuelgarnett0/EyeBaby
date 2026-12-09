@@ -1,3 +1,5 @@
+import { openChangelog } from './Changelog.jsx';
+import { VERSION } from '../lib/changelog.js';
 import { useStore, updateSettings, childList } from '../lib/store.js';
 import { haptic } from '../lib/native.js';
 import { Card, Btn, SectionTitle, openSheet, toast } from '../ui/kit.jsx';
@@ -60,6 +62,7 @@ export function MoreScreen({ go }) {
         <button type="button" class="list-row" onClick={openExport}><span class="row-ico">📤</span><span class="row-main"><span class="row-title">Export, share & import</span><span class="row-sub">PDFs for GP & nursery, backup, Huckleberry</span></span><Icon name="chevron" size={18} /></button>
         <button type="button" class="list-row" onClick={openDockEditor}><span class="row-ico">🧭</span><span class="row-main"><span class="row-title">Customise the bottom bar</span><span class="row-sub">Pick up to {MAX_DOCK} pages to keep one tap away</span></span><Icon name="chevron" size={18} /></button>
         <button type="button" class="list-row" onClick={openSettings}><span class="row-ico">⚙️</span><span class="row-main"><span class="row-title">Settings</span><span class="row-sub">Look & feel, units, reminders, lists</span></span><Icon name="chevron" size={18} /></button>
+        <button type="button" class="list-row" onClick={openChangelog}><span class="row-ico">✨</span><span class="row-main"><span class="row-title">What's new</span><span class="row-sub">everycoo {VERSION} · alpha changelog</span></span><Icon name="chevron" size={18} /></button>
       </Card>
     </div>
   );
