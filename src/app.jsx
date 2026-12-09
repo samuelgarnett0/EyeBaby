@@ -16,10 +16,12 @@ import { Onboarding } from './screens/Settings.jsx';
 import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
 import { setNavigator } from './lib/nav.js';
 import { ActivitiesScreen } from './screens/Activities.jsx';
+import { OccasionsScreen } from './screens/Occasions.jsx';
+import { scheduleOccasionReminders } from './lib/occasions.js';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -107,6 +109,13 @@ export function App() {
   }, []);
   useEffect(() => { applyMotion(settings.motion); }, [settings.motion]);
   useEffect(() => { initWidgets((s) => quickCatalog(s)); }, []);
+  // Birthday / Christmas / Easter reminders: refresh once a day-ish and whenever the app opens.
+  useEffect(() => {
+    const go = () => { if (!document.hidden) scheduleOccasionReminders(getState()); };
+    const t = setTimeout(go, 2500);
+    document.addEventListener('visibilitychange', go);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', go); };
+  }, []);
 
   const order = ['today', ...PAGES.map((p) => p.id), 'more'];
   const go = (id) => {

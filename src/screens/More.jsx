@@ -1,4 +1,5 @@
-import { anyFeature } from './Activities.jsx';
+import { openSymptomHelper } from './SymptomHelper.jsx';
+import { anyFeature, featureOn } from './Activities.jsx';
 import { openChangelog } from './Changelog.jsx';
 import { openFamily } from './Family.jsx';
 import { VERSION } from '../lib/changelog.js';
@@ -21,7 +22,8 @@ export const PAGES = [
   { id: 'allergy', label: 'Allergy', icon: 'shield', emoji: '🛡️', desc: 'Allergies & the milk ladder' },
   { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles' },
   { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
-  { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books & screen time', when: (s) => anyFeature(s) },
+  { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books, screen time & baths', when: (s) => anyFeature(s) },
+  { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', when: (s) => featureOn(s, 'occasions') },
 ];
 /** Pages that are switched on (Activities only shows when a tracker is enabled). */
 export const visiblePages = (s) => PAGES.filter((p) => !p.when || p.when(s));
@@ -64,6 +66,7 @@ export function MoreScreen({ go }) {
       </div>
       <Card>
         <button type="button" class="list-row" onClick={openChildren}><span class="row-ico">👨‍👩‍👧</span><span class="row-main"><span class="row-title">Children</span><span class="row-sub">{childList(s).length} · add, switch or edit</span></span><Icon name="chevron" size={18} /></button>
+        <button type="button" class="list-row" onClick={openSymptomHelper}><span class="row-ico">🩺</span><span class="row-main"><span class="row-title">Symptom helper</span><span class="row-sub">Not sure what's wrong? Step-by-step, with NHS links</span></span><Icon name="chevron" size={18} /></button>
         <button type="button" class="list-row" onClick={openFamily}><span class="row-ico">💞</span><span class="row-main"><span class="row-title">Family sharing</span><span class="row-sub">Link your partner's phone – same logs, live</span></span><Icon name="chevron" size={18} /></button>
         <button type="button" class="list-row" onClick={openExport}><span class="row-ico">📤</span><span class="row-main"><span class="row-title">Export, share & import</span><span class="row-sub">PDFs for GP & nursery, backup, Huckleberry</span></span><Icon name="chevron" size={18} /></button>
         <button type="button" class="list-row" onClick={openDockEditor}><span class="row-ico">🧭</span><span class="row-main"><span class="row-title">Customise the bottom bar</span><span class="row-sub">Pick up to {MAX_DOCK} pages to keep one tap away</span></span><Icon name="chevron" size={18} /></button>

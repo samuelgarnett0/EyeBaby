@@ -1,3 +1,4 @@
+import { SymptomHelperCard } from './SymptomHelper.jsx';
 import { navigate } from '../lib/nav.js';
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
@@ -211,6 +212,7 @@ export function HealthScreen() {
     <div class="screen">
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
+      <SymptomHelperCard />
       <Segmented options={[{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }]} value={['meds', 'sick', 'ill'].includes(tab) ? tab : 'meds'} onChange={go} />
       <div class="tab-body" key={tab}>{tab === 'sick' ? <SickPanel /> : tab === 'ill' ? <Illness /> : <Meds />}</div>
       <div class="jump-row">

@@ -116,6 +116,19 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - **Books**: a library of their books with emoji/colour covers, favourites and read counts, a reading log and a daily story streak
 - **Screen time**: a TV timer and manual entries against a daily goal (WHO: none under 2, up to 1 hour for 2–4s, or your own goal to cut down gradually). Going over shows ideas for what to do instead and tips for switching off; if the telly is still on past the goal, a notification suggests a change
 
+**Occasions & presents** (optional)
+- Children's birthdays, Christmas and Easter (Easter, Mother's Day and Father's Day are worked out each year), plus anyone's birthday or your own events
+- Reminders before each one (2 weeks, 1 week, the day before and on the day by default)
+- A present list per occasion and year: giving (idea → bought → wrapped → given, prices and budget) and received (who from, thank-you sent), plus an Easter egg counter
+
+**Baths** (optional)
+- One-tap bath log with hair wash, bubbles and emollient, days since the last bath, a week chart and NHS bath-safety tips
+
+**Symptom helper**
+- Step-by-step yes/no questions: emergency signs first, then the main problem (temperature, breathing, tummy, skin, ears/eyes/throat, crying, injuries)
+- Suggests the right level of help, from 999 or A&E through 111 or GP to care at home, with links to the NHS pages for conditions that fit
+- Follows NHS advice, but it isn't a diagnosis: the app says clearly that we're not doctors and that a parent's instinct comes first. Past checks are saved for showing a GP
+
 **Made-up bottles**
 - A "Made bottle" home button starts a countdown for a bottle you've just made: ready to use (default 2 hours) or in the fridge (default 24 hours), both changeable in Settings → Customise
 - A card on Today shows how long each bottle has left, turns amber in the last 15 minutes, and red once it's no longer good. Notifications 15 minutes before and when it expires

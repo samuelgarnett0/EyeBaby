@@ -1,9 +1,21 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.12.0-alpha';
+export const VERSION = '0.13.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.13.0', date: '2026-12-09', title: 'Occasions, baths & a symptom helper', was: null,
+    items: [
+      'New symptom helper (Health, or More → Symptom helper): one yes/no question at a time, emergency signs first, then the main problem. It suggests where to get help (999 or A&E, NHS 111 or your GP today, a GP appointment, a pharmacist, or care at home) and links to the NHS pages for conditions that fit. It follows NHS advice but we\'re not doctors, and your gut instinct always comes first.',
+      'Each finished check is saved with the date and your answers, handy to show a GP.',
+      'New optional Occasions tracker: children\'s birthdays, Christmas and Easter (worked out each year), plus anyone\'s birthday, Mother\'s Day, Father\'s Day or your own events, with reminders 2 weeks, 1 week, a day before and on the day.',
+      'A present list for every occasion: presents to give go from idea to bought, wrapped and given, with prices and an optional budget. Presents received record who they\'re from and whether you\'ve sent a thank-you.',
+      'Easter egg counter: log each egg and who it\'s from, and tick them off as they\'re eaten.',
+      'Coming up in the next 2 weeks shows on Today, and a Present button sits on Quick log.',
+      'New optional Baths tracker: one-tap bath log, hair washes, bubbles and emollients, days since the last bath, and NHS bath-safety tips.',
+    ],
+  },
   {
     v: '0.12.0', date: '2026-12-09', title: 'Widgets, play, books & screen time', was: null,
     items: [

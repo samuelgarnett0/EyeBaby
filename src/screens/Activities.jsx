@@ -21,10 +21,12 @@ import {
 export const FEATURES = [
   { id: 'play', label: 'Play', emoji: '🧸', quick: 'play', desc: 'Log play & tummy time, with ideas if you\'re stuck' },
   { id: 'books', label: 'Books', emoji: '📚', quick: 'book', desc: 'A little library of their books and every story read' },
-  { id: 'tv', label: 'Screen time', emoji: '📺', quick: 'tv', desc: 'Time the telly, with gentle nudges & alternatives' },
+  { id: 'tv', label: 'Screen time', tab: 'Screens', emoji: '📺', quick: 'tv', desc: 'Time the telly, with gentle nudges & alternatives' },
+  { id: 'baths', label: 'Baths', emoji: '🛁', quick: 'bath', desc: 'Bath times and hair washes, with a one-tap log' },
+  { id: 'occasions', label: 'Occasions', emoji: '🎁', quick: 'present', page: true, desc: 'Birthdays, Christmas & Easter: reminders and present lists' },
 ];
 export const featureOn = (s, id) => !!s.settings.features?.[id];
-export const anyFeature = (s) => FEATURES.some((f) => featureOn(s, f.id));
+export const anyFeature = (s) => FEATURES.some((f) => !f.page && featureOn(s, f.id));
 
 /** Switch a tracker on or off. Switching on also puts its button on the home grid. */
 export function setFeature(id, on) {
@@ -37,6 +39,7 @@ export function setFeature(id, on) {
     return { settings: { ...s.settings, features }, quick };
   });
   if (!on && id === 'tv' && getState().timers?.tv) stopTv(true);
+  if (id === 'occasions') import('../lib/occasions.js').then((m) => m.scheduleOccasionReminders());
 }
 
 const who = () => getState().baby.name || 'Baby';
@@ -639,22 +642,121 @@ function BooksPanel() {
 }
 
 // ======================================================================
+// Baths
+// ======================================================================
+const BATH_EXTRAS = [
+  { value: 'hair', label: '🧴 Hair wash' }, { value: 'bubbles', label: '🫧 Bubbles' }, { value: 'emollient', label: '💧 Emollient / oil' },
+  { value: 'toys', label: '🦆 Bath toys' }, { value: 'shared', label: '👨‍👧 With a grown-up / sibling' }, { value: 'topntail', label: '🧽 Top & tail only' },
+];
+const extraLabel = (v) => BATH_EXTRAS.find((x) => x.value === v)?.label.replace(/^\S+ /, '') || v;
+
+export function quickBath() {
+  const item = { id: uid(), t: Date.now(), extras: [], note: '' };
+  upsert('baths', item, 't');
+  haptic('success');
+  toast('🛁 Bath logged', 'ok', { label: 'Details', run: () => openBath(item) });
+}
+
+export function openBath(initial = null) {
+  openSheet(({ close }) => <BathForm initial={initial} close={close} />, { title: initial?.note !== undefined && initial?.id ? 'Bath' : 'Bath time 🛁' });
+}
+
+function BathForm({ initial, close }) {
+  const [b, setB] = useState(() => initial || { t: Date.now(), extras: [], note: '' });
+  const set = (p) => setB((v) => ({ ...v, ...p }));
+  const save = () => {
+    upsert('baths', { ...b, id: b.id || uid(), note: b.note?.trim() || '' }, 't');
+    haptic('success');
+    close();
+    toast(initial?.id ? 'Saved' : '🛁 Bath logged');
+  };
+  return (
+    <div class="form">
+      <TimeRow value={b.t} onChange={(v) => set({ t: v })} />
+      <Field label="Anything else? (optional)"><Chips multi options={BATH_EXTRAS} value={b.extras || []} onChange={(v) => set({ extras: v })} /></Field>
+      <Field label="Note (optional)"><input class="input" value={b.note} placeholder="Loved splashing!" onInput={(e) => set({ note: e.currentTarget.value })} /></Field>
+      <div class="row gap">
+        {initial?.id && <Btn kind="danger" onClick={() => confirmDelete('Delete this bath?', () => { remove('baths', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
+        <Btn class="grow" onClick={save}>Save</Btn>
+      </div>
+    </div>
+  );
+}
+
+function BathPanel() {
+  const s = useStore();
+  const now = useNow(60e3);
+  const list = s.baths || [];
+  const last = list[0];
+  const lastHair = list.find((b) => b.extras?.includes('hair'));
+  const days = (t) => Math.floor((startOfToday() - (() => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); })()) / DAY);
+  const since = (t) => { const d = days(t); return d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
+  const month = list.filter((b) => b.t >= now - 28 * DAY);
+  const span = list.length ? Math.min(4, Math.max(1, (now - list[list.length - 1].t) / (7 * DAY))) : 1;
+  const perWeek = list.length >= 2 ? month.length / span : 0;
+  const series = lastDays().map((d) => ({ label: d.label, values: [list.filter((b) => b.t >= d.start && b.t < d.start + DAY).length] }));
+  const m = ageInMonths(s.baby.birth);
+  return (
+    <>
+      <Card class="glow-card">
+        <div class="stats-grid">
+          <Stat label="last bath" value={last ? since(last.t) : '—'} sub={last ? fmtTime(last.t) : ''} />
+          <Stat label="hair wash" value={lastHair ? since(lastHair.t) : '—'} />
+          <Stat label="per week" value={perWeek ? perWeek.toFixed(1) : '—'} sub={perWeek ? 'recently' : 'log a few first'} />
+        </div>
+        <div class="row gap" style={{ marginTop: '12px' }}>
+          <Btn class="grow" onClick={quickBath}>🛁 Bath now</Btn>
+          <Btn kind="secondary" onClick={() => openBath()}>＋ Add</Btn>
+        </div>
+      </Card>
+      <Card>
+        <SectionTitle>Last 7 days</SectionTitle>
+        <Bars data={series} colors={['var(--c2)']} />
+      </Card>
+      <Card>
+        <SectionTitle>Good to know</SectionTitle>
+        <ul class="tip-list">
+          {m != null && m < 12 && <li>Babies don't need a bath every day – 2 or 3 times a week is plenty. Topping and tailing (face, neck, hands and bottom) is fine in between.</li>}
+          <li>Water should feel warm, not hot – test it with your elbow (about 37°C). Run cold water first, then hot.</li>
+          <li>Never leave them alone in the bath, not even for a second – children can drown in a few centimetres of water.</li>
+          {m != null && m < 1 && <li>Plain water is best for the first month – no soap or bubbles.</li>}
+          <li>A bath as part of the bedtime routine can help them wind down.</li>
+        </ul>
+      </Card>
+      {list.length ? groupByDay(list.slice(0, 120), 't').map((g, gi) => (
+        <Card key={g.day} delay={gi * 40} class="list-card">
+          <SectionTitle>{fmtDay(g.day)}</SectionTitle>
+          {g.items.map((b, i) => (
+            <button type="button" key={b.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openBath(b)}>
+              <span class="row-ico">🛁</span>
+              <span class="row-main"><span class="row-title">{b.extras?.includes('topntail') ? 'Top & tail' : 'Bath'}</span><span class="row-sub">{[...(b.extras || []).filter((x) => x !== 'topntail').map(extraLabel), b.note].filter(Boolean).join(' · ') || '—'}</span></span>
+              <span class="row-time">{fmtTime(b.t)}</span>
+            </button>
+          ))}
+        </Card>
+      )) : <Empty icon="🛁" text="No baths logged yet. One tap on Bath logs it now." />}
+    </>
+  );
+}
+
+// ======================================================================
 // Page
 // ======================================================================
 export function ActivitiesScreen() {
   const s = useStore();
-  const on = FEATURES.filter((f) => featureOn(s, f.id));
+  const on = FEATURES.filter((f) => !f.page && featureOn(s, f.id));
   const [tab, setTab] = useState(on[0]?.id);
   const cur = on.some((f) => f.id === tab) ? tab : on[0]?.id;
   return (
     <div class="screen">
       <header class="screen-head"><h1>Activities</h1><ChildChip /></header>
-      {!on.length && <Empty icon="🧸" text="Play, books and screen time are switched off. Turn them on in Settings → Trackers." />}
-      {on.length > 1 && <Segmented options={on.map((f) => ({ value: f.id, label: `${f.emoji} ${f.label}` }))} value={cur} onChange={setTab} />}
+      {!on.length && <Empty icon="🧸" text="Play, books, screen time and baths are switched off. Turn them on in Settings → Trackers." />}
+      {on.length > 1 && <Segmented options={on.map((f) => ({ value: f.id, label: `${f.emoji} ${on.length > 3 ? f.tab || f.label : f.label}` }))} value={cur} onChange={setTab} />}
       <div class="tab-body" key={cur}>
         {cur === 'play' && <PlayPanel />}
         {cur === 'books' && <BooksPanel />}
         {cur === 'tv' && <TvPanel />}
+        {cur === 'baths' && <BathPanel />}
       </div>
     </div>
   );

@@ -25,7 +25,8 @@ import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
 import { feedStats } from '../lib/stats.js';
-import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker } from './Activities.jsx';
+import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath } from './Activities.jsx';
+import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -78,6 +79,8 @@ export function quickCatalog(st = getState()) {
   };
   if (featureOn(st, 'play')) cat.play = { icon: '🧸', label: 'Play', run: () => openPlay() };
   if (featureOn(st, 'books')) cat.book = { icon: '📖', label: 'Story', run: () => openRead() };
+  if (featureOn(st, 'baths')) cat.bath = { icon: '🛁', label: 'Bath', run: () => quickBath() };
+  if (featureOn(st, 'occasions')) cat.present = { icon: '🎁', label: 'Present', run: () => quickPresent() };
   if (featureOn(st, 'tv')) cat.tv = { icon: st.timers?.tv ? '⏹️' : '📺', label: st.timers?.tv ? 'TV off' : 'TV on', run: () => toggleTv() };
   medsForChild(st).forEach((m) => {
     cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
@@ -133,11 +136,11 @@ function HomeActions() {
 
 // One-time card for people who set up before the optional trackers existed.
 function TrackersIntro() {
-  const seen = useStore((s) => s.settings.trackersIntro);
+  const seen = useStore((s) => s.settings.trackersIntro && s.settings.trackersIntro2);
   if (seen) return null;
   return (
     <Card class="glow-card intro-card pop-in">
-      <SectionTitle action={<button type="button" class="link small" onClick={() => updateSettings({ trackersIntro: true })}>Done</button>}>New: optional trackers ✨</SectionTitle>
+      <SectionTitle action={<button type="button" class="link small" onClick={() => updateSettings({ trackersIntro: true, trackersIntro2: true })}>Done</button>}>New: optional trackers ✨</SectionTitle>
       <p class="muted small">Switch on any you'd like – each adds a button to Quick log and an Activities page. Change them any time in Settings.</p>
       <FeaturePicker compact />
     </Card>
@@ -374,6 +377,7 @@ export function TodayScreen() {
       <LowStockBanner />
       <HomeActions />
       <TrackersIntro />
+      <UpcomingOccasionCard />
       <TummyCard />
       <SleepTimerCard />
       <UpNext />
