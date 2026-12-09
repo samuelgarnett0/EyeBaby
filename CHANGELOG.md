@@ -2,6 +2,12 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.17.2-alpha · Play Store preview build
+_2026-12-09_
+
+- There's now a second app, "everycoo store": a preview of how the Play Store version will be. It installs alongside this one with its own separate data, so nothing here is touched.
+- The store preview has no self-updater (Play Store apps update through the store) and no live sync server. Partner sharing there is by file swap.
+
 ## 0.17.1-alpha · Clearer feeding guide
 _2026-12-09_
 

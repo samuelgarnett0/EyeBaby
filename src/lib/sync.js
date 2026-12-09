@@ -9,6 +9,7 @@
 // - Personal things stay on each phone: look & feel, your name, check-ins, home buttons, bottom bar.
 import { getState, setState, subscribe, emptyChild, uid } from './store.js';
 import { FIREBASE_CONFIG } from './firebaseConfig.js';
+import { isStoreBuild } from './native.js';
 
 const CHILD_ARRAYS = ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts'];
 const CHILD_SINGLES = ['baby', 'ladder', 'timers'];
@@ -26,7 +27,7 @@ const status = { state: 'off', code: null, last: null, error: null, pending: 0 }
 const statusListeners = new Set();
 const emitStatus = (patch) => { Object.assign(status, patch); statusListeners.forEach((l) => l({ ...status })); };
 
-export const syncAvailable = () => !!(FIREBASE_CONFIG && FIREBASE_CONFIG.projectId) || useEmulator();
+export const syncAvailable = () => !isStoreBuild && (!!(FIREBASE_CONFIG && FIREBASE_CONFIG.projectId) || useEmulator());
 const useEmulator = () => localStorage.getItem('everycoo:emu') === '1';
 export const getSyncStatus = () => ({ ...status });
 export function onSyncStatus(fn) { statusListeners.add(fn); fn({ ...status }); return () => statusListeners.delete(fn); }

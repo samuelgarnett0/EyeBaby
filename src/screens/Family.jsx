@@ -29,7 +29,7 @@ function Family({ close }) {
   if (!syncAvailable()) {
     return (
       <div class="form">
-        <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Both phones see the same children and logs, live.</div></div></div>
+        <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Swap updates by file to keep both phones the same. Nothing goes through a server.</div></div></div>
         <SwapSection />
       </div>
     );

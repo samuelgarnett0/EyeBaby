@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.17.1-alpha';
+export const VERSION = '0.17.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.17.2', date: '2026-12-09', title: 'Play Store preview build', was: null,
+    items: [
+      'There\'s now a second app, "everycoo store": a preview of how the Play Store version will be. It installs alongside this one with its own separate data, so nothing here is touched.',
+      'The store preview has no self-updater (Play Store apps update through the store) and no live sync server. Partner sharing there is by file swap.',
+    ],
+  },
   {
     v: '0.17.1', date: '2026-12-09', title: 'Clearer feeding guide', was: null,
     items: [

@@ -5,6 +5,8 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { getState } from './store.js';
 
 export const isNative = Capacitor.isNativePlatform();
+/** The Play Store build (installed alongside the personal one): no self-updater, no live sync server. */
+export const isStoreBuild = isNative && Capacitor.isPluginAvailable('StoreBuild');
 
 export function haptic(kind = 'light') {
   if (!getState().settings.haptics) return;

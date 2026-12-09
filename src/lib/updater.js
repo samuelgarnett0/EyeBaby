@@ -1,12 +1,12 @@
 // In-app updates for the sideloaded Android app: check version.json next to the latest APK,
 // download the APK in the app and hand it to Android's installer. Nobody needs to know what an APK is.
-import { registerPlugin, CapacitorHttp } from '@capacitor/core';
+import { registerPlugin, CapacitorHttp, Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { isNative } from './native.js';
 import { VERSION } from './changelog.js';
 
 export const UPDATE_URL = 'https://github.com/samuelgarnett0/EyeBaby/releases/download/latest-dev/version.json';
-const Updater = isNative ? registerPlugin('Updater') : null;
+const Updater = isNative && Capacitor.isPluginAvailable('Updater') ? registerPlugin('Updater') : null;
 export const updatesSupported = () => !!Updater;
 
 const parts = (v) => String(v || '').replace(/-.*$/, '').split('.').map((n) => +n || 0);

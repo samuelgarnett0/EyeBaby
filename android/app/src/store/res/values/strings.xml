@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">everycoo store</string>
+    <string name="title_activity_main">everycoo store</string>
+    <string name="package_name">app.eyebaby.tracker.store</string>
+    <string name="custom_url_scheme">app.eyebaby.tracker.store</string>
+</resources>

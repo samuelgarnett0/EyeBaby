@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "app.eyebaby.tracker"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 27
-        versionName "0.17.1-alpha"
+        versionCode 28
+        versionName "0.17.2-alpha"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -30,6 +30,23 @@ android {
             storePassword 'eyebaby-sideload'
             keyAlias 'eyebaby'
             keyPassword 'eyebaby-sideload'
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    // Two apps from one project, installable side by side:
+    //  personal – your everyday app (app.eyebaby.tracker), updates itself from GitHub
+    //  store    – a preview of the Play Store version (app.eyebaby.tracker.store): its own data,
+    //             named "everycoo store", no self-updater, no Firebase live sync
+    flavorDimensions = ['channel']
+    productFlavors {
+        personal {
+            dimension 'channel'
+        }
+        store {
+            dimension 'channel'
+            applicationIdSuffix '.store'
         }
     }
     buildTypes {
