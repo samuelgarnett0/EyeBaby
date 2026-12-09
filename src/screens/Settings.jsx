@@ -98,7 +98,7 @@ function Settings({ close }) {
         <Field label={`Glow intensity · ${Math.round(st.glowIntensity * 100)}%`}>
           <input type="range" class="range" min="0.2" max="1.4" step="0.05" value={st.glowIntensity} onInput={(e) => set({ glowIntensity: +e.currentTarget.value })} />
         </Field>
-        <Field label="Theme"><Segmented options={[{ value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v })} /></Field>
+        <Field label="Theme"><Segmented options={[{ value: 'system', label: 'System', icon: '📱' }, { value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v, themeChosen: true })} /></Field>
         <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
@@ -155,7 +155,7 @@ function Settings({ close }) {
         </div>
       </Card>
       <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.3</p>
+      <p class="muted small center">EyeBaby v1.4</p>
     </div>
   );
 }

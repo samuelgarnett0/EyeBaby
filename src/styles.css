@@ -749,3 +749,26 @@ textarea.input { resize: none; }
 .kind-pick .big-choice.req.on { border-color: var(--warn); background: rgba(251, 191, 36, .14); }
 .bc-ico { font-size: 22px; }
 .shared-line { margin-top: 2px; }
+
+/* allergies & milk ladder */
+.allergy-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+.allergy-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.sev-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sev-chip { padding: 10px 4px; border-radius: 14px; font-weight: 800; font-size: 12.5px; background: var(--chip-bg); border: 1.5px solid transparent; transition: transform 300ms var(--spring); }
+.sev-chip.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, transparent); transform: scale(1.05); }
+.ladder-card { gap: 12px; }
+.ladder-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; position: relative; }
+.ladder-steps.mini { display: flex; gap: 8px; font-size: 26px; justify-content: center; }
+.lad { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; background: var(--chip-bg); opacity: .55; transition: transform 400ms var(--spring), opacity 200ms; }
+.lad small { font-size: 9.5px; font-weight: 800; text-align: center; line-height: 1.1; }
+.lad-ico { font-size: 22px; }
+.lad.done { opacity: .85; }
+.lad.on { opacity: 1; background: color-mix(in srgb, var(--accent) 28%, transparent); border: 1.5px solid var(--accent); transform: translateY(-4px) scale(1.06); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent); }
+.lad.on .lad-ico { animation: tummyFloat 2.6s ease-in-out infinite; }
+.ladder-now { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--chip-bg); }
+.ladder-ico { font-size: 38px; flex: none; }
+.ladder-dots { display: flex; align-items: center; gap: 5px; margin: 8px 0 4px; }
+.ladder-dots span { width: 14px; height: 14px; border-radius: 50%; background: var(--chip-bg); border: 1.5px solid var(--glass-border); }
+.ladder-dots span.on { background: #86efac; border-color: #86efac; animation: popIn 400ms var(--spring) both; }
+.ladder-dots small { margin-left: 4px; opacity: .7; }
+.ladder-log .list-row { padding: 8px 0; }

@@ -1,3 +1,4 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 // Ambient glow palettes. `blobs` drive the animated background, `accent` the UI.
 export const GLOWS = {
   aurora:   { name: 'Aurora',    blobs: ['#22d3ee', '#a78bfa', '#34d399', '#6366f1'], accent: '#8be9fd', accent2: '#b49bff' },
@@ -12,10 +13,17 @@ export const GLOWS = {
   ember:    { name: 'Ember',     blobs: ['#ef4444', '#f97316', '#eab308', '#be123c'], accent: '#fca5a5', accent2: '#fdba74' },
 };
 
+/** 'system' follows the phone's light/dark setting. */
+export function resolveTheme(t) {
+  if (t === 'light' || t === 'dark') return t;
+  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
 export function applyTheme(settings) {
   const g = GLOWS[settings.glow] || GLOWS.aurora;
   const root = document.documentElement;
-  root.dataset.theme = settings.theme;
+  const theme = resolveTheme(settings.theme);
+  root.dataset.theme = theme;
   root.dataset.glass = settings.glass;
   const st = root.style;
   g.blobs.forEach((c, i) => st.setProperty(`--b${i + 1}`, c));
@@ -28,5 +36,7 @@ export function applyTheme(settings) {
   st.setProperty('--c5', g.accent2);
   st.setProperty('--glow-o', String(settings.glowIntensity ?? 1));
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = settings.theme === 'light' ? '#f4f1fb' : '#0b0716';
+  if (meta) meta.content = theme === 'light' ? '#f4f1fb' : '#0b0716';
+  // Status-bar icons: dark icons on the light theme, light icons on the dark theme.
+  if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: theme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {});
 }

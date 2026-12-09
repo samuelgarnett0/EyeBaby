@@ -263,7 +263,9 @@ export function feedSummary(f) {
 function CowTop({ value, onChange }) {
   const baby = useStore((st) => st.baby);
   const months = baby?.birth ? ageMonths(baby.birth) : null;
-  const warn = cowMilkWarning(value, months);
+  const milkAllergy = useStore((st) => (st.allergies || []).find((a) => a.allergen === 'milk' && a.status !== 'outgrown'));
+  const ladder = useStore((st) => st.ladder);
+  const warn = milkAllergy ? (ladder?.active && ladder.step >= 6 ? 'On the last step of the milk ladder – follow your dietitian\'s advice on how much.' : `${baby?.name || 'Baby'} has a cows' milk allergy${ladder?.active ? ` and is on step ${ladder.step} of the milk ladder – fresh milk is step 6` : ''}. Check with your GP or dietitian before giving cows' milk.`) : cowMilkWarning(value, months);
   const top = COW_MILK.find((t) => t.id === value);
   return (
     <Field label="Which top?">

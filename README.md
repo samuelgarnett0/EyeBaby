@@ -68,6 +68,14 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Spring physics animations in three styles: Bouncy, Smooth or Calm. Sheets can be dragged down to dismiss, and buttons give haptic feedback
 - Units: ml/oz, °C/°F, 12h/24h clock
 
+**Allergies & milk ladder** (v1.4)
+- Record allergies (milk, egg, peanut… or anything else): immediate or delayed, severity up to anaphylaxis, symptoms, and what to do if they react. Severe allergies show their plan at the top of the page
+- Meals warn you when a food contains something they're allergic to
+- **Milk ladder** (iMAP, as used by the NHS for cows' milk allergy): 6 steps from biscuit to fresh milk. Log each day's amount and any reaction. After 3 good full-amount days it suggests the next step; a reaction suggests going back a step; a severe reaction shows a call-999 alert. Meals warn if a milk food is above their current step
+- Allergies and the ladder appear in the health and nursery PDFs
+
+**Theme** follows the phone's light/dark setting by default (or pick Dark or Light).
+
 **Medicines** (v1.3)
 - Share a medicine between several children (or everyone). Stock is shared; double-dose checks are per child, and each card shows when the others last had it
 - Tablets and capsules: "I have 24 tablets", the dose is how many (½, 1, 2…), optional strength (e.g. 10 mg each). "New pack" adds to what's left

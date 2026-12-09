@@ -9,7 +9,7 @@
     "SystemBars": {
       "insetsHandling": "css",
       "initialViewportFitValueHint": "cover",
-      "style": "DARK"
+      "style": "DEFAULT"
     },
     "LocalNotifications": {
       "iconColor": "#c79bff"

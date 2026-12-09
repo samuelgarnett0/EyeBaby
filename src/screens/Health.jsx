@@ -1,3 +1,4 @@
+import { AllergyPanel } from './Allergy.jsx';
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
 import { useStore, upsert, remove, updateCustom } from '../lib/store.js';
@@ -211,8 +212,8 @@ export function HealthScreen() {
     <div class="screen">
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
-      <Segmented small options={[{ value: 'meds', label: 'Meds', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'growth', label: 'Growth', icon: '📏' }]} value={tab} onChange={go} />
-      <div class="tab-body" key={tab}>{tab === 'meds' ? <Meds /> : tab === 'sick' ? <SickPanel /> : tab === 'growth' ? <GrowthPanel /> : <Illness />}</div>
+      <Segmented small options={[{ value: 'meds', label: 'Meds' }, { value: 'allergy', label: 'Allergy' }, { value: 'sick', label: 'Sick' }, { value: 'ill', label: 'Illness' }, { value: 'growth', label: 'Growth' }]} value={tab} onChange={go} />
+      <div class="tab-body" key={tab}>{tab === 'meds' ? <Meds /> : tab === 'allergy' ? <AllergyPanel /> : tab === 'sick' ? <SickPanel /> : tab === 'growth' ? <GrowthPanel /> : <Illness />}</div>
     </div>
   );
 }

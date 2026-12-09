@@ -18,6 +18,7 @@ import { openMilestone, openWord } from './Milestones.jsx';
 import { openSettings } from './Settings.jsx';
 import { openSick, sickAlerts, SickAlert, SICK_COLOURS, SICK_AMOUNTS } from './Sick.jsx';
 import { openGrowth, growthDue } from './Growth.jsx';
+import { openLadderLog } from './Allergy.jsx';
 import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
@@ -69,6 +70,7 @@ export function quickCatalog(st = getState()) {
     word: { icon: '🗣️', label: 'New word', run: () => openWord() },
     sick: { icon: '🤮', label: 'Sick', run: () => openSick() },
     growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
+    ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
   };
   medsForChild(st).forEach((m) => {
     cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };

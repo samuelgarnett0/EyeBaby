@@ -340,12 +340,12 @@ export function Confirm({ text, confirmLabel = 'Delete', onConfirm, close }) {
       <p>{text}</p>
       <div class="row gap">
         <Btn kind="ghost" onClick={close}>Cancel</Btn>
-        <Btn kind="danger" onClick={() => { onConfirm(); close(); }}>{confirmLabel}</Btn>
+        <Btn kind={confirmLabel === 'Delete' ? 'danger' : 'primary'} onClick={() => { onConfirm(); close(); }}>{confirmLabel}</Btn>
       </div>
     </div>
   );
 }
 
-export function confirmDelete(text, onConfirm) {
-  openSheet(({ close }) => <Confirm text={text} onConfirm={onConfirm} close={close} />, { title: 'Are you sure?' });
+export function confirmDelete(text, onConfirm, confirmLabel = 'Delete') {
+  openSheet(({ close }) => <Confirm text={text} confirmLabel={confirmLabel} onConfirm={onConfirm} close={close} />, { title: 'Are you sure?' });
 }

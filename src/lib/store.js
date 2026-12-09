@@ -41,11 +41,11 @@ export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5f
 
 // Keys that belong to a single child. Everything else (settings, custom lists,
 // medicine cabinet) is shared between children.
-export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'timers'];
+export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'timers'];
 
 export const emptyChild = (baby = {}) => ({
   baby: { id: uid(), name: '', birth: '', sex: '', emoji: '👶', color: CHILD_COLORS[0], ...baby },
-  feeds: [], sleeps: [], nappies: [], sick: [], growth: [], doses: [], illnesses: [], readings: [], milestones: [],
+  feeds: [], sleeps: [], nappies: [], sick: [], growth: [], doses: [], illnesses: [], readings: [], milestones: [], allergies: [], ladder: null,
   timers: { breast: null, sleep: null, pump: null },
 });
 
@@ -59,7 +59,7 @@ export const defaultState = () => ({
   childOrder: [],
   quick: QUICK_DEFAULT.slice(),
   settings: {
-    units: 'ml', temp: 'C', clock: '24', theme: 'dark', glow: 'aurora',
+    units: 'ml', temp: 'C', clock: '24', theme: 'system', glow: 'aurora',
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
     haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
   },
@@ -82,6 +82,8 @@ export const defaultState = () => ({
   illnesses: [],
   readings: [],
   milestones: [],
+  allergies: [],
+  ladder: null,
   timers: { breast: null, sleep: null, pump: null },
 });
 
@@ -109,8 +111,10 @@ function normalise(parsed) {
     quick: Array.isArray(parsed.quick) ? parsed.quick : base.quick,
   };
   if (!st.baby.id) st.baby.id = uid();
+  // Before v1.4 the theme defaulted to dark: move everyone to "System" unless they picked one since.
+  if (!st.settings.themeChosen) st.settings.theme = 'system';
   // v1 entries could be saved without ids – give every record one.
-  for (const k of ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'meds']) {
+  for (const k of ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'meds']) {
     st[k] = (st[k] || []).map((x) => (x.id ? x : { ...x, id: uid() }));
   }
   if (!st.childOrder?.length) st.childOrder = [st.baby.id, ...Object.keys(st.profiles)];

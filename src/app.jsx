@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { App as CapApp } from '@capacitor/app';
-import { useStore } from './lib/store.js';
+import { useStore, getState } from './lib/store.js';
 import { applyTheme } from './lib/themes.js';
 import { applyMotion, haptic, isNative } from './lib/native.js';
 import { SheetHost, closeSheet, hasOpenSheet } from './ui/kit.jsx';
@@ -67,6 +67,15 @@ export function App() {
   const scroller = useRef();
 
   useEffect(() => { applyTheme(settings); }, [settings.glow, settings.theme, settings.glass, settings.glowIntensity]);
+  // Follow the phone's day/night setting live when the theme is "System".
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: light)');
+    if (!mq) return undefined;
+    const on = () => applyTheme(getState().settings);
+    mq.addEventListener?.('change', on);
+    document.addEventListener('visibilitychange', on);
+    return () => { mq.removeEventListener?.('change', on); document.removeEventListener('visibilitychange', on); };
+  }, []);
   useEffect(() => { applyMotion(settings.motion); }, [settings.motion]);
 
   const go = (id) => {

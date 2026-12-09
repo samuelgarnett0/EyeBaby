@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useStore, getState, updateCustom } from '../lib/store.js';
 import { allFoods, findFood, nutritionOf, FOOD_CATS, ALLERGENS, NUTRIENTS, newFoodId, searchFoodIcons, iconToDataUrl } from '../lib/foods.js';
 import { foodCapacity, mealFullness, fullnessLabel } from '../lib/hunger.js';
+import { activeAllergies, ladderStepOf, LADDER } from './Allergy.jsx';
 import { fmtDay, fmtTime, DAY } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, Segmented, Chips, Field, Btn, Stepper, SectionTitle, Stat, Empty, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
@@ -71,7 +72,10 @@ export function SolidsFields({ f, set, editingId }) {
   const setQty = (id, qty) => set({ items: items.map((i) => (i.food === id ? { ...i, qty: Math.max(0, +qty || 0) } : i)) });
   const meal = hungerOn && items.length ? mealFullness(feedsBefore, foods, items, f.start) : null;
   const nut = nutritionOf(items, foods);
-  const newAllergens = [...new Set(items.flatMap((i) => findFood(foods, i.food)?.allergens || []))].filter((a) => !seenAllergens.has(a));
+  const mealAllergens = [...new Set(items.flatMap((i) => findFood(foods, i.food)?.allergens || []))];
+  const known = activeAllergies(s).filter((a) => mealAllergens.includes(a.allergen));
+  const onLadder = s.ladder?.active;
+  const newAllergens = mealAllergens.filter((a) => !seenAllergens.has(a) && !known.some((k) => k.allergen === a));
 
   return (
     <div class="form">
@@ -137,6 +141,22 @@ export function SolidsFields({ f, set, editingId }) {
           )}
         </Card>
       )}
+      {known.map((a) => {
+        if (!(a.allergen === 'milk' && onLadder)) return null;
+        const milky = items.map((i) => findFood(foods, i.food)).filter((fd) => (fd?.allergens || []).includes('milk'));
+        const above = milky.filter((fd) => ladderStepOf(fd) > s.ladder.step);
+        return above.length ? (
+          <div key={a.id} class="alert danger shake"><span class="big-emoji">🪜</span><div><b>Too high up the milk ladder</b>
+            <p>{above.map((fd) => `${fd.name} is about step ${ladderStepOf(fd)} (${LADDER[ladderStepOf(fd) - 1].title.toLowerCase()})`).join('; ')} – {s.baby.name || 'baby'} is on step {s.ladder.step}. Stick to step {s.ladder.step} foods or below.</p></div></div>
+        ) : (
+          <div key={a.id} class="alert info pop-in"><span class="big-emoji">🪜</span><div><b>Contains milk – fits milk ladder step {s.ladder.step}</b>
+            <p>{milky.map((fd) => fd.name).join(', ')} {milky.length === 1 ? 'is' : 'are'} at or below their current step. Watch for any reaction over the next day or two.</p></div></div>
+        );
+      })}
+      {known.filter((a) => !(a.allergen === 'milk' && onLadder)).map((a) => (
+        <div key={a.id} class="alert danger shake"><Icon name="alert" size={22} /><div><b>{s.baby.name || 'Baby'} is allergic to {ALLERGENS[a.allergen]?.toLowerCase() || a.allergen}!</b>
+          <p>{items.filter((i) => (findFood(foods, i.food)?.allergens || []).includes(a.allergen)).map((i) => findFood(foods, i.food)?.name).join(', ')} {items.filter((i) => (findFood(foods, i.food)?.allergens || []).includes(a.allergen)).length === 1 ? 'usually contains' : 'usually contain'} it. Check the label before giving.{a.plan ? ` If they react: ${a.plan}` : ''}</p></div></div>
+      ))}
       {newAllergens.length > 0 && (
         <div class="alert info pop-in"><Icon name="alert" size={20} /><div><b>First time with {newAllergens.map((a) => ALLERGENS[a]).join(', ')}</b>
           <p>The NHS suggests introducing allergens one at a time, in small amounts, and watching for a reaction (rash, swelling, vomiting) before trying another. Call 999 for swelling of the lips/face or breathing problems.</p></div></div>
