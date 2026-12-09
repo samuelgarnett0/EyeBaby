@@ -1092,3 +1092,14 @@ textarea.input { resize: none; }
 .day-nav-title b { font-size: 16px; }
 .day-feeds-list { animation: popIn 380ms var(--spring) both; }
 .day-feeds-all { align-self: center; margin-top: 4px; }
+
+/* ---------- medicines: no longer needed ---------- */
+.kind-pick .big-choice.wide { grid-column: 1 / -1; }
+.kind-pick .big-choice.done.on { border-color: #86efac; background: rgba(134, 239, 172, .14); }
+.stopped-head { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; color: inherit; padding: 2px 0; text-align: left; font-size: 15px; }
+.stopped-head .chev { font-size: 20px; transition: transform 300ms var(--spring); }
+.stopped-head .chev.open { transform: rotate(90deg); }
+.stopped-row .row-main { background: none; border: 0; color: inherit; padding: 0; text-align: left; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.stopped-row { opacity: .9; }
+.kind-pick .big-choice.wide { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.kind-pick .big-choice.wide .bc-ico { grid-row: span 2; font-size: 30px; }

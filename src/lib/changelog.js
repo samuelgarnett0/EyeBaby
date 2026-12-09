@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.13.1-alpha';
+export const VERSION = '0.13.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.13.2', date: '2026-12-09', title: 'No longer needed 🙂', was: null,
+    items: [
+      'Medicines have a third "How is it taken?" option: No longer needed. Its reminders, due alerts, low-stock warnings and Quick log button stop, but the medicine and its dose history are kept.',
+      'Stopped medicines sit in a "No longer needed" list under your medicines, with a one-tap "Needed again" to bring everything back. Undo is offered straight after stopping.',
+    ],
+  },
   {
     v: '0.13.1', date: '2026-12-09', title: 'Feed history at a glance', was: null,
     items: [

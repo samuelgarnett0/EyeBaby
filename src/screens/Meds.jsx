@@ -22,7 +22,9 @@ export function openPhoto(src, title) {
 }
 
 // Medicines visible for the active child (meds can be shared or belong to one child)
-export const medsForChild = (s, childId = s.baby.id) => { const ids = childList(s).map((c) => c.id); return s.meds.filter((m) => !m.deleted && isForChild(m, childId, ids)); };
+export const medsForChild = (s, childId = s.baby.id, { stopped = false } = {}) => { const ids = childList(s).map((c) => c.id); return s.meds.filter((m) => !m.deleted && (stopped || !m.stopped) && isForChild(m, childId, ids)); };
+/** Medicines marked "No longer needed" – kept for their history, but quiet. */
+export const stoppedMedsForChild = (s, childId = s.baby.id) => medsForChild(s, childId, { stopped: true }).filter((m) => m.stopped);
 
 /** Doses for any child: the active one lives at the top level, others in profiles. */
 export function childDoses(s, id) { return id === s.baby.id ? s.doses : s.profiles[id]?.doses || []; }
@@ -40,8 +42,8 @@ export function checkStock(med) {
   const s = getState();
   const m = s.meds.find((x) => x.id === med.id) || med;
   const info = stockInfo(m, allDoses(s));
-  if (!info || !s.settings.stockReminders) return info;
   cancelReminder(`low-${m.id}`);
+  if (!info || !s.settings.stockReminders || m.stopped) return info;
   if (info.empty) {
     notifyNow(`empty-${m.id}`, `${m.name} has run out`, `Time to pick up a new ${packWord(m)}.`);
   } else if (info.low) {
@@ -57,7 +59,7 @@ export function checkStock(med) {
 export function scheduleMedTimes(med) {
   const s = getState();
   for (let i = 0; i < 8; i++) cancelReminder(`sched-${med.id}-${i}`);
-  if (!s.settings.medReminders) return;
+  if (!s.settings.medReminders || med.stopped) return;
   const req = med.kind === 'required';
   (med.schedule || []).forEach((hhmm, i) => scheduleDaily(`sched-${med.id}-${i}`, hhmm,
     req ? `⚠️ ${med.name} is due now` : `${med.name} due 💊`,
@@ -69,7 +71,7 @@ export function scheduleAfterDose(med) {
   const s = getState();
   const key = `med-${s.baby.id}-${med.id}`;
   cancelReminder(key); cancelReminder(`${key}-late`);
-  if (!s.settings.medReminders) return;
+  if (!s.settings.medReminders || med.stopped) return;
   const who = s.baby.name || 'baby';
   if (med.kind === 'required') {
     if (med.schedule?.length) return; // daily scheduled reminders already cover it
@@ -309,12 +311,15 @@ function MedEditor({ med, close }) {
     if (!(m.minGapH > 0)) { toast('Set the time between doses', 'warn'); return; }
     const item = { ...m, id: m.id || uid(), unit: m.form === 'pill' && !['tablet', 'capsule', 'chewable', 'sachet'].includes(m.unit) ? 'tablet' : m.unit, since: m.kind === 'required' ? m.since || Date.now() : null, minGapH: +m.minGapH, max24: +m.max24 || 0, stock: { ...m.stock, size: +m.stock.size || 0, remaining: Math.max(0, +m.stock.remaining || 0), lowAt: +m.stock.lowAt || 0, expiryDays: +m.stock.expiryDays || 0 } };
     if (item.stock.track && !item.stock.openedAt) item.stock.openedAt = Date.now();
+    if (!item.stopped) delete item.stopped;
     delete item.forChild;
     if (item.form === 'pill') item.stock.expiryDays = 0;
     upsert('meds', item, null);
     scheduleMedTimes(item);
     checkStock(item);
-    toast('Medicine saved'); close();
+    if (item.stopped && !med?.stopped) stopNote(item);
+    else toast('Medicine saved');
+    close();
   };
   const st = m.stock;
   const dosesInBottle = parseDose(m.dose) ? Math.floor((+st.remaining || 0) / parseDose(m.dose)) : null;
@@ -340,11 +345,14 @@ function MedEditor({ med, close }) {
       <Field label="Active ingredient" hint="Medicines with the same ingredient are checked together for double dosing."><input class="input" value={m.ingredient} onInput={(e) => set({ ingredient: e.currentTarget.value })} placeholder="e.g. paracetamol" /></Field>
       <Field label="How is it taken?">
         <div class="kind-pick">
-          <button type="button" class={`big-choice ${m.kind !== 'required' ? 'on' : ''}`} onClick={() => set({ kind: 'prn' })}>
+          <button type="button" class={`big-choice ${!m.stopped && m.kind !== 'required' ? 'on' : ''}`} onClick={() => set({ kind: 'prn', stopped: null })}>
             <span class="bc-ico">🤲</span><b>When needed</b><small>e.g. paracetamol, ibuprofen. Gentle "can be given" notes.</small>
           </button>
-          <button type="button" class={`big-choice req ${m.kind === 'required' ? 'on' : ''}`} onClick={() => set({ kind: 'required', minGapH: med?.kind === 'required' ? m.minGapH : (m.schedule?.length ? m.minGapH : 24) })}>
+          <button type="button" class={`big-choice req ${!m.stopped && m.kind === 'required' ? 'on' : ''}`} onClick={() => set({ kind: 'required', stopped: null, minGapH: med?.kind === 'required' ? m.minGapH : (m.schedule?.length ? m.minGapH : 24) })}>
             <span class="bc-ico">⏰</span><b>Required</b><small>e.g. omeprazole, antibiotics. Prominent alerts when due or missed.</small>
+          </button>
+          <button type="button" class={`big-choice done wide ${m.stopped ? 'on' : ''}`} onClick={() => set({ stopped: m.stopped || Date.now() })}>
+            <span class="bc-ico">🙂</span><b>No longer needed</b><small>Course finished or they've grown out of it. Reminders and alerts stop, the history stays, and you can bring it back any time.</small>
           </button>
         </div>
       </Field>
@@ -482,9 +490,54 @@ export function MedCard({ med, compact, delay = 0 }) {
   );
 }
 
+function stopNote(med) {
+  // quiet any pending "due" / "can be given again" reminders for every child
+  childList().forEach((k) => { cancelReminder(`med-${k.id}-${med.id}`); cancelReminder(`med-${k.id}-${med.id}-late`); });
+  haptic('success');
+  toast(`${med.name}: no longer needed 🙂`, 'ok', { label: 'Undo', run: () => setNeeded(med.id, false) });
+}
+
+/** "No longer needed" on/off. Off brings back its reminders and Quick log button. */
+export function setNeeded(id, stopped) {
+  let med;
+  setState((st) => ({ meds: st.meds.map((m) => { if (m.id !== id) return m; med = { ...m, stopped: stopped ? Date.now() : null }; if (!stopped) delete med.stopped; return med; }) }));
+  if (!med) return;
+  scheduleMedTimes(med);
+  checkStock(med);
+  if (stopped) stopNote(med);
+  else { haptic('light'); toast(`${med.name} is back in use 💊`); }
+}
+
+function StoppedMeds() {
+  const s = useStore();
+  const list = stoppedMedsForChild(s);
+  const [open, setOpen] = useState(false);
+  if (!list.length) return null;
+  return (
+    <Card class="stopped-card" delay={90}>
+      <button type="button" class="stopped-head" onClick={() => { haptic('light'); setOpen(!open); }}>
+        <span>🙂</span><b class="grow">No longer needed</b><span class="muted small">{list.length}</span><span class={`chev ${open ? 'open' : ''}`}>›</span>
+      </button>
+      {open && list.map((m) => {
+        const last = s.doses.find((d) => d.medId === m.id);
+        return (
+          <div key={m.id} class="list-row stopped-row pop-in">
+            <span class="row-ico" style={{ color: m.color }}>{m.photo ? <img class="row-photo" src={m.photo} alt="" /> : '💊'}</span>
+            <button type="button" class="row-main" onClick={() => openMedEditor(m)}>
+              <span class="row-title">{m.name}</span>
+              <span class="row-sub">Stopped {fmtDay(m.stopped)}{last ? ` · last dose ${fmtDateTime(last.t)}` : ''}</span>
+            </button>
+            <button type="button" class="mini-btn" onClick={() => setNeeded(m.id, false)}>Needed again</button>
+          </div>
+        );
+      })}
+    </Card>
+  );
+}
+
 export function LowStockBanner() {
   const s = useStore();
-  const lows = s.meds.filter((m) => !m.deleted).map((m) => ({ m, i: stockInfo(m, allDoses(s)) })).filter((x) => x.i && (x.i.low || x.i.expired));
+  const lows = s.meds.filter((m) => !m.deleted && !m.stopped).map((m) => ({ m, i: stockInfo(m, allDoses(s)) })).filter((x) => x.i && (x.i.low || x.i.expired));
   if (!lows.length) return null;
   return (
     <div class="low-banner pop-in">
@@ -510,6 +563,7 @@ export function Meds() {
       <LowStockBanner />
       {meds.map((m, i) => <MedCard key={m.id} med={m} delay={i * 60} />)}
       <Btn kind="ghost" class="full" onClick={() => openMedEditor()}><Icon name="plus" size={18} /> Add medicine</Btn>
+      <StoppedMeds />
       {doses.length > 0 && (
         <Card class="list-card" delay={120}>
           <SectionTitle>Dose history</SectionTitle>
@@ -526,7 +580,7 @@ export function Meds() {
               <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms` }} key={d.id} onClick={() => (m ? openDose(d.medId, d) : openFixDoses(d))}>
                 <span class="row-ico" style={{ color: m?.color }}>{m?.photo ? <img class="row-photo" src={m.photo} alt="" /> : '💊'}</span>
                 <span class="row-main">
-                  <span class="row-title">{m?.name || d.medName || 'Deleted medicine'}{(!m || m.deleted) && <span class="tag">deleted</span>}{d.overridden && <span class="tag danger">override</span>}{d.bottle === 'new' && <span class="tag">new bottle</span>}{d.bottle === 'last' && <span class="tag">last dose</span>}</span>
+                  <span class="row-title">{m?.name || d.medName || 'Deleted medicine'}{(!m || m.deleted) && <span class="tag">deleted</span>}{m?.stopped && !m.deleted && <span class="tag">not needed now</span>}{d.overridden && <span class="tag danger">override</span>}{d.bottle === 'new' && <span class="tag">new bottle</span>}{d.bottle === 'last' && <span class="tag">last dose</span>}</span>
                   <span class="row-sub">{d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : 'dose not recorded'}{d.note ? ` · ${d.note}` : ''}</span>
                 </span>
                 <span class="row-time">{fmtDateTime(d.t)}</span>

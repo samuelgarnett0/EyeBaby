@@ -2,6 +2,12 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.13.2-alpha · No longer needed 🙂
+_2026-12-09_
+
+- Medicines have a third "How is it taken?" option: No longer needed. Its reminders, due alerts, low-stock warnings and Quick log button stop, but the medicine and its dose history are kept.
+- Stopped medicines sit in a "No longer needed" list under your medicines, with a one-tap "Needed again" to bring everything back. Undo is offered straight after stopping.
+
 ## 0.13.1-alpha · Feed history at a glance
 _2026-12-09_
 

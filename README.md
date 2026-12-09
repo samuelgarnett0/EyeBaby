@@ -89,6 +89,9 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 
 **Theme** follows the phone's light/dark setting by default (or pick Dark or Light).
 
+**Medicines that are no longer needed**
+- Pick "No longer needed 🙂" under How is it taken? when a course finishes. Reminders, alerts and its Quick log button stop, the history stays, and "Needed again" brings it straight back
+
 **Deleting medicines safely**
 - Deleting a medicine shows an Undo button, and it stays under Settings → Customise → "Recently deleted medicines" to restore any time
 - Every dose remembers its medicine's name, so history never turns into "Deleted medicine"
