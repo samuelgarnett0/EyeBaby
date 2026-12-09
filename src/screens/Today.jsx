@@ -6,7 +6,9 @@ import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet, toast } fr
 import { QuickGrid } from '../ui/QuickGrid.jsx';
 import { haptic } from '../lib/native.js';
 import { openNappy, quickNappy, nappySummary } from './Nappy.jsx';
-import { LowStockBanner, medsForChild } from './Meds.jsx';
+import { LowStockBanner, medsForChild, childDoses } from './Meds.jsx';
+import { requiredStatus, fmtDoseAmt } from '../lib/meds.js';
+import { switchChild } from '../lib/store.js';
 import { openChildren, Avatar } from './Children.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openFeed, feedSummary } from './feedForms.jsx';
@@ -140,14 +142,15 @@ function UpNext() {
   const ps = predictSleep(sleeps, birth, now);
   const nappies = useStore((s) => s.nappies);
   const ns = nappyStats(nappies, now);
-  const lockedMeds = meds.map((m) => ({ m, st: medStatus(m, meds, doses, now) })).filter((x) => x.st.last && x.st.last.t > now - DAY);
+  const st0 = useStore();
+  const lockedMeds = medsForChild(st0).filter((m) => m.kind !== 'required').map((m) => ({ m, st: medStatus(m, meds, doses, now) })).filter((x) => x.st.last && x.st.last.t > now - DAY);
   const items = [];
   if (pf) items.push({ icon: '🍼', title: 'Next feed', time: pf.dueAt, sub: pf.next?.amount ? `≈ ${fmtVol(pf.next.amount)}` : pf.next?.duration ? `≈ ${fmtDur(pf.next.duration)}` : '', warn: pf.overdue });
   if (!ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
   if (!ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
   if (ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
   if (ns.nextChange) items.push({ icon: '🧷', title: 'Nappy check', time: ns.nextChange, sub: `usually every ${fmtDur(ns.avgGap)}`, warn: ns.nextChange < now - 30 * 60e3, onClick: () => openNappy('wet') });
-  lockedMeds.forEach(({ m, st }) => items.push({ icon: '💊', title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'window open' : st.limitHit ? '24h limit reached' : 'next dose allowed', ok: st.safeNow, onClick: () => openDose(m.id) }));
+  lockedMeds.forEach(({ m, st }) => items.push({ icon: '💊', title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'can be given if needed' : st.limitHit ? '24h limit reached' : 'next dose allowed (if needed)', ok: st.safeNow, onClick: () => openDose(m.id) }));
   items.sort((a, b) => a.time - b.time);
   if (!items.length) return null;
   return (
@@ -209,7 +212,7 @@ function Recent() {
     ...sleeps.slice(0, 6).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
     ...useStore((s) => s.nappies).slice(0, 6).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
     ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x) })),
-    ...doses.slice(0, 4).map((d) => ({ t: d.t, icon: '💊', title: meds.find((m) => m.id === d.medId)?.name || 'Medicine', sub: d.dose ? `${d.dose} ${d.unit || ''}` : '', open: () => openDose(d.medId, d) })),
+    ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: '💊', title: m?.name || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => openDose(d.medId, d) }; }),
   ].sort((a, b) => b.t - a.t).slice(0, 8);
   if (!events.length) return null;
   return (
@@ -244,6 +247,44 @@ function HealthAlerts() {
           </span>
           <Icon name="chevron" size={18} />
         </button>
+      )}
+    </>
+  );
+}
+
+function RequiredMeds() {
+  const s = useStore();
+  const now = useNow(30e3);
+  const kids = childList(s);
+  const rows = [];
+  kids.forEach((k) => medsForChild(s, k.id).forEach((m) => {
+    const r = requiredStatus(m, childDoses(s, k.id), Math.max(now, Date.now()));
+    if (r && (r.state === 'due' || r.state === 'overdue')) rows.push({ k, m, r });
+  }));
+  if (!rows.length) return null;
+  const mine = rows.filter((x) => x.k.id === s.baby.id);
+  const others = rows.filter((x) => x.k.id !== s.baby.id);
+  return (
+    <>
+      {mine.map(({ m, r }) => (
+        <div key={m.id} class={`req-alert ${r.state} ${r.state === 'overdue' ? 'shake' : 'pop-in'}`}>
+          <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : '💊'}</div>
+          <div class="grow">
+            <div class="req-kicker">{r.state === 'overdue' ? 'Required dose overdue' : 'Required dose due'}</div>
+            <b class="req-name">{m.name}{m.dose ? ` · ${fmtDoseAmt(m, m.dose)}` : ''}</b>
+            <div class="small">{r.never ? 'No doses logged yet' : r.state === 'overdue' ? `Was due at ${fmtTime(r.dueAt)} – ${ago(r.dueAt)}` : `Due at ${fmtTime(r.dueAt)}`}</div>
+          </div>
+          <Btn onClick={() => openDose(m.id)}>Give</Btn>
+        </div>
+      ))}
+      {others.length > 0 && (
+        <div class="req-others pop-in">
+          {others.map(({ k, m, r }) => (
+            <button type="button" key={k.id + m.id} class="chip on" onClick={() => { switchChild(k.id); setTimeout(() => openDose(m.id), 350); }}>
+              ⚠️ {k.name || 'Baby'}: {m.name} {r.state === 'overdue' ? 'overdue' : 'due'}
+            </button>
+          ))}
+        </div>
       )}
     </>
   );
@@ -298,6 +339,7 @@ export function TodayScreen() {
         </div>
       </header>
       <BreastLive />
+      <RequiredMeds />
       <HealthAlerts />
       <LowStockBanner />
       <HomeActions />

@@ -725,3 +725,27 @@ textarea.input { resize: none; }
 .alert.warn .ico { color: var(--warn); flex: none; }
 .alert .dismiss { display: block; margin-top: 10px; opacity: .75; }
 .steps { margin-left: 2px; padding-left: 18px; }
+
+/* required medicines */
+.req-alert { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; color: var(--text);
+  background: linear-gradient(135deg, rgba(251, 191, 36, .22), rgba(251, 146, 60, .14)); border: 1.5px solid rgba(251, 191, 36, .6);
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, .1), 0 10px 30px rgba(251, 146, 60, .2); }
+.req-alert.overdue { background: linear-gradient(135deg, rgba(255, 90, 120, .26), rgba(255, 148, 114, .14)); border-color: rgba(255, 107, 138, .75);
+  box-shadow: 0 0 0 4px rgba(255, 107, 138, .14), 0 10px 30px rgba(255, 70, 110, .28); animation: shake 520ms cubic-bezier(.36,.07,.19,.97) both, reqPulse 2.4s ease-in-out 600ms infinite; }
+@keyframes reqPulse { 50% { box-shadow: 0 0 0 9px rgba(255, 107, 138, .06), 0 10px 34px rgba(255, 70, 110, .38); } }
+.req-ico { width: 48px; height: 48px; flex: none; border-radius: 16px; display: grid; place-items: center; font-size: 26px; background: rgba(255,255,255,.12); overflow: hidden; }
+.req-ico img { width: 100%; height: 100%; object-fit: cover; }
+.req-kicker { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--warn); }
+.req-alert.overdue .req-kicker { color: var(--danger); }
+.req-name { font-size: 16px; }
+.req-others { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag.req { background: rgba(251, 191, 36, .25); color: var(--warn); }
+.med-state.due { color: var(--danger); font-weight: 800; }
+.med-card.req-overdue, .med-card.req-due { border-color: rgba(255, 107, 138, .6); box-shadow: 0 0 0 3px rgba(255,107,138,.12), var(--glass-shadow); }
+.kind-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kind-pick .big-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border-radius: 18px; text-align: left; background: var(--chip-bg); border: 1.5px solid var(--glass-border); }
+.kind-pick .big-choice small { font-size: 11.5px; opacity: .7; line-height: 1.3; }
+.kind-pick .big-choice.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.kind-pick .big-choice.req.on { border-color: var(--warn); background: rgba(251, 191, 36, .14); }
+.bc-ico { font-size: 22px; }
+.shared-line { margin-top: 2px; }

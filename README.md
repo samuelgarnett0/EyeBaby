@@ -68,6 +68,12 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Spring physics animations in three styles: Bouncy, Smooth or Calm. Sheets can be dragged down to dismiss, and buttons give haptic feedback
 - Units: ml/oz, °C/°F, 12h/24h clock
 
+**Medicines** (v1.3)
+- Share a medicine between several children (or everyone). Stock is shared; double-dose checks are per child, and each card shows when the others last had it
+- Tablets and capsules: "I have 24 tablets", the dose is how many (½, 1, 2…), optional strength (e.g. 10 mg each). "New pack" adds to what's left
+- **When needed** (e.g. paracetamol): a gentle "can be given again if needed" note when the window opens
+- **Required** (e.g. omeprazole): set the times it's due. A due or missed dose shows a prominent alert at the top of Today (and for the other children too), with "due now" and "still not logged" notifications
+
 **Solids & weaning** (v1.2)
 - 150+ built-in foods with cartoon pictures and average nutrition per 100 g (energy, protein, carbs, fat, fibre, iron, calcium) and allergen tags
 - Add your own food and EyeBaby searches open-licence emoji sets online (Fluent, Noto, Twemoji, OpenMoji) for a cartoon picture, e.g. "waffles". Falls back to an emoji offline

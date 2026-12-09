@@ -13,6 +13,7 @@ import { SICK_COLOURS, SICK_AMOUNTS } from '../screens/Sick.jsx';
 import { POO_COLOURS } from '../screens/Nappy.jsx';
 import { CATEGORIES } from '../screens/Milestones.jsx';
 import { solidsItems } from '../screens/Solids.jsx';
+import { fmtDoseAmt } from './meds.js';
 
 // ---------- data access ----------
 export function childData(id, s = getState()) {
@@ -198,7 +199,7 @@ function medBlocks(d, since) {
   return [
     { t: 'h', text: 'Medicines given' },
     doses.length
-      ? { t: 'table', head: ['Date & time', 'Medicine', 'Dose', 'Note'], rows: doses.map((x) => [dt(x.t), meds.find((m) => m.id === x.medId)?.name || 'Medicine', `${x.dose || ''} ${x.unit || ''}`.trim(), x.note || '']) }
+      ? { t: 'table', head: ['Date & time', 'Medicine', 'Dose', 'Note'], rows: doses.map((x) => [dt(x.t), meds.find((m) => m.id === x.medId)?.name || 'Medicine', (() => { const m = meds.find((mm) => mm.id === x.medId); return m && x.dose ? fmtDoseAmt(m, x.dose) : `${x.dose || ''} ${x.unit || ''}`.trim(); })(), x.note || '']) }
       : { t: 'p', text: 'None recorded in this period.' },
   ];
 }
@@ -292,7 +293,7 @@ export async function buildCarer(id, { extra = '' } = {}) {
     ...(sm.reactions.length ? [{ t: 'warn', text: `POSSIBLE ALLERGIC REACTIONS: ${sm.reactions.map(([n, t]) => `${n} (${t})`).join(', ')}. Please avoid unless a parent says otherwise.` }] : []),
     { t: 'h', text: 'Medicines' },
     meds.length
-      ? { t: 'table', head: ['Medicine', 'Usual dose', 'Minimum gap', 'Max in 24h', 'Last given'], rows: meds.map((m) => { const last = d.doses.filter((x) => x.medId === m.id).sort((a, b) => b.t - a.t)[0]; return [m.name, `${m.dose || ''} ${m.unit || ''}`.trim() || 'See label', `${m.minGapH} h`, m.max24 ? String(m.max24) : '-', last ? dt(last.t) : '-']; }) }
+      ? { t: 'table', head: ['Medicine', 'Usual dose', 'Minimum gap', 'Max in 24h', 'Last given'], rows: meds.map((m) => { const last = d.doses.filter((x) => x.medId === m.id).sort((a, b) => b.t - a.t)[0]; return [`${m.name}${m.kind === 'required' ? ' (required)' : ' (when needed)'}`, m.dose ? fmtDoseAmt(m, m.dose) + (m.strength ? ` (${m.strength} each)` : '') : 'See label', `${m.minGapH} h`, m.max24 ? String(m.max24) : '-', last ? dt(last.t) : '-']; }) }
       : { t: 'p', text: 'No medicines in the last 2 weeks.' },
     { t: 'h', text: 'Talking & development' },
     { t: 'kv', rows: [
