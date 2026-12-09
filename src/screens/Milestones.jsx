@@ -79,20 +79,31 @@ function MilestoneForm({ initial, preset, close }) {
   );
 }
 
+// Remembered while adding a batch of old words, so "Not sure" stays on for the next one.
+let lastUnsure = false;
+
 function WordForm({ initial, close }) {
-  const [w, setW] = useState(() => initial || { cat: 'vocab', title: 'New word', word: '', meaning: '', date: todayIso(), note: '' });
+  const [w, setW] = useState(() => initial || { cat: 'vocab', title: 'New word', word: '', meaning: '', date: lastUnsure ? '' : todayIso(), note: '' });
+  const unsure = !w.date;
   const set = (p) => setW((x) => ({ ...x, ...p }));
   const save = () => {
     if (!w.word.trim()) { toast('Type the word', 'warn'); return; }
     upsert('milestones', { ...w, title: 'New word' }, null);
-    if (!initial) celebrate();
+    if (!initial) { lastUnsure = unsure; celebrate(); }
     toast(`"${w.word}" added 🗣️`); close();
   };
   return (
     <div class="form">
       <Field label="Word"><input class="input big-input" value={w.word} onInput={(e) => set({ word: e.currentTarget.value })} placeholder='e.g. "ba" for ball' /></Field>
       <Field label="Means" hint="Babies' words often sound different – note what they mean."><input class="input" value={w.meaning || ''} onInput={(e) => set({ meaning: e.currentTarget.value })} placeholder="e.g. ball" /></Field>
-      <Field label="Date first said"><input class="input" type="date" value={w.date} onInput={(e) => set({ date: e.currentTarget.value })} /></Field>
+      <Field label="Date first said" hint={unsure ? "No problem – it's saved without a date and still counts towards the vocabulary." : null}>
+        <div class="row gap">
+          {unsure
+            ? <div class="input grow date-unsure">🤷 Not sure</div>
+            : <input class="input grow" type="date" value={w.date} max={todayIso()} onInput={(e) => set({ date: e.currentTarget.value })} />}
+          <button type="button" class={`chip ${unsure ? 'on' : ''}`} onClick={() => set({ date: unsure ? todayIso() : '' })}>{unsure ? '📅 Pick a date' : '🤷 Not sure'}</button>
+        </div>
+      </Field>
       <Field label="Notes"><input class="input" value={w.note} onInput={(e) => set({ note: e.currentTarget.value })} /></Field>
       <div class="row gap sticky-actions">
         {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this word?', () => { remove('milestones', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
@@ -125,11 +136,13 @@ function Timeline({ items, birth }) {
 }
 
 function Words({ words, birth }) {
-  const sorted = words.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  // cumulative vocabulary per month of age
+  // dated words oldest-first, then the ones whose date nobody remembers
+  const sorted = words.slice().sort((a, b) => (!a.date) - (!b.date) || (a.date || '').localeCompare(b.date || ''));
+  const dated = sorted.filter((w) => w.date);
+  // cumulative vocabulary per month of age; undated words count from the start
   const byMonth = {};
-  sorted.forEach((w) => { const k = (w.date || '').slice(0, 7); byMonth[k] = (byMonth[k] || 0) + 1; });
-  let cum = 0;
+  dated.forEach((w) => { const k = w.date.slice(0, 7); byMonth[k] = (byMonth[k] || 0) + 1; });
+  let cum = sorted.length - dated.length;
   const growth = Object.entries(byMonth).map(([k, n]) => { cum += n; return { k, cum }; });
   const max = Math.max(1, cum);
   return (
@@ -137,7 +150,7 @@ function Words({ words, birth }) {
       <Card class="vocab glow-card">
         <div class="vocab-count bounce-in">{words.length}</div>
         <div class="muted">word{words.length === 1 ? '' : 's'} in {''}vocabulary</div>
-        {sorted[0] && <div class="hint-pill">First word: <b>“{sorted[0].word}”</b> on {fmtDate(sorted[0].date)}{birth ? ` (${fmtAge(birth, new Date(sorted[0].date + 'T12:00:00').getTime())})` : ''}</div>}
+        {dated[0] && <div class="hint-pill">{dated.length < sorted.length ? 'Earliest dated word' : 'First word'}: <b>“{dated[0].word}”</b> on {fmtDate(dated[0].date)}{birth ? ` (${fmtAge(birth, new Date(dated[0].date + 'T12:00:00').getTime())})` : ''}</div>}
         <Btn onClick={() => openWord()}><Icon name="plus" size={18} /> Add a word</Btn>
       </Card>
       {growth.length > 1 && (
@@ -158,7 +171,7 @@ function Words({ words, birth }) {
         {sorted.slice().reverse().map((w, i) => (
           <button type="button" key={w.id} class="word-chip glass pop-in" style={{ '--d': `${Math.min(i, 20) * 30}ms` }} onClick={() => openWord(w)}>
             <b>{w.word}</b>{w.meaning && w.meaning.toLowerCase() !== w.word.toLowerCase() ? <span class="muted"> = {w.meaning}</span> : null}
-            <small>{fmtDate(w.date)}</small>
+            <small>{w.date ? fmtDate(w.date) : 'Date not sure'}</small>
           </button>
         ))}
       </div>

@@ -870,3 +870,5 @@ textarea.input { resize: none; }
 .checkin-pop p { font-size: 13.5px; margin: 2px 0; }
 .checkin-pop textarea { margin-top: 4px; }
 .checkin-pop { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); }
+
+.date-unsure { display: flex; align-items: center; color: var(--muted); font-weight: 700; }

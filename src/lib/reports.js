@@ -354,7 +354,7 @@ export async function buildFull(id) {
     ...medBlocks(d, 0),
     ...illnessBlocks(d, 0),
     { t: 'h', text: 'Milestones' },
-    { t: 'table', head: ['Date', 'Category', 'Milestone', 'Note'], rows: d.milestones.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((m) => [isoD(m.date), CATEGORIES.find((c) => c.id === m.cat)?.label || m.cat, m.word ? `${m.title}: "${m.word}"` : m.title, m.note || '']) },
+    { t: 'table', head: ['Date', 'Category', 'Milestone', 'Note'], rows: d.milestones.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((m) => [isoD(m.date) || 'Not sure', CATEGORIES.find((c) => c.id === m.cat)?.label || m.cat, m.word ? `${m.title}: "${m.word}"` : m.title, m.note || '']) },
     { t: 'small', text: `Medicines on file: ${meds.map((m) => m.name).join(', ')}` },
   ];
 }
@@ -444,6 +444,6 @@ export function buildCsv(id) {
   d.readings.forEach((r) => rows.push([nm, 'Temperature / symptoms', iso(r.t), '', '', '', [r.temp && `${r.temp} C`, `severity ${r.severity}`, ...(r.symptoms || [])].filter(Boolean).join('; '), r.note || '']));
   (d.sick || []).forEach((x) => rows.push([nm, 'Sick', iso(x.t), '', '', '', [x.amount, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join('; '), x.note || '']));
   d.growth.forEach((g) => rows.push([nm, 'Growth', iso(g.t), '', '', '', [g.weight && `${g.weight} kg`, g.length && `${g.length} cm`, g.head && `head ${g.head} cm`].filter(Boolean).join('; '), g.note || '']));
-  d.milestones.forEach((m) => rows.push([nm, 'Milestone', m.date || '', '', '', '', m.word ? `${m.title}: ${m.word}` : m.title, m.note || '']));
+  d.milestones.forEach((m) => rows.push([nm, 'Milestone', m.date || 'not sure', '', '', '', m.word ? `${m.title}: ${m.word}` : m.title, m.note || '']));
   return '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
 }

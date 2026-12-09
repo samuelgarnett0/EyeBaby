@@ -69,6 +69,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Units: ml/oz, °C/°F, 12h/24h clock
 
 **Personal & tidy** (v1.5)
+- New words can be saved with the date as "Not sure" – handy when backdating a toddler's vocabulary. They still count, and the choice sticks while you add a batch (v1.7)
 - Your name on the welcome screen and greeting, and a small once-a-day "how are you doing?" pop-up with five faces. Low faces gently offer to write it down or see who to talk to – nothing pushy. A little sign-off card at the bottom of Today, with clear buttons to change today's answer or add your name. The check-in can be turned off
 - Each child has their own home buttons, with sensible defaults for their age (no breastfeeding buttons for a toddler)
 - Customisable bottom bar: Today and More are fixed, pick up to 4 pages in between. Everything else lives in More (Nappy, Allergy, Growth, Moments, Children, Export, Settings)
