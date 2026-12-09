@@ -6,6 +6,8 @@ import { fmtTime, fmtDur, fmtVol, toDisplayVol, volUnit, until, fmtDay, MIN } fr
 import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, useNow } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openFeed, feedSummary } from './feedForms.jsx';
+import { SolidsPanel } from './Solids.jsx';
+import { WeaningGuide } from './Weaning.jsx';
 
 export function groupByDay(items, key = 'start') {
   const out = [];
@@ -101,11 +103,13 @@ function Overview({ feeds }) {
               <span style={{ flexGrow: st.byMilkPerDay.formula, background: 'var(--c1)' }} />
               <span style={{ flexGrow: st.byMilkPerDay.breast, background: 'var(--c2)' }} />
               <span style={{ flexGrow: st.byMilkPerDay.mixed, background: 'var(--c3)' }} />
+              <span style={{ flexGrow: st.byMilkPerDay.cow || 0, background: '#60a5fa' }} />
             </div>
             <div class="legend">
               <span><i style={{ background: 'var(--c1)' }} />Formula {fmtVol(st.byMilkPerDay.formula)}</span>
               <span><i style={{ background: 'var(--c2)' }} />Breast milk {fmtVol(st.byMilkPerDay.breast)}</span>
               {st.byMilkPerDay.mixed > 0 && <span><i style={{ background: 'var(--c3)' }} />Mixed {fmtVol(st.byMilkPerDay.mixed)}</span>}
+              {st.byMilkPerDay.cow > 0 && <span><i style={{ background: '#60a5fa' }} />Cows' milk {fmtVol(st.byMilkPerDay.cow)}</span>}
             </div>
           </div>
         )}
@@ -207,10 +211,12 @@ export function FeedScreen() {
           </button>
         ))}
       </div>
-      <Segmented options={[{ value: 'overview', label: 'Insights' }, { value: 'pump', label: 'Pumping' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
+      <Segmented small options={[{ value: 'overview', label: 'Insights' }, { value: 'solids', label: 'Solids' }, { value: 'pump', label: 'Pump' }, { value: 'guide', label: 'Guide' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
       <div class="tab-body" key={tab}>
         {tab === 'overview' && <Overview feeds={feeds} />}
+        {tab === 'solids' && <SolidsPanel onLog={() => openFeed('solids')} />}
         {tab === 'pump' && <Pumping feeds={feeds} />}
+        {tab === 'guide' && <WeaningGuide />}
         {tab === 'history' && (
           <>
             <Segmented small options={[{ value: 'all', label: 'All' }, { value: 'breast', label: 'Breast' }, { value: 'bottle', label: 'Bottle' }, { value: 'pump', label: 'Pump' }, { value: 'solids', label: 'Solids' }]} value={filter} onChange={setFilter} />

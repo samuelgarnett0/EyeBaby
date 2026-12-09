@@ -92,17 +92,44 @@ export async function cancelReminder(key) {
   try { await LocalNotifications.cancel({ notifications: [{ id: idFor(key) }] }); } catch { /* ignore */ }
 }
 
-export async function shareOrDownload(filename, text) {
-  const blob = new Blob([text], { type: 'application/json' });
+const MIME = { json: 'application/json', csv: 'text/csv', pdf: 'application/pdf', txt: 'text/plain' };
+
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+
+/** Save a file and open the share sheet. `data` may be a string or a Blob. */
+export async function shareOrDownload(filename, data, title) {
+  const ext = filename.split('.').pop();
+  const type = MIME[ext] || 'application/octet-stream';
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  if (isNative) {
+    try {
+      const { Filesystem, Directory } = await import('@capacitor/filesystem');
+      const { Share } = await import('@capacitor/share');
+      const res = await Filesystem.writeFile({ path: filename, data: await blobToBase64(blob), directory: Directory.Cache });
+      await Share.share({ title: title || filename, url: res.uri, dialogTitle: title || 'Share / save' });
+      return true;
+    } catch (e) {
+      if (/cancel/i.test(String(e?.message || e))) return false;
+      console.warn('native share failed', e);
+    }
+  }
   try {
-    const file = new File([blob], filename, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: filename }); return; }
+    const file = new File([blob], filename, { type });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: title || filename }); return true; }
   } catch { /* fall back */ }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return true;
 }
 
 // ---- spring easing: build a CSS linear() curve from a damped spring ----

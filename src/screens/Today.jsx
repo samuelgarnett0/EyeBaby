@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { useStore, getState, setState, childList, QUICK_DEFAULT } from '../lib/store.js';
+import { useStore, getState, setState, childList, QUICK_DEFAULT, updateSettings } from '../lib/store.js';
 import { predictFeeds, predictSleep, medStatus, nappyStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtClock, fmtAge, fmtVol, ago, until, DAY } from '../lib/format.js';
 import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet, toast } from '../ui/kit.jsx';
@@ -14,6 +14,12 @@ import { SleepTimerCard, startSleep, wakeUp, openSleepForm } from './Sleep.jsx';
 import { openDose, openReading } from './Health.jsx';
 import { openMilestone, openWord } from './Milestones.jsx';
 import { openSettings } from './Settings.jsx';
+import { openSick, sickAlerts, SickAlert, SICK_COLOURS, SICK_AMOUNTS } from './Sick.jsx';
+import { openGrowth, growthDue } from './Growth.jsx';
+import { FullnessBar } from './Solids.jsx';
+import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
+import { allFoods } from '../lib/foods.js';
+import { feedStats } from '../lib/stats.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -59,6 +65,8 @@ export function quickCatalog(st = getState()) {
     temp: { icon: '🌡️', label: 'Temp', run: () => openReading() },
     milestone: { icon: '⭐', label: 'Milestone', run: () => openSheet(({ close }) => <MilestonePicker close={close} />, { title: 'Something new?' }) },
     word: { icon: '🗣️', label: 'New word', run: () => openWord() },
+    sick: { icon: '🤮', label: 'Sick', run: () => openSick() },
+    growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
   };
   medsForChild(st).forEach((m) => {
     cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
@@ -200,6 +208,7 @@ function Recent() {
     ...feeds.slice(0, 10).map((f) => { const s = feedSummary(f); return { t: f.start, icon: s.icon, title: s.title, sub: s.detail, open: () => openFeed(f.type, f) }; }),
     ...sleeps.slice(0, 6).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
     ...useStore((s) => s.nappies).slice(0, 6).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
+    ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x) })),
     ...doses.slice(0, 4).map((d) => ({ t: d.t, icon: '💊', title: meds.find((m) => m.id === d.medId)?.name || 'Medicine', sub: d.dose ? `${d.dose} ${d.unit || ''}` : '', open: () => openDose(d.medId, d) })),
   ].sort((a, b) => b.t - a.t).slice(0, 8);
   if (!events.length) return null;
@@ -213,6 +222,55 @@ function Recent() {
           <span class="row-time">{ago(e.t)}</span>
         </button>
       ))}
+    </Card>
+  );
+}
+
+function HealthAlerts() {
+  const s = useStore();
+  const lastSick = (s.sick || []).reduce((m, x) => Math.max(m, x.t), 0);
+  const dismissed = (s.settings.sickDismissed || {})[s.baby.id] >= lastSick;
+  const alerts = dismissed ? [] : sickAlerts(s.sick || [], s.baby.birth).filter((a) => a.level !== 'watch');
+  const due = growthDue(s);
+  return (
+    <>
+      {alerts.map((a, i) => <SickAlert key={i} a={a} onDismiss={() => updateSettings({ sickDismissed: { ...(getState().settings.sickDismissed || {}), [s.baby.id]: lastSick } })} />)}
+      {due && (
+        <button type="button" class="banner glass pop-in" onClick={() => openGrowth()}>
+          <span class="banner-ico">📏</span>
+          <span class="row-main">
+            <b>{due.never ? 'Add a weight & height' : 'Time to measure again'}</b>
+            <span class="row-sub">{due.never ? 'Unlock the growth centile chart and weight-based feed amounts.' : `Last measured ${ago(due.since)}`}</span>
+          </span>
+          <Icon name="chevron" size={18} />
+        </button>
+      )}
+    </>
+  );
+}
+
+function TummyCard() {
+  const s = useStore();
+  useNow(60e3);
+  if (!s.settings.hunger) return null;
+  const foods = allFoods(s.custom.customFoods);
+  const st = feedStats(s.feeds);
+  const t = tummyLevel(s.feeds, foods, st.avgGap);
+  if (!t) return null;
+  const pct = Math.round(t.level * 100);
+  const soon = t.emptyAt > Date.now();
+  return (
+    <Card class="tummy-card" delay={60}>
+      <div class="tummy-head">
+        <span class="tummy-ico">{t.level > 1 ? '🤰' : t.level > 0.5 ? '😋' : t.level > 0.2 ? '🤔' : '😩'}</span>
+        <div class="row-main">
+          <b>Tummy</b>
+          <span class="row-sub">{fullnessLabel(t.level)} · {soon ? `likely hungry around ${fmtTime(t.emptyAt)}` : 'probably ready for a feed'}</span>
+        </div>
+        <b class="tummy-pct">{pct}%</b>
+      </div>
+      <FullnessBar ratio={t.level} small />
+      <div class="muted small">Last {t.last.type === 'solids' ? 'meal' : 'feed'} filled {Math.round(t.start * 100)}% of their usual – EyeBaby learns their appetite as you log.</div>
     </Card>
   );
 }
@@ -240,8 +298,10 @@ export function TodayScreen() {
         </div>
       </header>
       <BreastLive />
+      <HealthAlerts />
       <LowStockBanner />
       <HomeActions />
+      <TummyCard />
       <SleepTimerCard />
       <UpNext />
       <TodaySummary />

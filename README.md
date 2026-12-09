@@ -68,7 +68,34 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Spring physics animations in three styles: Bouncy, Smooth or Calm. Sheets can be dragged down to dismiss, and buttons give haptic feedback
 - Units: ml/oz, °C/°F, 12h/24h clock
 
-Data stays on the phone. You can export and import a JSON backup, and load a demo week to explore the app.
+**Solids & weaning** (v1.2)
+- 150+ built-in foods with cartoon pictures and average nutrition per 100 g (energy, protein, carbs, fat, fibre, iron, calcium) and allergen tags
+- Add your own food and EyeBaby searches open-licence emoji sets online (Fluent, Noto, Twemoji, OpenMoji) for a cartoon picture, e.g. "waffles". Falls back to an emoji offline
+- Log how many of each food was eaten; see today's nutrition, foods tried (toward 100 before 1), favourites, allergens introduced, and a first-time allergen tip
+- **Feeding guide** (NHS / Start for Life): the stage for your baby's age, expected milk a day (150–200 ml/kg under 6 months using their latest weight, then ~600/400/350 ml), meals, snacks and textures. Every stage can be edited to match your health visitor's advice, and reset
+- **Cows' milk** with the bottle top colour (blue, gold, green, orange, red) and an age check against NHS advice
+
+**Tummy bar** (on by default, turn off in Settings)
+- Learns how much your child usually eats, per food and per meal (an exponentially-weighted average, α = 0.35). Two waffles last time, one today = half full; three = over-full; keep eating three and their "full" grows to three
+- A live tummy card on Today drains over their usual gap between feeds
+
+**Growth**
+- Weight, length/height and head circumference with WHO / UK-WHO centiles (LMS method), plotted on a centile chart
+- Flags crossing two centile lines or being outside the 0.4th–99.6th
+- Reminder to measure every 30 days (change the period, or turn it off)
+
+**Sick**
+- Amount, colour/shade, projectile, after a feed
+- Green (bile) or coffee-ground vomit shows an urgent "call 999" alert; pink/red suggests calling NHS 111 or your GP; repeated projectile vomiting under 3 months is flagged
+
+**Export & import**
+- PDF for a health professional (growth with charts, feeding, sleep, nappies, medicines, temperatures, sickness, allergens)
+- PDF "All about me" for nursery, childminders or school (routine, foods, allergies, medicines, words, milestones, plus your own notes)
+- Full record PDF and CSV spreadsheet
+- JSON backup and restore
+- Import a Huckleberry CSV export (feeds, sleep, nappies, pumping, solids, growth, temperature, medicine) into any child or a new one. Duplicates are skipped
+
+Data stays on the phone. You can also load a demo week to explore the app.
 
 ## How the estimates work
 

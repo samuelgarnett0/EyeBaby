@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { useStore, childList, switchChild, addChild, updateChild, removeChild, CHILD_EMOJI, CHILD_COLORS } from '../lib/store.js';
 import { fmtAge, todayIso } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
-import { Btn, Field, openSheet, closeAllSheets, toast, confirmDelete } from '../ui/kit.jsx';
+import { Btn, Field, Segmented, openSheet, closeAllSheets, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 
 export function Avatar({ child, size = 40, ring }) {
@@ -77,6 +77,9 @@ function ChildEditor({ child, close }) {
       <Field label="Name"><input class="input" value={c.name} onInput={(e) => set({ name: e.currentTarget.value })} placeholder="e.g. Leo" /></Field>
       <Field label="Birthday" hint="Used for age-based sleep guides and fever advice">
         <input class="input" type="date" max={todayIso()} value={c.birth} onInput={(e) => set({ birth: e.currentTarget.value })} />
+      </Field>
+      <Field label="Growth charts" hint="Boys and girls have different WHO growth curves.">
+        <Segmented options={[{ value: 'girl', label: 'Girl' }, { value: 'boy', label: 'Boy' }, { value: '', label: 'Not set' }]} value={c.sex || ''} onChange={(v) => set({ sex: v })} />
       </Field>
       <Field label="Avatar">
         <div class="emoji-grid">{CHILD_EMOJI.map((e) => <button type="button" key={e} class={`emoji-opt ${c.emoji === e ? 'on' : ''}`} onClick={() => { haptic('light'); set({ emoji: e }); }}>{e}</button>)}</div>

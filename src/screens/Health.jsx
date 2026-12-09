@@ -3,6 +3,8 @@ import { useState } from 'preact/hooks';
 import { useStore, upsert, remove, updateCustom } from '../lib/store.js';
 import { tempAdvice, SEVERITY } from '../lib/stats.js';
 import { Meds } from './Meds.jsx';
+import { SickPanel } from './Sick.jsx';
+import { GrowthPanel } from './Growth.jsx';
 import {
   fmtTime, fmtDur, fmtDateTime, fmtDay, toLocalInput, fromLocalInput, until, ago, fmtTemp, toDisplayTemp, fromDisplayTemp, tempUnit,
 } from '../lib/format.js';
@@ -203,14 +205,14 @@ function Illness() {
 }
 
 export function HealthScreen() {
-  const [tab, setTab] = useState('meds');
+  const [tab, setTab] = useState(() => window.__healthTab || 'meds');
+  const go = (t) => { window.__healthTab = t; setTab(t); };
   return (
     <div class="screen">
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
-      <Segmented options={[{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'ill', label: 'Illness', icon: '🌡️' }]} value={tab} onChange={setTab} />
-      <div class="tab-body" key={tab}>{tab === 'meds' ? <Meds /> : <Illness />}</div>
+      <Segmented small options={[{ value: 'meds', label: 'Meds', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'growth', label: 'Growth', icon: '📏' }]} value={tab} onChange={go} />
+      <div class="tab-body" key={tab}>{tab === 'meds' ? <Meds /> : tab === 'sick' ? <SickPanel /> : tab === 'growth' ? <GrowthPanel /> : <Illness />}</div>
     </div>
   );
 }
-

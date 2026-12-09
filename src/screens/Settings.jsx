@@ -1,14 +1,18 @@
 import { useState } from 'preact/hooks';
 import {
-  useStore, setState, updateSettings, childList, updateCustom, exportJSON, importJSON, resetAll, loadDemoData, uid,
+  useStore, setState, updateSettings, childList, updateCustom, resetAll, loadDemoData, uid,
 } from '../lib/store.js';
 import { GLOWS } from '../lib/themes.js';
-import { shareOrDownload, haptic } from '../lib/native.js';
+import { haptic } from '../lib/native.js';
 import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js';
 import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
 import { openChildren } from './Children.jsx';
+import { openExport } from './Export.jsx';
+import { openAddFood } from './Solids.jsx';
+import { FoodIcon } from '../ui/FoodIcon.jsx';
+import { scheduleGrowthReminder } from './Growth.jsx';
 
 export function openSettings() {
   openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
@@ -77,14 +81,6 @@ function Settings({ close }) {
   const s = useStore();
   const st = s.settings;
   const set = updateSettings;
-  const doImport = () => {
-    const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'application/json,.json';
-    inp.onchange = async () => {
-      try { importJSON(await inp.files[0].text()); toast('Backup restored'); } catch (e) { toast(e.message, 'warn'); }
-    };
-    inp.click();
-  };
   return (
     <div class="form settings">
       <Card>
@@ -106,6 +102,7 @@ function Settings({ close }) {
         <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
+        <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
       </Card>
 
       <Card>
@@ -124,6 +121,7 @@ function Settings({ close }) {
         <Toggle label="Medicine window reminders" sub="Notify when the next dose is allowed" value={st.medReminders} onChange={(v) => set({ medReminders: v })} />
         <Toggle label="Medicine running low" sub="Notify when a tracked bottle is low, empty or past its use-by" value={st.stockReminders} onChange={(v) => set({ stockReminders: v })} />
         <Toggle label="Predicted feed reminders" sub="Notify 5 min before the estimated next feed" value={st.feedReminders} onChange={(v) => set({ feedReminders: v })} />
+        <Toggle label="Weight & height reminders" sub={st.growthReminderDays ? `Every ${st.growthReminderDays} days – change in Health → Growth` : 'Off'} value={!!st.growthReminderDays} onChange={(v) => { set({ growthReminderDays: v ? 30 : 0 }); scheduleGrowthReminder(); }} />
       </Card>
 
       <Card>
@@ -139,21 +137,25 @@ function Settings({ close }) {
         </Field>
         <Field label="Milk colours"><MilkColourEditor /></Field>
         <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
-        <Field label="Foods"><ListEditor items={s.custom.foods} placeholder="Add food" onChange={(v) => updateCustom({ foods: v })} /></Field>
+        <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and EyeBaby finds a cartoon picture online.">
+          <div class="chips">
+            {s.custom.customFoods.map((f) => <button type="button" class="chip on" key={f.id} onClick={() => openAddFood(f.name, f)}><FoodIcon food={f} size={18} /> {f.name}</button>)}
+            <button type="button" class="chip ghost" onClick={() => openAddFood()}>+ Add</button>
+          </div>
+        </Field>
       </Card>
 
       <Card>
         <SectionTitle>Data</SectionTitle>
-        <p class="muted small">Everything is stored privately on this phone. Back it up to move to a new phone.</p>
+        <p class="muted small">Everything is stored privately on this phone.</p>
+        <Btn class="full" onClick={openExport}>📤 Export, share, backup & import</Btn>
         <div class="grid2">
-          <Btn kind="secondary" onClick={() => shareOrDownload(`eyebaby-backup-${todayIso()}.json`, exportJSON())}>Export backup</Btn>
-          <Btn kind="secondary" onClick={doImport}>Restore backup</Btn>
           <Btn kind="ghost" onClick={() => confirmDelete('Add a week of sample data? (Good for exploring – your entries are kept.)', () => { loadDemoData(); toast('Demo week loaded ✨'); })}>Load demo week</Btn>
           <Btn kind="danger" onClick={() => confirmDelete('Erase ALL data on this phone? This cannot be undone.', () => { resetAll(); close(); })}>Erase all</Btn>
         </div>
       </Card>
       <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.1</p>
+      <p class="muted small center">EyeBaby v1.2</p>
     </div>
   );
 }

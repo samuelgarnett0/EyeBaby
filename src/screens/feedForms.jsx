@@ -7,6 +7,10 @@ import { predictFeeds } from '../lib/stats.js';
 import { haptic, scheduleReminder } from '../lib/native.js';
 import { Segmented, Chips, Field, Stepper, Btn, Toggle, toast, useNow, confirmDelete, openSheet } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { SolidsFields, solidsItems } from './Solids.jsx';
+import { allFoods, findFood } from '../lib/foods.js';
+import { COW_MILK, cowMilkWarning } from '../lib/growth.js';
+import { ageMonths } from '../lib/format.js';
 
 export const FEED_TYPES = [
   { value: 'breast', label: 'Breast', icon: '🤱' },
@@ -19,6 +23,7 @@ export const MILK_TYPES = [
   { value: 'formula', label: 'Formula' },
   { value: 'breast', label: 'Breast milk' },
   { value: 'mixed', label: 'Mixed' },
+  { value: 'cow', label: "Cows'" },
 ];
 
 export function openFeed(type = 'bottle', initial = null) {
@@ -114,14 +119,14 @@ export function FeedForm({ type: initialType, initial, close }) {
   const [manual, setManual] = useState(!!initial);
   const [f, setF] = useState(() => ({
     start: Date.now(), milk: 'formula', amount: s.custom.bottleAmounts[2] || 120,
-    durL: 0, durR: 0, amountL: 60, amountR: 60, pumpMin: 15, food: [], foodAmount: '', reaction: null,
+    durL: 0, durR: 0, amountL: 60, amountR: 60, pumpMin: 15, items: [], reaction: null, milkTop: 'blue',
     colour: null, colourNote: '', note: '', night: null,
     ...initial,
+    ...(initial?.type === 'solids' ? { items: solidsItems(initial, allFoods(s.custom.customFoods)) } : {}),
     durLMin: initial?.durL ? Math.round(initial.durL / 60) : 0,
     durRMin: initial?.durR ? Math.round(initial.durR / 60) : 0,
   }));
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
-  const [newFood, setNewFood] = useState('');
   const night = f.night ?? isNight(f.start);
   const unit = volUnit();
 
@@ -143,6 +148,7 @@ export function FeedForm({ type: initialType, initial, close }) {
       }
     } else if (type === 'bottle') {
       item = { ...base, milk: f.milk, amount: Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount))), colour: f.milk !== 'formula' ? f.colour : null, colourNote: f.milk !== 'formula' ? f.colourNote : '' };
+      if (f.milk === 'cow') { item.milkTop = f.milkTop || 'blue'; item.colour = null; item.colourNote = ''; }
       if (!item.amount) { toast('Add an amount', 'warn'); return; }
     } else if (type === 'pump') {
       const l = Math.round(fromDisplayVol(f.amountLDisplay ?? toDisplayVol(f.amountL)));
@@ -150,8 +156,10 @@ export function FeedForm({ type: initialType, initial, close }) {
       item = { ...base, amountL: l, amountR: r, amount: l + r, end: f.start + (+f.pumpMin || 0) * MIN, pumpMin: +f.pumpMin || 0, colour: f.colour, colourNote: f.colourNote };
       delete item.night;
     } else {
-      if (!f.food.length) { toast('Pick at least one food', 'warn'); return; }
-      item = { ...base, food: f.food, foodAmount: f.foodAmount, reaction: f.reaction };
+      const items = (f.items || []).filter((i) => i.qty > 0);
+      if (!items.length) { toast('Pick at least one food', 'warn'); return; }
+      item = { ...base, items, reaction: f.reaction };
+      delete item.food;
       delete item.night;
     }
     upsert('feeds', item);
@@ -159,14 +167,6 @@ export function FeedForm({ type: initialType, initial, close }) {
     toast(initial ? 'Feed updated' : 'Feed logged ✨');
     afterFeedSaved();
     close();
-  };
-
-  const addFood = () => {
-    const v = newFood.trim();
-    if (!v) return;
-    if (!s.custom.foods.includes(v)) updateCustom({ foods: [...getState().custom.foods, v] });
-    set({ food: [...new Set([...f.food, v])] });
-    setNewFood('');
   };
 
   return (
@@ -195,7 +195,8 @@ export function FeedForm({ type: initialType, initial, close }) {
             <Stepper value={f.amountDisplay ?? toDisplayVol(f.amount)} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} unit={unit} onChange={(v) => set({ amountDisplay: v })} />
             <Chips options={s.custom.bottleAmounts.map((a) => ({ value: a, label: `${toDisplayVol(a)}` }))} value={Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} onChange={(v) => v && set({ amountDisplay: toDisplayVol(v) })} />
           </Field>
-          {f.milk !== 'formula' && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
+          {f.milk === 'cow' && <CowTop value={f.milkTop} onChange={(v) => set({ milkTop: v })} />}
+          {f.milk !== 'formula' && f.milk !== 'cow' && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
         </>
       )}
 
@@ -213,12 +214,7 @@ export function FeedForm({ type: initialType, initial, close }) {
 
       {type === 'solids' && (
         <>
-          <Field label="Foods"><Chips multi options={s.custom.foods} value={f.food} onChange={(v) => set({ food: v })} /></Field>
-          <div class="row gap">
-            <input class="input" placeholder="Add a new food" value={newFood} onInput={(e) => setNewFood(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && addFood()} />
-            <button type="button" class="mini-btn" onClick={addFood}>Add</button>
-          </div>
-          <Field label="How much?"><input class="input" placeholder="e.g. 3 spoons, half a pouch" value={f.foodAmount} onInput={(e) => set({ foodAmount: e.currentTarget.value })} /></Field>
+          <SolidsFields f={f} set={set} editingId={initial?.id} />
           <Field label="Reaction"><Chips options={[{ value: 'loved', label: '😍 Loved' }, { value: 'ok', label: '🙂 OK' }, { value: 'disliked', label: '😖 Disliked' }, { value: 'reaction', label: '⚠️ Possible allergy' }]} value={f.reaction} onChange={(v) => set({ reaction: v })} /></Field>
         </>
       )}
@@ -246,14 +242,41 @@ export function feedSummary(f) {
       const l = Math.round((f.durL || 0) / 60), r = Math.round((f.durR || 0) / 60);
       return { icon: '🤱', title: 'Breastfeed', detail: `${l + r} min · L ${l} / R ${r}`, col };
     }
-    case 'bottle':
-      return { icon: '🍼', title: `Bottle · ${MILK_TYPES.find((m) => m.value === f.milk)?.label || 'Formula'}`, detail: fmtVol(f.amount), col };
+    case 'bottle': {
+      const top = f.milk === 'cow' && COW_MILK.find((t) => t.id === f.milkTop);
+      return { icon: f.milk === 'cow' ? '🥛' : '🍼', title: top ? `Cows' milk · ${top.label}` : `Bottle · ${MILK_TYPES.find((m) => m.value === f.milk)?.label || 'Formula'}`, detail: fmtVol(f.amount), col: top ? { hex: top.color, label: top.label } : col };
+    }
     case 'pump':
       return { icon: '💧', title: 'Pumped', detail: `${fmtVol(f.amount)} · L ${toDisplayVol(f.amountL)} / R ${toDisplayVol(f.amountR)}`, col };
     case 'solids':
-      return { icon: '🥣', title: 'Solids', detail: `${(f.food || []).join(', ')}${f.reaction === 'reaction' ? ' · ⚠️ reaction' : ''}`, col };
+    {
+      const foods = allFoods(getState().custom.customFoods);
+      const names = solidsItems(f, foods).map((it) => { const fd = findFood(foods, it.food); return `${fd?.icon && fd.icon.length < 5 ? fd.icon + ' ' : ''}${fd?.name || it.food}${it.qty !== 1 ? ` ×${it.qty}` : ''}`; });
+      return { icon: '🥣', title: 'Solids', detail: `${names.join(', ')}${f.reaction === 'reaction' ? ' · ⚠️ reaction' : ''}`, col };
+    }
     default:
       return { icon: '•', title: f.type, detail: '' };
   }
 }
 
+
+function CowTop({ value, onChange }) {
+  const baby = useStore((st) => st.baby);
+  const months = baby?.birth ? ageMonths(baby.birth) : null;
+  const warn = cowMilkWarning(value, months);
+  const top = COW_MILK.find((t) => t.id === value);
+  return (
+    <Field label="Which top?">
+      <div class="swatches">
+        {COW_MILK.map((t) => (
+          <button type="button" key={t.id} class={`swatch cow-top ${value === t.id ? 'on' : ''}`} style={{ '--sw': t.color }} aria-label={t.label} onClick={() => { haptic('light'); onChange(t.id); }}>
+            <span />
+            <small>{t.label.replace(' top', '')}</small>
+          </button>
+        ))}
+      </div>
+      {top && <div class="hint">{top.kind} · {top.fat} fat — {top.note}</div>}
+      {warn && <div class="alert warn"><Icon name="alert" size={18} /> <span>{warn}</span></div>}
+    </Field>
+  );
+}

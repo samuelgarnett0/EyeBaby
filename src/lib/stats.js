@@ -92,8 +92,8 @@ export function feedStats(feeds, now = Date.now()) {
   const solids = recent.filter((f) => f.type === 'solids');
   const days = effectiveDays(milk.length ? milk : recent, 'start', now);
 
-  const byMilk = { formula: 0, breast: 0, mixed: 0 };
-  bottles.forEach((b) => { byMilk[b.milk || 'formula'] += b.amount || 0; });
+  const byMilk = { formula: 0, breast: 0, mixed: 0, cow: 0 };
+  bottles.forEach((b) => { byMilk[b.milk in byMilk ? b.milk : 'formula'] += b.amount || 0; });
 
   const sortedMilk = milk.slice().sort((a, b) => a.start - b.start);
   const gaps = [];
