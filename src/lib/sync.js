@@ -16,7 +16,7 @@ const SHARED_ARRAYS = ['meds', 'occasions', 'presents'];
 const SHARED_SINGLES = ['custom'];
 
 const LS = 'everycoo:sync';
-const DEVICE = (() => { let d = localStorage.getItem('everycoo:device'); if (!d) { d = uid(); localStorage.setItem('everycoo:device', d); } return d; })();
+export const DEVICE = (() => { let d = localStorage.getItem('everycoo:device'); if (!d) { d = uid(); localStorage.setItem('everycoo:device', d); } return d; })();
 
 let fb = null;            // { db, fs } once loaded
 let unsubRemote = null, unsubLocal = null, pushTimer = null;
@@ -49,7 +49,7 @@ const docId = (coll, child, rid) => `${coll}~${child || '_'}~${String(rid).repla
 const stable = (v) => JSON.stringify(v ?? null);
 
 /** Every syncable entry in the local state, keyed by record id. */
-function flatten(s) {
+export function flatten(s) {
   const out = new Map();
   const put = (coll, child, rid, data) => out.set(docId(coll, child, rid), { coll, child, rid, json: stable(data), data });
   const kids = [[s.baby.id, s], ...Object.entries(s.profiles || {})];
@@ -68,7 +68,7 @@ function flatten(s) {
 }
 
 /** Apply records from the server to the local state in one go. */
-function applyRemote(changes) {
+export function applyRemote(changes) {
   if (!changes.length) return;
   applying = true;
   try {

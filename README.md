@@ -30,6 +30,10 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - **Bypassed nappy** flag for leaks past the nappy onto clothes or bedding. Choosing "Blowout" turns it on automatically. You can also mark nappy rash and cream
 - 7-day averages (changes, wet and dirty per day, time between changes, bypasses per week), a colour breakdown, a next-change estimate and gentle hydration/constipation hints
 
+**Sharing with a partner**
+- **Swap by file** (no server): "Send my updates" shares one small compressed `.everycoo` file through Quick Share, WhatsApp, email etc. Opening it on the other phone merges entry by entry (newest edit wins, deletes carried over)
+- **Live sharing** (Firebase): link phones with a family code for automatic syncing. See `docs/FAMILY_SYNC_SETUP.md`
+
 **Multiple children**
 - Add as many children as you like, each with a name, birthday, avatar and colour. Switch between them from the Today header or the chip on any screen
 - Each child has their own logs. Medicines are shared, like a real medicine cabinet, but the double-dose checks are per child

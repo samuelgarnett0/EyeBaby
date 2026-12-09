@@ -31,6 +31,7 @@ import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
 import { SoundMini, useSound } from './SleepSounds.jsx';
+import { sendUpdates } from './Swap.jsx';
 import { toggleSound, soundState } from '../lib/sounds.js';
 
 function greeting() {
@@ -83,6 +84,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
     growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
     appt: { icon: '🩺', label: 'Appointment', run: () => openAppt() },
+    swap: { icon: '📲', label: 'Send to partner', run: () => sendUpdates() },
     sounds: { icon: soundState().id ? '🔇' : '🎶', label: soundState().id ? 'Stop sounds' : 'Sleep sounds', run: () => toggleSound() },
   };
   const fm = feedMethods(st);

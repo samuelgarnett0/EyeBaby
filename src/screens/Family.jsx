@@ -4,7 +4,8 @@ import { getState } from '../lib/store.js';
 import { syncAvailable, onSyncStatus, startSync, stopSync, newFamilyCode, normaliseCode } from '../lib/sync.js';
 import { shareText, haptic } from '../lib/native.js';
 import { fmtTime } from '../lib/format.js';
-import { Btn, Field, Segmented, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
+import { Btn, Field, Segmented, SectionTitle, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
+import { SwapSection } from './Swap.jsx';
 
 export function openFamily() {
   openSheet(({ close }) => <Family close={close} />, { title: 'Family sharing' });
@@ -29,7 +30,7 @@ function Family({ close }) {
     return (
       <div class="form">
         <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Both phones see the same children and logs, live.</div></div></div>
-        <p class="muted">Family sharing needs a small online service that isn't connected in this build yet. Once it is, you'll be able to link phones here with a family code.</p>
+        <SwapSection />
       </div>
     );
   }
@@ -65,6 +66,7 @@ function Family({ close }) {
         </Field>
         <Btn class="full" onClick={share}>Send the code to your partner</Btn>
         <p class="muted small">Shared: children, every log, medicines and your lists. Kept on each phone: look & feel, your name and check-ins, home buttons and the bottom bar.</p>
+        <SwapSection />
         <Btn kind="ghost" class="full" onClick={() => confirmDelete('Stop sharing on this phone? Everything logged so far stays here, it just stops syncing.', () => { stopSync(); toast('Stopped sharing on this phone'); }, 'Stop sharing')}>Stop sharing on this phone</Btn>
       </div>
     );
@@ -90,7 +92,9 @@ function Family({ close }) {
 
   return (
     <div class="form">
-      <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Both phones see the same children, logs and medicines, live – even after being offline.</div></div></div>
+      <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Two ways to keep both phones showing the same children, logs and medicines.</div></div></div>
+      <SwapSection />
+      <SectionTitle>Live sharing <span class="muted small">online, automatic</span></SectionTitle>
       <Btn class="full" disabled={busy} onClick={create}>{busy ? 'Setting up…' : `Start sharing ${getState().baby.name ? `${getState().baby.name}'s` : 'your'} logs`}</Btn>
       <p class="muted small center">Do this on the phone that has the logs so far.</p>
       <Btn kind="secondary" class="full" onClick={() => setMode('join')}>I have a family code</Btn>

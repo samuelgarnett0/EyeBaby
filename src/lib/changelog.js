@@ -1,9 +1,19 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.14.3-alpha';
+export const VERSION = '0.15.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.15.0', date: '2026-12-09', title: 'Swap by file', was: null,
+    items: [
+      'New way to share with your partner, no server needed: More → Family sharing → Send my updates. It makes one small file (a few kilobytes even with months of logs) and opens the share sheet for Quick Share, WhatsApp, email or anything else.',
+      'Tapping the file on your partner\'s phone opens everycoo and shows what\'s new. One tap merges it. You can also use "Open a file" to pick it from Downloads.',
+      'Merging works entry by entry: new logs come across, edits update, deletes are carried over, and if you both changed the same entry the most recent edit wins. Swap both ways and the phones match. Afterwards there\'s a "Send mine back" button.',
+      'On the very first swap, choose to use their logs (best for a phone that\'s just been set up) or keep both.',
+      'Optional "Send to partner" button for Quick log. Live family sharing still works alongside this.',
+    ],
+  },
   {
     v: '0.14.3', date: '2026-12-09', title: 'Family sharing is live', was: null,
     items: [
