@@ -12,6 +12,7 @@ export const CHANGELOG = [
       'The vocabulary counter splits words by language and sign system, and you can filter to see each one. Each word shows its language or signing.',
       'New milestone category, Languages & signing: first sign, signs "milk" / "more" / "all done", understands a second language, first word in another language, mixes languages and more.',
       'New sign button for Quick log, and "New sign" in the Milestone picker.',
+      'Fixed the header overlapping cards and jumping while scrolling. It now scrolls away normally, and a solid bar with the child, their age and Settings slides in from the top as soon as you scroll back up. Tap the bar to jump back to the top.',
     ],
   },
   {

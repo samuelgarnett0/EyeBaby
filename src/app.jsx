@@ -12,7 +12,9 @@ import { SleepScreen } from './screens/Sleep.jsx';
 import { HealthScreen } from './screens/Health.jsx';
 import { MilestonesScreen } from './screens/Milestones.jsx';
 import { NappyScreen } from './screens/Nappy.jsx';
-import { Onboarding } from './screens/Settings.jsx';
+import { Onboarding, openSettings } from './screens/Settings.jsx';
+import { openChildren, Avatar } from './screens/Children.jsx';
+import { fmtAge } from './lib/format.js';
 import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
 import { setNavigator } from './lib/nav.js';
 import { ActivitiesScreen } from './screens/Activities.jsx';
@@ -110,14 +112,13 @@ export function App() {
       const y = el.scrollTop;
       const dy = y - last; last = y;
       acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
-      set('scrolled', y > 12 ? '1' : '0');
-      if (y < 60) set('headhide', '0');
-      else if (acc > 24) set('headhide', '1');
-      else if (acc < -10) set('headhide', '0');
+      if (y < 140) set('topbar', '0');
+      else if (acc > 12) set('topbar', '0');
+      else if (acc < -14) set('topbar', '1');
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     el.addEventListener('scroll', on, { passive: true });
-    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); set('headhide', '0'); set('scrolled', '0'); };
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); set('topbar', '0'); };
   }, [onboarded]);
   // Follow the phone's day/night setting live when the theme is "System".
   useEffect(() => {
@@ -146,6 +147,7 @@ export function App() {
     setPrev(to > from ? 'right' : 'left');
     setTab(id);
     scroller.current?.scrollTo({ top: 0 });
+    document.documentElement.dataset.topbar = '0';
   };
 
   // Android back button: close sheet → back to More (if opened from there) → Today → exit
@@ -167,6 +169,7 @@ export function App() {
       <Glow />
       {!onboarded ? <Onboarding /> : (
         <>
+          <TopBar onTop={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
           <main class="scroller" ref={scroller}>
             <div class={`page slide-${prev || 'none'}`} key={`${tab}-${childId}`}><Active go={go} /></div>
           </main>
@@ -175,5 +178,23 @@ export function App() {
       )}
       <SheetHost />
     </>
+  );
+}
+
+// Compact header that slides in when scrolling back up: child, age and settings always within reach.
+function TopBar({ onTop }) {
+  const baby = useStore((s) => s.baby);
+  return (
+    <div class="top-bar" aria-hidden="false">
+      <div class="top-bar-in">
+        <button type="button" class="tb-kid" onClick={openChildren}>
+          <Avatar child={baby} size={30} />
+          <span class="tb-name">{baby.name || 'Little one'}</span>
+          {baby.birth && <span class="age-pill">{fmtAge(baby.birth)}</span>}
+        </button>
+        <button type="button" class="tb-space" aria-label="Back to top" onClick={onTop} />
+        <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
+      </div>
+    </div>
   );
 }
