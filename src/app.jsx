@@ -5,6 +5,7 @@ import { applyTheme } from './lib/themes.js';
 import { applyMotion, haptic, isNative } from './lib/native.js';
 import { SheetHost, closeSheet, hasOpenSheet } from './ui/kit.jsx';
 import { Icon } from './ui/icons.jsx';
+import { UpdatePrompt } from './ui/UpdatePrompt.jsx';
 import { TodayScreen, quickCatalog } from './screens/Today.jsx';
 import { initWidgets } from './lib/widget.js';
 import { FeedScreen } from './screens/Feed.jsx';
@@ -176,6 +177,7 @@ export function App() {
           <TabBar tab={tab} setTab={go} tabs={tabs} />
         </>
       )}
+      {onboarded && <UpdatePrompt />}
       <SheetHost />
     </>
   );

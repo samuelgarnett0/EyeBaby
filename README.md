@@ -184,6 +184,10 @@ All estimates come from the **last 7 days** of logs. Averages are divided by the
 - **Pump plan**: a circular k-means finds your usual pumping times, and the kernel estimates the output at each time.
 - **Wake windows**: the median of your baby's own wake windows, with the age-based table as a fallback.
 
+## Updates
+
+The Android app updates itself. Each CI build publishes `everycoo.apk` and `version.json` (version code, name and recent changelog) to the `latest-dev` release. When the app opens it checks `version.json`. If the version code is higher, it shows what's new and can download the APK and open Android's installer (the `Updater` plugin). Bump `versionCode` in `android/app/build.gradle` for a build to count as an update.
+
 ## Build
 
 ```bash

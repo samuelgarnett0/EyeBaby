@@ -2,6 +2,14 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.16.0-alpha · Updates inside the app
+_2026-12-09_
+
+- When a new version is out, everycoo says so when it opens, with what's new. Tap Update now: it downloads inside the app and Android asks you to confirm the install. No more passing APK files around.
+- The very first time, Android asks you to allow everycoo to install updates. Switch it on and come back, and the update carries on by itself.
+- It never gets in the way: it only appears when the app opens, has a big ✕, slides away while you're logging something, and a download you close carries on and offers to install when it's ready.
+- Settings → Check for updates checks any time.
+
 ## 0.15.1-alpha · Bottles: one hour once started
 _2026-12-09_
 

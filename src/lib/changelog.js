@@ -1,9 +1,18 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.15.1-alpha';
+export const VERSION = '0.16.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.16.0', date: '2026-12-09', title: 'Updates inside the app', was: null,
+    items: [
+      'When a new version is out, everycoo says so when it opens, with what\'s new. Tap Update now: it downloads inside the app and Android asks you to confirm the install. No more passing APK files around.',
+      'The very first time, Android asks you to allow everycoo to install updates. Switch it on and come back, and the update carries on by itself.',
+      'It never gets in the way: it only appears when the app opens, has a big ✕, slides away while you\'re logging something, and a download you close carries on and offers to install when it\'s ready.',
+      'Settings → Check for updates checks any time.',
+    ],
+  },
   {
     v: '0.15.1', date: '2026-12-09', title: 'Bottles: one hour once started', was: null,
     items: [

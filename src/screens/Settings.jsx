@@ -19,6 +19,8 @@ import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
 import { FeaturePicker, FEATURES } from './Activities.jsx';
 import { WidgetSettings } from './WidgetSettings.jsx';
+import { checkNow } from '../ui/UpdatePrompt.jsx';
+import { updatesSupported } from '../lib/updater.js';
 import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 
 export function openSettings() {
@@ -193,6 +195,7 @@ function Settings({ close }) {
       </Card>
       <p class="muted small center disclaimer">everycoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
       <button type="button" class="muted small center version-link" onClick={openChangelog}>everycoo {VERSION} · what's new</button>
+      {updatesSupported() && <Btn kind="secondary" class="full" onClick={() => { toast('Checking…'); checkNow(true); }}>⬇️ Check for updates</Btn>}
     </div>
   );
 }
