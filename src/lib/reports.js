@@ -223,7 +223,7 @@ function medBlocks(d, since) {
   return [
     { t: 'h', text: 'Medicines given' },
     doses.length
-      ? { t: 'table', head: ['Date & time', 'Medicine', 'Dose', 'Note'], rows: doses.map((x) => [dt(x.t), meds.find((m) => m.id === x.medId)?.name || 'Medicine', (() => { const m = meds.find((mm) => mm.id === x.medId); return m && x.dose ? fmtDoseAmt(m, x.dose) : `${x.dose || ''} ${x.unit || ''}`.trim(); })(), x.note || '']) }
+      ? { t: 'table', head: ['Date & time', 'Medicine', 'Dose', 'Note'], rows: doses.map((x) => [dt(x.t), meds.find((m) => m.id === x.medId)?.name || x.medName || 'Medicine', (() => { const m = meds.find((mm) => mm.id === x.medId); return m && x.dose ? fmtDoseAmt(m, x.dose) : `${x.dose || ''} ${x.unit || ''}`.trim(); })(), x.note || '']) }
       : { t: 'p', text: 'None recorded in this period.' },
   ];
 }
@@ -355,7 +355,7 @@ export async function buildFull(id) {
     ...illnessBlocks(d, 0),
     { t: 'h', text: 'Milestones' },
     { t: 'table', head: ['Date', 'Category', 'Milestone', 'Note'], rows: d.milestones.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((m) => [isoD(m.date) || 'Not sure', CATEGORIES.find((c) => c.id === m.cat)?.label || m.cat, m.word ? `${m.title}: "${m.word}"` : m.title, m.note || '']) },
-    { t: 'small', text: `Medicines on file: ${meds.map((m) => m.name).join(', ')}` },
+    { t: 'small', text: `Medicines on file: ${meds.filter((m) => !m.deleted).map((m) => m.name).join(', ')}` },
   ];
 }
 
@@ -440,7 +440,7 @@ export function buildCsv(id) {
   d.feeds.forEach((f) => { const [a, b] = feedText(f, foods); rows.push([nm, a, iso(f.start), iso(f.end), f.type === 'breast' ? Math.round(((f.durL || 0) + (f.durR || 0)) / 60) : f.pumpMin || '', f.amount || '', b, f.note || '']); });
   d.sleeps.forEach((x) => rows.push([nm, x.kind === 'night' ? 'Night sleep' : 'Nap', iso(x.start), iso(x.end), x.end ? Math.round((x.end - x.start) / MIN) : '', '', '', x.note || '']));
   d.nappies.forEach((n) => rows.push([nm, `Nappy (${n.kind})`, iso(n.t), '', '', '', [POO_COLOURS.find((c) => c.id === n.colour)?.label, n.consistency, n.bypass && 'bypassed'].filter(Boolean).join('; '), n.note || '']));
-  d.doses.forEach((x) => rows.push([nm, 'Medicine', iso(x.t), '', '', '', `${s.meds.find((m) => m.id === x.medId)?.name || ''} ${x.dose || ''} ${x.unit || ''}`.trim(), x.note || '']));
+  d.doses.forEach((x) => rows.push([nm, 'Medicine', iso(x.t), '', '', '', `${s.meds.find((m) => m.id === x.medId)?.name || x.medName || ''} ${x.dose || ''} ${x.unit || ''}`.trim(), x.note || '']));
   d.readings.forEach((r) => rows.push([nm, 'Temperature / symptoms', iso(r.t), '', '', '', [r.temp && `${r.temp} C`, `severity ${r.severity}`, ...(r.symptoms || [])].filter(Boolean).join('; '), r.note || '']));
   (d.sick || []).forEach((x) => rows.push([nm, 'Sick', iso(x.t), '', '', '', [x.amount, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join('; '), x.note || '']));
   d.growth.forEach((g) => rows.push([nm, 'Growth', iso(g.t), '', '', '', [g.weight && `${g.weight} kg`, g.length && `${g.length} cm`, g.head && `head ${g.head} cm`].filter(Boolean).join('; '), g.note || '']));

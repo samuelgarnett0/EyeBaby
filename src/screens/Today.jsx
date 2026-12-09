@@ -6,7 +6,7 @@ import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet, toast } fr
 import { QuickGrid } from '../ui/QuickGrid.jsx';
 import { haptic } from '../lib/native.js';
 import { openNappy, quickNappy, nappySummary } from './Nappy.jsx';
-import { LowStockBanner, medsForChild, childDoses } from './Meds.jsx';
+import { LowStockBanner, medsForChild, childDoses, openFixDoses } from './Meds.jsx';
 import { requiredStatus, fmtDoseAmt } from '../lib/meds.js';
 import { switchChild } from '../lib/store.js';
 import { openChildren, Avatar } from './Children.jsx';
@@ -217,7 +217,7 @@ function Recent() {
     ...sleeps.slice(0, 6).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
     ...useStore((s) => s.nappies).slice(0, 6).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
     ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x) })),
-    ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: '💊', title: m?.name || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => openDose(d.medId, d) }; }),
+    ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)) }; }),
   ].sort((a, b) => b.t - a.t).slice(0, 8);
   if (!events.length) return null;
   return (

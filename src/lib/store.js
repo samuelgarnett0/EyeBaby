@@ -130,6 +130,11 @@ function normalise(parsed) {
   // v1.5: capitalised default medicine names
   st.meds = (st.meds || []).map((m) => (/^infant (paracetamol|ibuprofen)$/.test(m.name) ? { ...m, name: m.name.replace(/ (\w)/, (x, c) => ` ${c.toUpperCase()}`) } : m));
   st.parentChecks = Array.isArray(st.parentChecks) ? st.parentChecks : [];
+  // v1.10: every dose remembers its medicine's name, so history survives a deleted medicine
+  const nameOf = Object.fromEntries((st.meds || []).map((m) => [m.id, m.name]));
+  const stamp = (doses) => (Array.isArray(doses) ? doses.map((d) => (d.medName || !nameOf[d.medId] ? d : { ...d, medName: nameOf[d.medId] })) : doses);
+  st.doses = stamp(st.doses);
+  Object.values(st.profiles).forEach((p) => { p.doses = stamp(p.doses); });
   // v1.9: "Made bottle" button next to Bottle for children who already have one
   if (!st.settings.madeBottleAdded) {
     const addMade = (q) => (Array.isArray(q) && q.includes('bottle') && !q.includes('madebottle') ? [...q.slice(0, q.indexOf('bottle') + 1), 'madebottle', ...q.slice(q.indexOf('bottle') + 1)] : q);

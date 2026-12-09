@@ -22,7 +22,7 @@ export function openPhoto(src, title) {
 }
 
 // Medicines visible for the active child (meds can be shared or belong to one child)
-export const medsForChild = (s, childId = s.baby.id) => { const ids = childList(s).map((c) => c.id); return s.meds.filter((m) => isForChild(m, childId, ids)); };
+export const medsForChild = (s, childId = s.baby.id) => { const ids = childList(s).map((c) => c.id); return s.meds.filter((m) => !m.deleted && isForChild(m, childId, ids)); };
 
 /** Doses for any child: the active one lives at the top level, others in profiles. */
 export function childDoses(s, id) { return id === s.baby.id ? s.doses : s.profiles[id]?.doses || []; }
@@ -165,7 +165,7 @@ function DoseForm({ medId, initial, close }) {
         stockUsed = (initial.stockUsed || 0) + diff;
       } else stockUsed = initial.stockUsed || 0;
     }
-    upsert('doses', { id: initial?.id, medId: mid, t, dose: String(dose), unit: med.unit, note, overridden, bottle: initial ? initial.bottle : bottle, stockUsed, prevStock: initial ? initial.prevStock : prevStock }, 't');
+    upsert('doses', { id: initial?.id, medId: mid, medName: med.name, t, dose: String(dose), unit: med.unit, note, overridden, bottle: initial ? initial.bottle : bottle, stockUsed, prevStock: initial ? initial.prevStock : prevStock }, 't');
     haptic(overridden ? 'warning' : 'success');
     toast(overridden ? 'Dose logged (warning overridden)' : bottle === 'last' ? 'Dose logged · bottle finished 🧴' : 'Dose logged 💊', overridden ? 'warn' : 'ok');
     scheduleAfterDose(med);
@@ -191,7 +191,7 @@ function DoseForm({ medId, initial, close }) {
   return (
     <div class="form">
       <Field label="Medicine">
-        <Chips options={meds.map((m) => ({ value: m.id, label: m.name }))} value={mid} onChange={(v) => v && setMid(v)} />
+        <Chips options={[...meds, ...(med.deleted && !meds.includes(med) ? [med] : [])].map((m) => ({ value: m.id, label: m.deleted ? `${m.name} (deleted)` : m.name }))} value={mid} onChange={(v) => v && setMid(v)} />
       </Field>
       <div class="med-summary">
         {med.photo && <button type="button" class="med-thumb" onClick={() => openPhoto(med.photo, med.name)}><img src={med.photo} alt="" /></button>}
@@ -416,7 +416,7 @@ function MedEditor({ med, close }) {
       <Field label="Colour"><div class="swatches">{MED_COLORS.map((c) => <button type="button" key={c} class={`swatch ${m.color === c ? 'on' : ''}`} style={{ '--sw': c }} onClick={() => set({ color: c })}><span /></button>)}</div></Field>
       <Field label="Notes"><textarea class="input" rows="2" value={m.notes} onInput={(e) => set({ notes: e.currentTarget.value })} /></Field>
       <div class="row gap sticky-actions">
-        {med && <Btn kind="ghost" onClick={() => confirmDelete(`Delete ${med.name}? Past doses stay in the history.`, () => { remove('meds', med.id); scheduleMedTimes({ ...med, schedule: [] }); close(); })}><Icon name="trash" size={18} /></Btn>}
+        {med && <Btn kind="ghost" onClick={() => confirmDelete(`Delete ${med.name}? Past doses keep its name in the history, and you can restore it from Settings.`, () => { deleteMed(med); close(); })}><Icon name="trash" size={18} /></Btn>}
         <Btn class="grow" onClick={save}>Save</Btn>
       </div>
     </div>
@@ -484,7 +484,7 @@ export function MedCard({ med, compact, delay = 0 }) {
 
 export function LowStockBanner() {
   const s = useStore();
-  const lows = s.meds.map((m) => ({ m, i: stockInfo(m, allDoses(s)) })).filter((x) => x.i && (x.i.low || x.i.expired));
+  const lows = s.meds.filter((m) => !m.deleted).map((m) => ({ m, i: stockInfo(m, allDoses(s)) })).filter((x) => x.i && (x.i.low || x.i.expired));
   if (!lows.length) return null;
   return (
     <div class="low-banner pop-in">
@@ -503,6 +503,7 @@ export function Meds() {
   const s = useStore();
   const meds = medsForChild(s);
   const doses = s.doses;
+  const orphans = doses.filter((d) => !s.meds.some((m) => m.id === d.medId));
   return (
     <>
       <p class="muted small shield-line"><Icon name="shield" size={15} /> Double-dose protection is on for {s.baby.name || 'baby'}</p>
@@ -512,13 +513,20 @@ export function Meds() {
       {doses.length > 0 && (
         <Card class="list-card" delay={120}>
           <SectionTitle>Dose history</SectionTitle>
+          {orphans.length > 0 && (
+            <button type="button" class="fix-banner" onClick={() => openFixDoses(null)}>
+              <span>🩹</span>
+              <span class="row-main"><b>{orphans.length} dose{orphans.length === 1 ? '' : 's'} from a deleted medicine</b><span class="row-sub">Tap to say which medicine they were</span></span>
+              <Icon name="chevron" size={18} />
+            </button>
+          )}
           {doses.slice(0, 40).map((d, i) => {
             const m = s.meds.find((x) => x.id === d.medId);
             return (
-              <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms` }} key={d.id} onClick={() => m && openDose(d.medId, d)}>
+              <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms` }} key={d.id} onClick={() => (m ? openDose(d.medId, d) : openFixDoses(d))}>
                 <span class="row-ico" style={{ color: m?.color }}>{m?.photo ? <img class="row-photo" src={m.photo} alt="" /> : '💊'}</span>
                 <span class="row-main">
-                  <span class="row-title">{m?.name || 'Deleted medicine'}{d.overridden && <span class="tag danger">override</span>}{d.bottle === 'new' && <span class="tag">new bottle</span>}{d.bottle === 'last' && <span class="tag">last dose</span>}</span>
+                  <span class="row-title">{m?.name || d.medName || 'Deleted medicine'}{(!m || m.deleted) && <span class="tag">deleted</span>}{d.overridden && <span class="tag danger">override</span>}{d.bottle === 'new' && <span class="tag">new bottle</span>}{d.bottle === 'last' && <span class="tag">last dose</span>}</span>
                   <span class="row-sub">{d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : 'dose not recorded'}{d.note ? ` · ${d.note}` : ''}</span>
                 </span>
                 <span class="row-time">{fmtDateTime(d.t)}</span>
@@ -528,5 +536,86 @@ export function Meds() {
         </Card>
       )}
     </>
+  );
+}
+
+// ---------------- deleting, restoring and fixing medicines ----------------
+
+/** Deleting keeps the medicine (hidden) so its history keeps its name, and offers Undo. */
+export function deleteMed(med) {
+  setState((st) => ({ meds: st.meds.map((m) => (m.id === med.id ? { ...m, deleted: true, deletedAt: Date.now() } : m)) }));
+  scheduleMedTimes({ ...med, schedule: [] });
+  haptic('light');
+  toast(`${med.name} deleted`, 'ok', { label: 'Undo', run: () => restoreMed(med.id) });
+}
+
+export function restoreMed(id) {
+  let med;
+  setState((st) => ({ meds: st.meds.map((m) => { if (m.id !== id) return m; const { deleted, deletedAt, ...rest } = m; med = rest; return rest; }) }));
+  if (med) { scheduleMedTimes(med); toast(`${med.name} restored 💊`); }
+}
+
+export function openFixDoses(dose) {
+  openSheet(({ close }) => <FixDoses dose={dose} close={close} />, { title: 'Which medicine was this?' });
+}
+
+function FixDoses({ dose, close }) {
+  const s = useStore();
+  const live = s.meds.filter((m) => !m.deleted);
+  const known = new Set(s.meds.map((m) => m.id));
+  const allOrphans = s.doses.filter((d) => !known.has(d.medId));
+  const group = dose ? allOrphans.filter((d) => d.medId === dose.medId) : [];
+  const scopes = [
+    dose && { value: 'one', label: 'Just this dose', list: [dose] },
+    dose && group.length > 1 && { value: 'group', label: `All ${group.length} like it`, list: group },
+    allOrphans.length > (dose ? group.length : 0) && { value: 'all', label: `All ${allOrphans.length} deleted`, list: allOrphans },
+  ].filter(Boolean);
+  const [scope, setScope] = useState(scopes.length > 1 && dose ? scopes[1].value : scopes[0]?.value);
+  const [target, setTarget] = useState(live[0]?.id || '__new');
+  const [newName, setNewName] = useState(dose?.medName || '');
+  const [amtMode, setAmtMode] = useState('keep');
+  const tMed = live.find((m) => m.id === target);
+  const [amount, setAmount] = useState(tMed?.dose || '');
+  const list = scopes.find((x) => x.value === scope)?.list || [];
+  if (!scopes.length) return <p class="muted">Nothing to fix – every dose has its medicine. ✨</p>;
+
+  const save = () => {
+    let med = tMed;
+    const patchMeds = [];
+    if (target === '__new') {
+      if (!newName.trim()) { toast('Give the medicine a name', 'warn'); return; }
+      const name = newName.trim().replace(/\b\w/g, (c) => c.toUpperCase());
+      // bringing back the one medicine these doses came from: reuse its id so everything relinks
+      const ids = new Set(list.map((d) => d.medId));
+      med = { id: ids.size === 1 ? [...ids][0] : uid(), name, ingredient: name.toLowerCase(), dose: amtMode === 'set' ? String(amount) : '', unit: list[0]?.unit || 'ml', form: 'liquid',
+        minGapH: 4, max24: 4, kind: 'prn', schedule: [], notes: 'Recreated from dose history – check the dosing rules.', photo: null, forChildren: [s.baby.id],
+        color: ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd'][s.meds.length % 5], stock: { track: false, size: 100, remaining: 100, lowAt: 3, lowBy: 'doses', openedAt: null, expiryDays: 0 } };
+      patchMeds.push(med);
+    }
+    const ids = new Set(list.map((d) => d.id));
+    setState((st) => ({
+      meds: [...st.meds, ...patchMeds],
+      doses: st.doses.map((d) => (ids.has(d.id) ? { ...d, medId: med.id, medName: med.name, unit: med.unit, ...(amtMode === 'set' ? { dose: String(amount) } : {}) } : d)),
+    }));
+    haptic('success');
+    toast(`${list.length} dose${list.length === 1 ? '' : 's'} now ${med.name} ✨`);
+    close();
+  };
+
+  return (
+    <div class="form">
+      {dose && <p class="muted small">Logged {fmtDateTime(dose.t)}{dose.dose ? ` · ${dose.dose} ${dose.unit || ''}` : ''}. The time and date stay as they are.</p>}
+      {scopes.length > 1 && <Field label="Change"><Segmented small options={scopes.map(({ value, label }) => ({ value, label }))} value={scope} onChange={setScope} /></Field>}
+      <Field label="It was">
+        <Chips options={[...live.map((m) => ({ value: m.id, label: m.name })), { value: '__new', label: '＋ Bring it back as a medicine' }]} value={target}
+          onChange={(v) => { if (!v) return; setTarget(v); const m = live.find((x) => x.id === v); if (m) setAmount(m.dose || amount); }} />
+      </Field>
+      {target === '__new' && <Field label="Name" hint="It's recreated with standard rules – check them in the medicine afterwards."><input class="input" value={newName} onInput={(e) => setNewName(e.currentTarget.value)} placeholder="e.g. Omeprazole" /></Field>}
+      <Field label="Dose">
+        <Segmented small options={[{ value: 'keep', label: 'Keep as logged' }, { value: 'set', label: 'Set the dose' }]} value={amtMode} onChange={setAmtMode} />
+      </Field>
+      {amtMode === 'set' && <Field label={`Amount${tMed ? ` (${unitPlural(tMed, 2)})` : ''}`}><input class="input" inputMode="decimal" value={amount} onInput={(e) => setAmount(e.currentTarget.value)} placeholder="e.g. 2.5" /></Field>}
+      <Btn class="full" onClick={save}>Update {list.length} dose{list.length === 1 ? '' : 's'}</Btn>
+    </div>
   );
 }

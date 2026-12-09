@@ -27,12 +27,18 @@ export function closeAllSheets() {
 }
 export const hasOpenSheet = () => sheets.some((s) => !s.closing);
 
-export function toast(text, kind = 'ok') {
+/** toast('Saved') or toast('Deleted', 'ok', { label: 'Undo', run: () => … }) – toasts with an action stay up longer. */
+export function toast(text, kind = 'ok', action = null) {
   const id = Math.random().toString(36).slice(2);
-  toasts = [...toasts, { id, text, kind }];
+  toasts = [...toasts, { id, text, kind, action }];
   emit();
-  setTimeout(() => { toasts = toasts.map((t) => (t.id === id ? { ...t, out: true } : t)); emit(); }, 2200);
-  setTimeout(() => { toasts = toasts.filter((t) => t.id !== id); emit(); }, 2600);
+  const life = action ? 6000 : 2200;
+  setTimeout(() => { toasts = toasts.map((t) => (t.id === id ? { ...t, out: true } : t)); emit(); }, life);
+  setTimeout(() => { toasts = toasts.filter((t) => t.id !== id); emit(); }, life + 400);
+}
+function runToastAction(t) {
+  toasts = toasts.filter((x) => x.id !== t.id); emit();
+  t.action.run();
 }
 
 function useUiBus() {
@@ -50,7 +56,12 @@ export function SheetHost() {
         <SheetFrame key={s.id} sheet={s} depth={sheets.length - 1 - i} />
       ))}
       <div class="toasts">
-        {toasts.map((t) => <div key={t.id} class={`toast glass ${t.kind} ${t.out ? 'out' : ''}`}>{t.text}</div>)}
+        {toasts.map((t) => (
+          <div key={t.id} class={`toast glass ${t.kind} ${t.out ? 'out' : ''} ${t.action ? 'has-action' : ''}`}>
+            {t.text}
+            {t.action && <button type="button" class="toast-action" onClick={() => runToastAction(t)}>{t.action.label}</button>}
+          </div>
+        ))}
       </div>
     </>
   );

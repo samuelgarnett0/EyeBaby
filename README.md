@@ -86,6 +86,11 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 
 **Theme** follows the phone's light/dark setting by default (or pick Dark or Light).
 
+**Deleting medicines safely** (v1.10)
+- Deleting a medicine shows an Undo button, and it stays under Settings → Customise → "Recently deleted medicines" to restore any time
+- Every dose remembers its medicine's name, so history never turns into "Deleted medicine"
+- Doses whose medicine was deleted before this version can be fixed: tap one (or the banner above Dose history) and choose which medicine it was – an existing one, or bring it back by name. Fix just that dose, all doses from the same deleted medicine, or all of them at once, and optionally set the dose amount. Times and dates are never changed
+
 **Medicines** (v1.3)
 - Share a medicine between several children (or everyone). Stock is shared; double-dose checks are per child, and each card shows when the others last had it
 - Tablets and capsules: "I have 24 tablets", the dose is how many (½, 1, 2…), optional strength (e.g. 10 mg each). "New pack" adds to what's left

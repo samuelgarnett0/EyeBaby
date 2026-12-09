@@ -8,6 +8,7 @@ import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js
 import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
+import { restoreMed } from './Meds.jsx';
 import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
 import { openDockEditor } from './More.jsx';
@@ -133,10 +134,17 @@ function Settings({ close }) {
         <SectionTitle>Customise</SectionTitle>
         <Field label="Medicines">
           <div class="chips">
-            {s.meds.map((m) => <button type="button" class="chip on" key={m.id} onClick={() => openMedEditor(m)}><i class="dot-col" style={{ background: m.color }} />{m.name}</button>)}
+            {s.meds.filter((m) => !m.deleted).map((m) => <button type="button" class="chip on" key={m.id} onClick={() => openMedEditor(m)}><i class="dot-col" style={{ background: m.color }} />{m.name}</button>)}
             <button type="button" class="chip ghost" onClick={() => openMedEditor()}>+ Add</button>
           </div>
         </Field>
+        {s.meds.some((m) => m.deleted) && (
+          <Field label="Recently deleted medicines" hint="Their doses keep their names in the history. Tap to bring one back.">
+            <div class="chips">
+              {s.meds.filter((m) => m.deleted).map((m) => <button type="button" class="chip" key={m.id} onClick={() => restoreMed(m.id)}>↩️ {m.name}</button>)}
+            </div>
+          </Field>
+        )}
         <Field label={`Quick bottle amounts (${st.units})`}>
           <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
         </Field>
@@ -166,7 +174,7 @@ function Settings({ close }) {
         </div>
       </Card>
       <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.9</p>
+      <p class="muted small center">EyeBaby v1.10</p>
     </div>
   );
 }

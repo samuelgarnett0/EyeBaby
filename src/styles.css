@@ -907,3 +907,10 @@ textarea.input { resize: none; }
 .mb-actions .btn { flex: 1; padding: 10px 8px; font-size: 14px; }
 .bottle-until { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; }
 .bottle-until > span { font-size: 26px; }
+
+/* ---------------- undo toasts & deleted medicines (v1.10) ---------------- */
+.toast.has-action { display: flex; align-items: center; gap: 12px; pointer-events: auto; padding-right: 8px; }
+.toast-action { padding: 6px 14px; border-radius: 99px; font-weight: 800; font-size: 13.5px; background: var(--accent); color: #0b0716; }
+.fix-banner { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 6px; border-radius: 18px; text-align: left;
+  background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.fix-banner > span:first-child { font-size: 22px; }

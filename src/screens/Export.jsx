@@ -143,6 +143,7 @@ function HuckPreview({ data, close }) {
     const st = getState();
     // medicines: match by name or create
     const meds = st.meds.slice();
+    const live = meds.filter((x) => !x.deleted);
     const medId = {};
     const created = [];
     const BRANDS = { calpol: 'paracetamol', disprol: 'paracetamol', tylenol: 'acetaminophen', nurofen: 'ibuprofen', calprofen: 'ibuprofen', motrin: 'ibuprofen', advil: 'ibuprofen', piriton: 'chlorphenamine' };
@@ -150,7 +151,7 @@ function HuckPreview({ data, close }) {
       const low = nm.toLowerCase();
       const meta = data.medMeta?.[low] || {};
       const ing = meta.ingredient || Object.entries(BRANDS).find(([b]) => low.includes(b))?.[1];
-      const m = meds.find((x) => x.name.toLowerCase() === low || x.name.toLowerCase().includes(low) || knownMed(x.name)?.name.toLowerCase() === low
+      const m = live.find((x) => x.name.toLowerCase() === low || x.name.toLowerCase().includes(low) || knownMed(x.name)?.name.toLowerCase() === low
         || (ing && ((x.ingredient || '').toLowerCase() === ing || (ing === 'acetaminophen' && x.ingredient === 'paracetamol'))));
       if (m) { medId[low] = m.id; return; }
       // usual time of day, for once-a-day medicines like omeprazole
@@ -189,7 +190,7 @@ function HuckPreview({ data, close }) {
     let added = 0;
     const patch = {};
     [['feeds', feeds, 'start'], ['sleeps', data.sleeps, 'start'], ['nappies', data.nappies, 't'], ['growth', data.growth, 't'], ['readings', data.readings, 't'],
-      ['doses', data.doses.map(({ medName, ...d }) => ({ ...d, medId: medId[medName.toLowerCase()] })), 't']].forEach(([k, arr, key]) => {
+      ['doses', data.doses.map((d) => ({ ...d, medId: medId[d.medName.toLowerCase()] })), 't']].forEach(([k, arr, key]) => {
       const r = merge(st[k] || [], arr, key);
       patch[k] = r.list; added += r.n;
     });
