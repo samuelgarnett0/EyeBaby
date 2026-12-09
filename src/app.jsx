@@ -14,10 +14,11 @@ import { NappyScreen } from './screens/Nappy.jsx';
 import { Onboarding } from './screens/Settings.jsx';
 import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
 import { setNavigator } from './lib/nav.js';
+import { ActivitiesScreen } from './screens/Activities.jsx';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },

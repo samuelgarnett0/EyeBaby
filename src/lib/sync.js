@@ -10,7 +10,7 @@
 import { getState, setState, subscribe, emptyChild, uid } from './store.js';
 import { FIREBASE_CONFIG } from './firebaseConfig.js';
 
-const CHILD_ARRAYS = ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies'];
+const CHILD_ARRAYS = ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'tv', 'play', 'books', 'reads'];
 const CHILD_SINGLES = ['baby', 'ladder', 'timers'];
 const SHARED_ARRAYS = ['meds'];
 const SHARED_SINGLES = ['custom'];
@@ -59,7 +59,7 @@ function flatten(s) {
     put('ladder', cid, 'one', src.ladder ?? null);
     // only share the bits of timers that make sense on another phone
     const t = src.timers || {};
-    put('timers', cid, 'one', { breast: t.breast || null, sleep: t.sleep || null, pump: t.pump || null, bottles: t.bottles || [] });
+    put('timers', cid, 'one', { breast: t.breast || null, sleep: t.sleep || null, pump: t.pump || null, bottles: t.bottles || [], tv: t.tv || null });
   });
   SHARED_ARRAYS.forEach((k) => (s[k] || []).forEach((x) => x?.id && put(k, null, x.id, x)));
   const c = s.custom || {};
@@ -86,7 +86,7 @@ function applyRemote(changes) {
           const box = child ? container(child) : s;
           const list = (box[coll] || []).filter((x) => x.id !== rid);
           box[coll] = deleted ? list : [...list, data];
-          const key = coll === 'nappies' || coll === 'growth' || coll === 'readings' || coll === 'doses' ? 't' : 'start';
+          const key = ['nappies', 'growth', 'readings', 'doses', 'reads', 'play'].includes(coll) ? 't' : coll === 'books' ? 'added' : 'start';
           if (coll !== 'meds') box[coll].sort((a, b) => (b[key] || 0) - (a[key] || 0));
         } else if (coll === 'baby') {
           if (deleted) removedKids.push(child);

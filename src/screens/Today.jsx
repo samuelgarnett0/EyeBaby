@@ -25,6 +25,7 @@ import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
 import { feedStats } from '../lib/stats.js';
+import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker } from './Activities.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -75,6 +76,9 @@ export function quickCatalog(st = getState()) {
     growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
   };
+  if (featureOn(st, 'play')) cat.play = { icon: '🧸', label: 'Play', run: () => openPlay() };
+  if (featureOn(st, 'books')) cat.book = { icon: '📖', label: 'Story', run: () => openRead() };
+  if (featureOn(st, 'tv')) cat.tv = { icon: st.timers?.tv ? '⏹️' : '📺', label: st.timers?.tv ? 'TV off' : 'TV on', run: () => toggleTv() };
   medsForChild(st).forEach((m) => {
     cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
   });
@@ -124,6 +128,19 @@ function HomeActions() {
       />
       {editing && <p class="muted small center pop-in">Drag to reorder · tap − to remove · + to add more</p>}
     </div>
+  );
+}
+
+// One-time card for people who set up before the optional trackers existed.
+function TrackersIntro() {
+  const seen = useStore((s) => s.settings.trackersIntro);
+  if (seen) return null;
+  return (
+    <Card class="glow-card intro-card pop-in">
+      <SectionTitle action={<button type="button" class="link small" onClick={() => updateSettings({ trackersIntro: true })}>Done</button>}>New: optional trackers ✨</SectionTitle>
+      <p class="muted small">Switch on any you'd like – each adds a button to Quick log and an Activities page. Change them any time in Settings.</p>
+      <FeaturePicker compact />
+    </Card>
   );
 }
 
@@ -351,10 +368,12 @@ export function TodayScreen() {
       </header>
       <BreastLive />
       <MadeBottlesCard />
+      <TvLiveCard />
       <RequiredMeds />
       <HealthAlerts />
       <LowStockBanner />
       <HomeActions />
+      <TrackersIntro />
       <TummyCard />
       <SleepTimerCard />
       <UpNext />

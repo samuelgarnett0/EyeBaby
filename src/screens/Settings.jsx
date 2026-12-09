@@ -17,6 +17,7 @@ import { openDockEditor } from './More.jsx';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
+import { FeaturePicker, FEATURES } from './Activities.jsx';
 
 export function openSettings() {
   openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
@@ -114,6 +115,12 @@ function Settings({ close }) {
       </Card>
 
       <Card>
+        <SectionTitle>Trackers</SectionTitle>
+        <p class="muted small">Optional extras. Each one adds a Quick log button and a tab on the Activities page.</p>
+        <FeaturePicker />
+      </Card>
+
+      <Card>
         <SectionTitle>Units & time</SectionTitle>
         <Field label="Volume"><Segmented options={[{ value: 'ml', label: 'ml' }, { value: 'oz', label: 'fl oz' }]} value={st.units} onChange={(v) => set({ units: v })} /></Field>
         <Field label="Temperature"><Segmented options={[{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }]} value={st.temp} onChange={(v) => set({ temp: v })} /></Field>
@@ -187,7 +194,10 @@ export function Onboarding() {
   const [birth, setBirth] = useState('');
   const [step, setStep] = useState(0);
   const finish = (demo) => {
-    setState((x) => ({ onboarded: true, settings: { ...x.settings, parentName: parent.trim() }, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth }, quick: quickDefaultFor(birth || x.baby.birth) }));
+    setState((x) => {
+      const extra = FEATURES.filter((f) => x.settings.features?.[f.id]).map((f) => f.quick);
+      return { onboarded: true, settings: { ...x.settings, parentName: parent.trim(), trackersIntro: true }, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth }, quick: [...quickDefaultFor(birth || x.baby.birth), ...extra] };
+    });
     if (demo) loadDemoData();
     haptic('success');
   };
@@ -202,6 +212,11 @@ export function Onboarding() {
             <Field label="Your name"><input class="input" value={parent} onInput={(e) => setParent(e.currentTarget.value)} placeholder="e.g. Sam" /></Field>
             <Field label="Baby's name"><input class="input" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Luna" /></Field>
             <Field label="Birthday"><input class="input" type="date" max={todayIso()} value={birth} onInput={(e) => setBirth(e.currentTarget.value)} /></Field>
+            <div class="onboard-extras">
+              <b>Want to track anything else?</b>
+              <p class="muted small">All optional – change them later in Settings.</p>
+              <FeaturePicker compact />
+            </div>
             <Btn class="full" onClick={() => setStep(1)}>Next</Btn>
           </>
         ) : (

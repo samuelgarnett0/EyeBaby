@@ -43,7 +43,7 @@ function afterFeedSaved() {
   if (p?.next) scheduleReminder('feed-next', p.next.t - 5 * MIN, 'Feed coming up 🍼', `Based on this week, the next feed is expected around ${fmtTime(p.next.t)}${p.next.amount ? ` (~${fmtVol(p.next.amount)})` : ''}.`);
 }
 
-function TimeRow({ value, onChange, label = 'Time' }) {
+export function TimeRow({ value, onChange, label = 'Time' }) {
   return (
     <Field label={label}>
       <div class="row gap">

@@ -41,11 +41,12 @@ export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5f
 
 // Keys that belong to a single child. Everything else (settings, custom lists,
 // medicine cabinet) is shared between children.
-export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers'];
+export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers', 'tv', 'play', 'books', 'reads'];
 
 export const emptyChild = (baby = {}) => ({
   baby: { id: uid(), name: '', birth: '', sex: '', emoji: '👶', color: CHILD_COLORS[0], ...baby },
   feeds: [], sleeps: [], nappies: [], sick: [], growth: [], doses: [], illnesses: [], readings: [], milestones: [], allergies: [], ladder: null,
+  tv: [], play: [], books: [], reads: [],
   quick: quickDefaultFor(baby.birth),
   timers: { breast: null, sleep: null, pump: null, bottles: [] },
 });
@@ -74,6 +75,7 @@ export const defaultState = () => ({
     haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
     parentName: '', wellbeing: true, bgAnim: true, dock: ['feed', 'sleep', 'health'],
     bottleLifeMin: 120, bottleFridgeH: 24,
+    features: { tv: false, play: false, books: false }, tvGoalMin: null,
   },
   custom: {
     symptoms: DEFAULT_SYMPTOMS.slice(),
@@ -96,7 +98,11 @@ export const defaultState = () => ({
   milestones: [],
   allergies: [],
   ladder: null,
-  timers: { breast: null, sleep: null, pump: null, bottles: [] },
+  tv: [],         // screen-time sessions { start, end }
+  play: [],       // play sessions { start, minutes, kinds[] }
+  books: [],      // the child's library { title, author, emoji, color, fav }
+  reads: [],      // times a book was read { bookId, t }
+  timers: { breast: null, sleep: null, pump: null, bottles: [], tv: null },
 });
 
 function load() {
@@ -143,6 +149,11 @@ function normalise(parsed) {
     st.settings.madeBottleAdded = true;
   }
   // v1 entries could be saved without ids – give every record one.
+  st.settings.features = { tv: false, play: false, books: false, ...(st.settings.features || {}) };
+  for (const k of ['tv', 'play', 'books', 'reads']) {
+    if (!Array.isArray(st[k])) st[k] = [];
+    Object.values(st.profiles).forEach((p) => { if (!Array.isArray(p[k])) p[k] = []; });
+  }
   for (const k of ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'meds']) {
     st[k] = (st[k] || []).map((x) => (x.id ? x : { ...x, id: uid() }));
   }

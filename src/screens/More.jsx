@@ -1,3 +1,4 @@
+import { anyFeature } from './Activities.jsx';
 import { openChangelog } from './Changelog.jsx';
 import { openFamily } from './Family.jsx';
 import { VERSION } from '../lib/changelog.js';
@@ -20,12 +21,15 @@ export const PAGES = [
   { id: 'allergy', label: 'Allergy', icon: 'shield', emoji: '🛡️', desc: 'Allergies & the milk ladder' },
   { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles' },
   { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
+  { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books & screen time', when: (s) => anyFeature(s) },
 ];
+/** Pages that are switched on (Activities only shows when a tracker is enabled). */
+export const visiblePages = (s) => PAGES.filter((p) => !p.when || p.when(s));
 export const MAX_DOCK = 4;
 export const DOCK_DEFAULT = ['feed', 'sleep', 'health'];
 
 export function dockIds(s) {
-  const d = (s.settings.dock || DOCK_DEFAULT).filter((id) => PAGES.some((p) => p.id === id));
+  const d = (s.settings.dock || DOCK_DEFAULT).filter((id) => visiblePages(s).some((p) => p.id === id));
   return d.slice(0, MAX_DOCK);
 }
 
@@ -43,8 +47,8 @@ export const AllergyScreen = () => <Page title="Allergies"><AllergyPanel /></Pag
 export function MoreScreen({ go }) {
   const s = useStore();
   const dock = dockIds(s);
-  const rest = PAGES.filter((p) => !dock.includes(p.id));
-  const inDock = PAGES.filter((p) => dock.includes(p.id));
+  const rest = visiblePages(s).filter((p) => !dock.includes(p.id));
+  const inDock = visiblePages(s).filter((p) => dock.includes(p.id));
   return (
     <div class="screen">
       <header class="screen-head"><h1>More</h1><ChildChip /></header>
@@ -106,7 +110,7 @@ function DockEditor() {
       })}
       <SectionTitle>Available</SectionTitle>
       <div class="chips">
-        {PAGES.filter((p) => !dock.includes(p.id)).map((p) => <button type="button" key={p.id} class="chip" onClick={() => toggle(p.id)}>{p.emoji} {p.label} ＋</button>)}
+        {visiblePages(s).filter((p) => !dock.includes(p.id)).map((p) => <button type="button" key={p.id} class="chip" onClick={() => toggle(p.id)}>{p.emoji} {p.label} ＋</button>)}
       </div>
       <Btn kind="ghost" class="full" onClick={() => set(DOCK_DEFAULT.slice())}>Reset to default</Btn>
     </div>
