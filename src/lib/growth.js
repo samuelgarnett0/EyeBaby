@@ -115,12 +115,13 @@ export function expectedMilk(stage, weightKg) {
 }
 
 // ---------------- cows' milk (UK bottle-top colours) ----------------
+// UK cows' milk is sold by bottle-top colour (it's the top, not the milk, that's coloured) – creamiest first.
 export const COW_MILK = [
-  { id: 'blue', label: 'Blue top', kind: 'Whole', fat: '3.5%', color: '#3b82f6', fromMonths: 12, note: 'Whole milk – fine as a main drink from 12 months. Can be used in cooking from 6 months.' },
-  { id: 'gold', label: 'Gold top', kind: 'Channel Island / Jersey', fat: '~5%', color: '#eab308', fromMonths: 12, note: 'Extra-creamy whole milk – treat like blue top (main drink from 12 months).' },
-  { id: 'green', label: 'Green top', kind: 'Semi-skimmed', fat: '1.7%', color: '#22c55e', fromMonths: 24, note: 'From 2 years, if they eat well and are growing well.' },
-  { id: 'orange', label: 'Orange top', kind: '1%', fat: '1%', color: '#f97316', fromMonths: 60, note: 'Not suitable as a main drink before 5 years.' },
-  { id: 'red', label: 'Red top', kind: 'Skimmed', fat: '0.1%', color: '#ef4444', fromMonths: 60, note: 'Not suitable as a main drink before 5 years.' },
+  { id: 'gold', label: 'Gold top', short: 'Creamiest', kind: 'Channel Island / Jersey', fat: '~5%', color: '#eab308', fromMonths: 12, note: 'The creamiest, highest-fat milk – treat like blue top (main drink from 12 months).' },
+  { id: 'blue', label: 'Blue top', short: 'Whole', kind: 'Whole', fat: '3.5%', color: '#3b82f6', fromMonths: 12, note: 'Whole milk – rich, but less than gold. Fine as a main drink from 12 months; can be used in cooking from 6 months.' },
+  { id: 'green', label: 'Green top', short: 'Semi', kind: 'Semi-skimmed', fat: '1.7%', color: '#22c55e', fromMonths: 24, note: 'The middle ground. From 2 years, if they eat well and are growing well.' },
+  { id: 'orange', label: 'Orange top', short: '1%', kind: '1% fat', fat: '1%', color: '#f97316', fromMonths: 60, note: 'Not suitable as a main drink before 5 years.' },
+  { id: 'red', label: 'Red top', short: 'Skimmed', kind: 'Skimmed', fat: '0.1%', color: '#ef4444', fromMonths: 60, note: 'The least fat. Not suitable as a main drink before 5 years.' },
 ];
 
 export function cowMilkWarning(top, months) {

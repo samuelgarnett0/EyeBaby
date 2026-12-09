@@ -590,8 +590,9 @@ textarea.input { resize: none; }
 .grid2 .stepper-val span { font-size: 12px; }
 
 /* cows' milk tops */
-.swatch.cow-top { position: relative; margin-bottom: 16px; }
-.swatch.cow-top small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 10px; margin-top: 2px; opacity: .8; white-space: nowrap; }
+.swatch.cow-top { position: relative; margin-bottom: 30px; }
+.swatch.cow-top small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 10px; margin-top: 2px; opacity: .85; white-space: nowrap; text-align: center; line-height: 1.25; }
+.swatch.cow-top small em { font-style: normal; opacity: .7; }
 
 /* ================= v1.2 ================= */
 /* foods */

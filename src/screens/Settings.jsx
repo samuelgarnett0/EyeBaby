@@ -140,7 +140,7 @@ function Settings({ close }) {
         <Field label={`Quick bottle amounts (${st.units})`}>
           <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
         </Field>
-        <Field label="Milk colours"><MilkColourEditor /></Field>
+        <Field label="Breast milk colours"><MilkColourEditor /></Field>
         <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
         <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and EyeBaby finds a cartoon picture online.">
           <div class="chips">

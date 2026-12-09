@@ -162,8 +162,10 @@ export function mapHuckleberry(text) {
       if (amt === 0) { out.zeroFeeds++; return; }
       const isBottle = /bottle|formula/.test(type + low) || (amt && !/breast\b(?! milk)|nurs/.test(type));
       if (isBottle && amt) {
-        const milk = /formula/.test(low) && /breast/.test(low) ? 'mixed' : /breast/.test(low) ? 'breast' : /cow|whole milk/.test(low) ? 'cow' : 'formula';
-        out.feeds.push({ ...base, type: 'bottle', milk, amount: amt, ...(milk === 'cow' ? { milkTop: 'blue' } : {}) });
+        const milk = /lactose|lacto-?free/.test(low) ? 'lactosefree' : /formula/.test(low) && /breast/.test(low) ? 'mixed' : /breast/.test(low) ? 'breast'
+          : /cow|whole milk|semi|skimmed/.test(low) ? 'cow' : /\b(oat|soya?|goat|almond|coconut|pea) ?milk|\b(oat|soya|goat)\b/.test(low) ? 'other' : 'formula';
+        const top = /gold|jersey|channel/.test(low) ? 'gold' : /semi/.test(low) ? 'green' : /skimmed/.test(low) ? 'red' : 'blue';
+        out.feeds.push({ ...base, type: 'bottle', milk, amount: amt, ...(milk === 'cow' ? { milkTop: top } : {}) });
       } else {
         const s = sideMins(all);
         let L = s.L, R = s.R;

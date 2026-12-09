@@ -104,12 +104,16 @@ function Overview({ feeds }) {
               <span style={{ flexGrow: st.byMilkPerDay.breast, background: 'var(--c2)' }} />
               <span style={{ flexGrow: st.byMilkPerDay.mixed, background: 'var(--c3)' }} />
               <span style={{ flexGrow: st.byMilkPerDay.cow || 0, background: '#60a5fa' }} />
+              <span style={{ flexGrow: st.byMilkPerDay.lactosefree || 0, background: '#a78bfa' }} />
+              <span style={{ flexGrow: st.byMilkPerDay.other || 0, background: '#94a3b8' }} />
             </div>
             <div class="legend">
               <span><i style={{ background: 'var(--c1)' }} />Formula {fmtVol(st.byMilkPerDay.formula)}</span>
               <span><i style={{ background: 'var(--c2)' }} />Breast milk {fmtVol(st.byMilkPerDay.breast)}</span>
               {st.byMilkPerDay.mixed > 0 && <span><i style={{ background: 'var(--c3)' }} />Mixed {fmtVol(st.byMilkPerDay.mixed)}</span>}
               {st.byMilkPerDay.cow > 0 && <span><i style={{ background: '#60a5fa' }} />Cows' milk {fmtVol(st.byMilkPerDay.cow)}</span>}
+              {st.byMilkPerDay.lactosefree > 0 && <span><i style={{ background: '#a78bfa' }} />Lactose-free {fmtVol(st.byMilkPerDay.lactosefree)}</span>}
+              {st.byMilkPerDay.other > 0 && <span><i style={{ background: '#94a3b8' }} />Other milk {fmtVol(st.byMilkPerDay.other)}</span>}
             </div>
           </div>
         )}

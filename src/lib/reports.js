@@ -55,7 +55,7 @@ const ml = (v) => (v == null || isNaN(v) ? '-' : `${Math.round(v)} ml`);
 const isoD = (iso) => (iso ? d8(new Date(iso + 'T12:00:00').getTime()) : '');
 const sexLabel = (s) => (s === 'girl' ? 'Female' : s === 'boy' ? 'Male' : 'Not set');
 const minOfDay = (t) => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
-const MILK = { formula: 'Formula', breast: 'Expressed breast milk', mixed: 'Mixed', cow: "Cows' milk" };
+const MILK = { formula: 'Formula', breast: 'Expressed breast milk', mixed: 'Mixed', cow: "Cows' milk", lactosefree: 'Lactose-free milk', other: 'Other milk' };
 
 function feedText(f, foods) {
   if (f.type === 'breast') return ['Breastfeed', `${Math.round(((f.durL || 0) + (f.durR || 0)) / 60)} min (L ${Math.round((f.durL || 0) / 60)} / R ${Math.round((f.durR || 0) / 60)})`];

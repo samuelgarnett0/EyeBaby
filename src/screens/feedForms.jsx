@@ -23,8 +23,12 @@ export const MILK_TYPES = [
   { value: 'formula', label: 'Formula' },
   { value: 'breast', label: 'Breast milk' },
   { value: 'mixed', label: 'Mixed' },
-  { value: 'cow', label: "Cows'" },
+  { value: 'cow', label: "Cows' milk" },
+  { value: 'lactosefree', label: 'Lactose-free' },
+  { value: 'other', label: 'Other (oat, soya, goat…)' },
 ];
+// Only breast milk has a colour worth tracking; only cows' milk has bottle tops. Formula, lactose-free and others have neither.
+const hasBreastMilk = (m) => m === 'breast' || m === 'mixed';
 
 export function openFeed(type = 'bottle', initial = null) {
   openSheet(({ close }) => <FeedForm type={initial?.type || type} initial={initial} close={close} />, {
@@ -54,7 +58,7 @@ export function ColourPicker({ value, note, onChange, onNote }) {
   const colours = useStore((s) => s.custom.milkColours);
   const cur = colours.find((c) => c.id === value);
   return (
-    <Field label="Milk colour">
+    <Field label="Breast milk colour (optional)" hint="Expressed breast milk can look different from day to day – note it if it looks unusual.">
       <div class="swatches">
         {colours.map((c) => (
           <button
@@ -147,7 +151,8 @@ export function FeedForm({ type: initialType, initial, close }) {
         item = { ...base, durL, durR, end: f.start + (durL + durR) * 1000, lastSide: durR ? 'R' : 'L' };
       }
     } else if (type === 'bottle') {
-      item = { ...base, milk: f.milk, amount: Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount))), colour: f.milk !== 'formula' ? f.colour : null, colourNote: f.milk !== 'formula' ? f.colourNote : '' };
+      item = { ...base, milk: f.milk, amount: Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount))), colour: hasBreastMilk(f.milk) ? f.colour : null, colourNote: hasBreastMilk(f.milk) ? f.colourNote : '' };
+      if (f.milk !== 'cow') delete item.milkTop;
       if (f.milk === 'cow') { item.milkTop = f.milkTop || 'blue'; item.colour = null; item.colourNote = ''; }
       if (!item.amount) { toast('Add an amount', 'warn'); return; }
     } else if (type === 'pump') {
@@ -190,13 +195,14 @@ export function FeedForm({ type: initialType, initial, close }) {
 
       {type === 'bottle' && (
         <>
-          <Field label="What's in the bottle?"><Segmented options={MILK_TYPES} value={f.milk} onChange={(v) => set({ milk: v })} /></Field>
+          <Field label="What's in the bottle?"><Chips options={MILK_TYPES} value={f.milk} onChange={(v) => v && set({ milk: v })} /></Field>
           <Field label={`Amount (${unit})`}>
             <Stepper value={f.amountDisplay ?? toDisplayVol(f.amount)} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} unit={unit} onChange={(v) => set({ amountDisplay: v })} />
             <Chips options={s.custom.bottleAmounts.map((a) => ({ value: a, label: `${toDisplayVol(a)}` }))} value={Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} onChange={(v) => v && set({ amountDisplay: toDisplayVol(v) })} />
           </Field>
           {f.milk === 'cow' && <CowTop value={f.milkTop} onChange={(v) => set({ milkTop: v })} />}
-          {f.milk !== 'formula' && f.milk !== 'cow' && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
+          {f.milk === 'lactosefree' && <LactoseFreeNote />}
+          {hasBreastMilk(f.milk) && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
         </>
       )}
 
@@ -260,6 +266,14 @@ export function feedSummary(f) {
 }
 
 
+// Lactose-free milk is still cows' milk protein – not safe for a cows' milk allergy.
+function LactoseFreeNote() {
+  const allergy = useStore((st) => (st.allergies || []).find((a) => a.allergen === 'milk' && a.status !== 'outgrown'));
+  return allergy
+    ? <div class="alert warn"><Icon name="alert" size={18} /> <span>Lactose-free milk still contains cows' milk protein, so it isn't suitable for a cows' milk allergy unless your GP or dietitian has said so.</span></div>
+    : null;
+}
+
 function CowTop({ value, onChange }) {
   const baby = useStore((st) => st.baby);
   const months = baby?.birth ? ageMonths(baby.birth) : null;
@@ -268,12 +282,12 @@ function CowTop({ value, onChange }) {
   const warn = milkAllergy ? (ladder?.active && ladder.step >= 6 ? 'On the last step of the milk ladder – follow your dietitian\'s advice on how much.' : `${baby?.name || 'Baby'} has a cows' milk allergy${ladder?.active ? ` and is on step ${ladder.step} of the milk ladder – fresh milk is step 6` : ''}. Check with your GP or dietitian before giving cows' milk.`) : cowMilkWarning(value, months);
   const top = COW_MILK.find((t) => t.id === value);
   return (
-    <Field label="Which top?">
+    <Field label="Which bottle top?" hint="UK milk is sold by top colour: gold is the creamiest, then blue (whole), green (semi-skimmed), and red (skimmed) has the least fat.">
       <div class="swatches">
         {COW_MILK.map((t) => (
           <button type="button" key={t.id} class={`swatch cow-top ${value === t.id ? 'on' : ''}`} style={{ '--sw': t.color }} aria-label={t.label} onClick={() => { haptic('light'); onChange(t.id); }}>
             <span />
-            <small>{t.label.replace(' top', '')}</small>
+            <small>{t.label.replace(' top', '')}<br /><em>{t.short}</em></small>
           </button>
         ))}
       </div>
