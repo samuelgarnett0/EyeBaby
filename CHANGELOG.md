@@ -2,6 +2,12 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.13.1-alpha · Feed history at a glance
+_2026-12-09_
+
+- The Feed tab shows the day's feeds right under the next-feed card, with totals (feeds, bottle ml, breastfeeding minutes). Use the arrows to step back through earlier days, and tap any feed to edit it.
+- "See full history" jumps to the complete list, which is still in the History tab.
+
 ## 0.13.0-alpha · Occasions, baths & a symptom helper
 _2026-12-09_
 

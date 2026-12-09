@@ -5,6 +5,7 @@ import { feedStats, predictFeeds, pumpStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtVol, toDisplayVol, volUnit, until, fmtDay, MIN } from '../lib/format.js';
 import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, useNow } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { haptic } from '../lib/native.js';
 import { openFeed, feedSummary } from './feedForms.jsx';
 import { SolidsPanel } from './Solids.jsx';
 import { WeaningGuide } from './Weaning.jsx';
@@ -81,12 +82,48 @@ function Prediction({ feeds }) {
   );
 }
 
-function Overview({ feeds }) {
+// A day at a glance, right under the next-feed card: step back through days with the arrows.
+function DayFeeds({ feeds, onSeeAll }) {
+  const [offset, setOffset] = useState(0);
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const start = new Date(d0); start.setDate(start.getDate() - offset);
+  const end = new Date(start); end.setDate(end.getDate() + 1);
+  const items = feeds.filter((f) => f.start >= start.getTime() && f.start < end.getTime());
+  const oldest = feeds.length ? feeds[feeds.length - 1].start : Date.now();
+  const canBack = start.getTime() > oldest;
+  const ml = items.filter((f) => f.type === 'bottle').reduce((a, f) => a + (f.amount || 0), 0);
+  const breastMin = items.filter((f) => f.type === 'breast').reduce((a, f) => a + ((f.end || f.start) - f.start), 0) / 60e3;
+  const count = items.filter((f) => f.type !== 'pump').length;
+  const bits = [`${count} feed${count === 1 ? '' : 's'}`];
+  if (ml) bits.push(fmtVol(ml));
+  if (breastMin >= 1) bits.push(`${Math.round(breastMin)} min breast`);
+  const label = offset === 0 ? 'Today' : offset === 1 ? 'Yesterday' : fmtDay(start.getTime());
+  const go = (n) => { haptic('light'); setOffset(Math.max(0, offset + n)); };
+  return (
+    <Card delay={30} class="list-card day-feeds">
+      <div class="day-nav">
+        <button type="button" class="mini-btn" disabled={!canBack} onClick={() => go(1)} aria-label="Previous day">‹</button>
+        <div class="day-nav-title" onClick={() => offset && go(-offset)}>
+          <b>{label}</b>
+          <small class="muted">{bits.join(' · ')}</small>
+        </div>
+        <button type="button" class="mini-btn" disabled={offset === 0} onClick={() => go(-1)} aria-label="Next day">›</button>
+      </div>
+      <div key={offset} class="day-feeds-list">
+        {items.length ? items.map((f, i) => <FeedRow key={f.id} f={f} i={i} />) : <p class="muted small center">No feeds logged {offset === 0 ? 'yet today' : 'on this day'}.</p>}
+      </div>
+      <button type="button" class="link small day-feeds-all" onClick={onSeeAll}>See full history ›</button>
+    </Card>
+  );
+}
+
+function Overview({ feeds, onSeeAll }) {
   const st = feedStats(feeds);
   const unit = volUnit();
   return (
     <>
       <Prediction feeds={feeds} />
+      <DayFeeds feeds={feeds} onSeeAll={onSeeAll} />
       <Card delay={60}>
         <SectionTitle>7-day averages <span class="muted small">per day</span></SectionTitle>
         <div class="stats-grid">
@@ -217,7 +254,7 @@ export function FeedScreen() {
       </div>
       <Segmented small options={[{ value: 'overview', label: 'Insights' }, { value: 'solids', label: 'Solids' }, { value: 'pump', label: 'Pump' }, { value: 'guide', label: 'Guide' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
       <div class="tab-body" key={tab}>
-        {tab === 'overview' && <Overview feeds={feeds} />}
+        {tab === 'overview' && <Overview feeds={feeds} onSeeAll={() => setTab('history')} />}
         {tab === 'solids' && <SolidsPanel onLog={() => openFeed('solids')} />}
         {tab === 'pump' && <Pumping feeds={feeds} />}
         {tab === 'guide' && <WeaningGuide />}

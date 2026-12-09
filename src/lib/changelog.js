@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.13.0-alpha';
+export const VERSION = '0.13.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.13.1', date: '2026-12-09', title: 'Feed history at a glance', was: null,
+    items: [
+      'The Feed tab shows the day\'s feeds right under the next-feed card, with totals (feeds, bottle ml, breastfeeding minutes). Use the arrows to step back through earlier days, and tap any feed to edit it.',
+      '"See full history" jumps to the complete list, which is still in the History tab.',
+    ],
+  },
   {
     v: '0.13.0', date: '2026-12-09', title: 'Occasions, baths & a symptom helper', was: null,
     items: [

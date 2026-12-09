@@ -1083,3 +1083,12 @@ textarea.input { resize: none; }
 .sh-hist .row-sub { white-space: normal; }
 .sh a { color: var(--accent); }
 .sh a.btn { color: inherit; }
+
+/* ---------- feed tab: day at a glance ---------- */
+.day-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.day-nav .mini-btn { width: 40px; height: 40px; font-size: 22px; font-weight: 800; flex: none; }
+.day-nav .mini-btn:disabled { opacity: .3; }
+.day-nav-title { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+.day-nav-title b { font-size: 16px; }
+.day-feeds-list { animation: popIn 380ms var(--spring) both; }
+.day-feeds-all { align-self: center; margin-top: 4px; }

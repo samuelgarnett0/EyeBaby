@@ -14,6 +14,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Solids: a food list you can edit, amount, and reaction (loved / disliked / possible allergy)
 - Milk colour picker (white, creamy, yellow, bluish, green, orange, pink, brown, plus your own colours), with a note on what each colour usually means and a free-text description
 - Night feeds tagged automatically from your night hours
+- **Day at a glance**: the Feed tab lists each day's feeds with totals right under the next-feed card; arrows step back through days
 - **7-day averages**: feeds/day, bottle ml/day split by milk type, average gap, night feeds per night, breastfeeding minutes, left/right balance
 - **Smart estimates**: next feed time, amount and a ± window, plus a full next-24h schedule (see the maths below)
 - **Pumping insights**: ml/day, sessions/day, per-side averages, best time of day to pump, a pump plan with expected output, and a projected weekly stash
