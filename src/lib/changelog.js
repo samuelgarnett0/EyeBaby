@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.15.0-alpha';
+export const VERSION = '0.15.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.15.1', date: '2026-12-09', title: 'Bottles: one hour once started', was: null,
+    items: [
+      'A made bottle is still good for 2 hours by default, but once your baby has drunk from it, it\'s only good for 1 hour from when they started (or its original time, if that\'s sooner).',
+      'Tap "Drinking it" on the bottle card when they start. If you log a feed from the bottle and some is left, the rest stays on the card ("75 ml left") with the shorter countdown and a reminder when the hour is up.',
+      'Change the hour in Settings → "Once they\'ve drunk from it" (30 min, 1 h or 1.5 h).',
+    ],
+  },
   {
     v: '0.15.0', date: '2026-12-09', title: 'Swap by file', was: null,
     items: [

@@ -166,6 +166,9 @@ function Settings({ close }) {
         <Field label="A made-up bottle is good for" hint="Starts counting when you tap Made bottle. NHS advice for formula is to use it within 2 hours of making it, and throw away any left once a feed is over.">
           <Segmented small options={[60, 90, 120, 180, 240].map((m) => ({ value: m, label: m % 60 ? `${m / 60}h` : `${m / 60}h` }))} value={st.bottleLifeMin || 120} onChange={(v) => set({ bottleLifeMin: v })} />
         </Field>
+        <Field label="Once they've drunk from it" hint="Saliva gets into the milk, so a bottle that's been started should be finished within about an hour and the rest thrown away.">
+          <Segmented small options={[30, 60, 90].map((m) => ({ value: m, label: m === 60 ? '1h' : m === 90 ? '1.5h' : '30m' }))} value={st.bottleOpenedMin || 60} onChange={(v) => set({ bottleOpenedMin: v })} />
+        </Field>
         <Field label="…or kept in the fridge for" hint="Made-up formula kept at the back of the fridge (5°C or below) should be used within 24 hours.">
           <Segmented small options={[6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))} value={st.bottleFridgeH || 24} onChange={(v) => set({ bottleFridgeH: v })} />
         </Field>

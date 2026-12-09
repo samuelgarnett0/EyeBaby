@@ -2,6 +2,13 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.15.1-alpha · Bottles: one hour once started
+_2026-12-09_
+
+- A made bottle is still good for 2 hours by default, but once your baby has drunk from it, it's only good for 1 hour from when they started (or its original time, if that's sooner).
+- Tap "Drinking it" on the bottle card when they start. If you log a feed from the bottle and some is left, the rest stays on the card ("75 ml left") with the shorter countdown and a reminder when the hour is up.
+- Change the hour in Settings → "Once they've drunk from it" (30 min, 1 h or 1.5 h).
+
 ## 0.15.0-alpha · Swap by file
 _2026-12-09_
 

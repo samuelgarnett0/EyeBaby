@@ -14,6 +14,18 @@ const bottles = (s = getState()) => s.timers?.bottles || [];
 const setBottles = (fn) => setState((s) => ({ timers: { ...s.timers, bottles: fn(s.timers?.bottles || []) } }));
 const milkLabel = (m) => MILK_TYPES.find((x) => x.value === m)?.label || 'Formula';
 
+/** Once a baby has drunk from a bottle it's only good for this long (default 1 hour). */
+export const openedLife = (s = getState()) => (s.settings.bottleOpenedMin || 60) * MIN;
+
+/** Mark a bottle as started: it's now good until the sooner of its old time or an hour after starting. */
+function startDrinking(b, at = Date.now(), patch = {}) {
+  const started = b.started || at;
+  const nb = { ...b, ...patch, fridge: false, started, expires: Math.min(b.expires, started + openedLife()) };
+  setBottles((l) => l.map((x) => (x.id === b.id ? nb : x)));
+  remind(nb);
+  return nb;
+}
+
 export function bottleLife(fridge, s = getState()) {
   return fridge ? (s.settings.bottleFridgeH || 24) * HOUR : (s.settings.bottleLifeMin || 120) * MIN;
 }
@@ -22,7 +34,9 @@ function remind(b) {
   const who = getState().baby.name || 'Baby';
   cancelReminder(`bottle-${b.id}-soon`); cancelReminder(`bottle-${b.id}`);
   if (b.expires - 15 * MIN > Date.now()) scheduleReminder(`bottle-${b.id}-soon`, b.expires - 15 * MIN, `🍼 ${who}'s bottle: 15 minutes left`, `The ${fmtVol(b.amount)} bottle made at ${fmtTime(b.made)} is good until ${fmtTime(b.expires)}.`);
-  scheduleReminder(`bottle-${b.id}`, b.expires, `🍼 Bottle no longer good`, `The bottle made at ${fmtTime(b.made)} has passed its ${b.fridge ? 'fridge' : 'room-temperature'} time – best to throw it away.`);
+  scheduleReminder(`bottle-${b.id}`, b.expires, `🍼 Bottle no longer good`, b.started
+    ? `It's been an hour since ${who} started the bottle made at ${fmtTime(b.made)} – best to throw what's left away.`
+    : `The bottle made at ${fmtTime(b.made)} has passed its ${b.fridge ? 'fridge' : 'room-temperature'} time – best to throw it away.`);
 }
 
 function drop(id) {
@@ -68,7 +82,7 @@ function MadeBottleForm({ close }) {
       </Field>
       <div class="bottle-until glass">
         <span>⏳</span>
-        <div><b>Good until {fmtTime(expires)}</b><div class="muted small">{b.fridge ? `${settings.bottleFridgeH || 24} h in the fridge` : `${fmtDur(bottleLife(false, { settings }))} at room temperature`} · change this in Settings</div></div>
+        <div><b>Good until {fmtTime(expires)}</b><div class="muted small">{b.fridge ? `${settings.bottleFridgeH || 24} h in the fridge` : `${fmtDur(bottleLife(false, { settings }))} at room temperature`}, or {fmtDur(openedLife({ settings }))} once they've drunk from it · change in Settings</div></div>
       </div>
       <Btn class="full" onClick={save}>Start countdown</Btn>
     </div>
@@ -88,7 +102,16 @@ export function MadeBottlesCard() {
         const life = b.expires - b.made;
         const frac = Math.max(0, Math.min(1, left / life));
         const state = left <= 0 ? 'gone' : left < 15 * MIN ? 'soon' : 'ok';
-        const feed = () => openFeed('bottle', null, { milk: b.milk, milkTop: b.milkTop || 'blue', amountDisplay: toDisplayVol(b.amount), start: Date.now() }, () => drop(b.id));
+        const feed = () => openFeed('bottle', null, { milk: b.milk, milkTop: b.milkTop || 'blue', amountDisplay: toDisplayVol(b.amount), start: b.started || Date.now() }, (f) => {
+          const left = b.amount - (f?.amount || 0);
+          if (f?.amount && left >= 10) {
+            // some left: keep it, now with the shorter "already drunk from" time
+            const nb = startDrinking(b, f.start || Date.now(), { amount: Math.round(left) });
+            if (nb.expires > Date.now()) toast(`${fmtVol(nb.amount)} left – good until ${fmtTime(nb.expires)}`);
+            else { drop(b.id); toast('Feed saved – the rest is past its hour, best thrown away'); }
+          } else drop(b.id);
+        });
+        const drinking = () => { const nb = startDrinking(b); haptic('light'); toast(`Drunk from now – good until ${fmtTime(nb.expires)}`); };
         const outOfFridge = () => {
           const nb = { ...b, fridge: false, made: Date.now(), expires: Math.min(b.expires, Date.now() + bottleLife(false, { settings })) };
           setBottles((l) => l.map((x) => (x.id === b.id ? nb : x)));
@@ -99,10 +122,11 @@ export function MadeBottlesCard() {
             <div class="mb-head">
               <span class="mb-ico">{b.fridge ? '❄️' : '🍼'}</span>
               <div class="row-main">
-                <b>{fmtVol(b.amount)} · {milkLabel(b.milk)}</b>
+                <b>{fmtVol(b.amount)}{b.started ? ' left' : ''} · {milkLabel(b.milk)}</b>
                 <span class="row-sub">
                   {state === 'gone' ? `No longer good since ${fmtTime(b.expires)} – best to throw it away`
                     : `${state === 'soon' ? '⚠️ ' : ''}Good for ${fmtDur(left)} · until ${fmtTime(b.expires)}`}
+                  {b.started && state !== 'gone' ? ` · started ${fmtTime(b.started)}` : ''}
                 </span>
               </div>
             </div>
@@ -110,6 +134,7 @@ export function MadeBottlesCard() {
             <div class="mb-actions">
               {state !== 'gone' && <Btn kind="primary" onClick={feed}>🍼 Fed it</Btn>}
               {state !== 'gone' && b.fridge && <Btn kind="secondary" onClick={outOfFridge}>Out of fridge</Btn>}
+              {state !== 'gone' && !b.started && !b.fridge && <Btn kind="secondary" onClick={drinking}>Drinking it</Btn>}
               <Btn kind={state === 'gone' ? 'primary' : 'ghost'} onClick={() => { drop(b.id); haptic('light'); toast('Bottle cleared'); }}>{state === 'gone' ? '🗑️ Thrown away' : '🗑️ Bin'}</Btn>
             </div>
           </div>
