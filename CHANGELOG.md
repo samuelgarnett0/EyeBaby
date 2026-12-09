@@ -2,6 +2,15 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.17.1-alpha · Clearer feeding guide
+_2026-12-09_
+
+- The feeding guide's milk comparison is now a labelled scale: a grey track, a green "usual range" band, and a marker tagged "You · 569 ml". The loose blue dot and floating green bar are gone.
+- Traffic-light dots: green = in the usual range, amber = a little outside, red = well outside. One sits by your 7-day milk average, and one by Milk feeds with your own number ("you 6.2").
+- The advice box under it matches: amber when you're a little under or over, red only when you're well outside.
+- Feeds a day now counts sittings, not log entries. A bottle finished in two goes, or a top-up within 45 minutes, counts as one feed (the same rule the Tummy card uses). It was counting every entry, which made the number look far too high.
+- If breastfeeds are included, the scale is hidden: breastfeeds have no measured amount, so comparing the bottle total alone would be misleading.
+
 ## 0.17.0-alpha · Safer required doses, smoother app, tidier More
 _2026-12-09_
 
