@@ -891,3 +891,19 @@ textarea.input { resize: none; }
 .gliding .more-tile.under-thumb { scale: 1.05; }
 .mood-row.gliding .under-thumb { scale: 1.3; }
 .segmented.gliding button.under-thumb { color: var(--text); }
+
+/* ---------------- made-up bottles (v1.9) ---------------- */
+.made-bottles { gap: 14px; }
+.mb-row { display: flex; flex-direction: column; gap: 8px; }
+.mb-row + .mb-row { border-top: 1px solid var(--glass-border); padding-top: 12px; }
+.mb-head { display: flex; align-items: center; gap: 12px; }
+.mb-ico { font-size: 26px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--chip-bg); flex: none; }
+.mb-bar { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.mb-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ok), #7dd3fc); transition: width 1s linear; }
+.mb-row.soon .mb-bar span { background: linear-gradient(90deg, var(--warn), #fdba74); }
+.mb-row.soon .row-sub { color: var(--warn); }
+.mb-row.gone .row-sub { color: var(--danger); font-weight: 700; }
+.mb-actions { display: flex; gap: 8px; }
+.mb-actions .btn { flex: 1; padding: 10px 8px; font-size: 14px; }
+.bottle-until { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; }
+.bottle-until > span { font-size: 26px; }

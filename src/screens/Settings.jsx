@@ -140,6 +140,12 @@ function Settings({ close }) {
         <Field label={`Quick bottle amounts (${st.units})`}>
           <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
         </Field>
+        <Field label="A made-up bottle is good for" hint="Starts counting when you tap Made bottle. NHS advice for formula is to use it within 2 hours of making it, and throw away any left once a feed is over.">
+          <Segmented small options={[60, 90, 120, 180, 240].map((m) => ({ value: m, label: m % 60 ? `${m / 60}h` : `${m / 60}h` }))} value={st.bottleLifeMin || 120} onChange={(v) => set({ bottleLifeMin: v })} />
+        </Field>
+        <Field label="…or kept in the fridge for" hint="Made-up formula kept at the back of the fridge (5°C or below) should be used within 24 hours.">
+          <Segmented small options={[6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))} value={st.bottleFridgeH || 24} onChange={(v) => set({ bottleFridgeH: v })} />
+        </Field>
         <Field label="Breast milk colours"><MilkColourEditor /></Field>
         <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
         <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and EyeBaby finds a cartoon picture online.">

@@ -15,6 +15,7 @@ import { openFeed, feedSummary } from './feedForms.jsx';
 import { SleepTimerCard, startSleep, wakeUp, openSleepForm } from './Sleep.jsx';
 import { openDose, openReading } from './Health.jsx';
 import { openMilestone, openWord } from './Milestones.jsx';
+import { openMadeBottle, MadeBottlesCard } from './MadeBottle.jsx';
 import { openSettings } from './Settings.jsx';
 import { openSick, sickAlerts, SickAlert, SICK_COLOURS, SICK_AMOUNTS } from './Sick.jsx';
 import { openGrowth, growthDue } from './Growth.jsx';
@@ -58,6 +59,7 @@ export function quickCatalog(st = getState()) {
   const cat = {
     breast: { icon: '🤱', label: 'Breast', run: () => openFeed('breast') },
     bottle: { icon: '🍼', label: 'Bottle', run: () => openFeed('bottle') },
+    madebottle: { icon: '⏳', label: 'Made bottle', run: () => openMadeBottle() },
     pump: { icon: '🫙', label: 'Pump', run: () => openFeed('pump') },
     solids: { icon: '🥣', label: 'Solids', run: () => openFeed('solids') },
     sleep: { icon: asleep ? '☀️' : '💤', label: asleep ? 'Wake up' : 'Sleep', run: () => (asleep ? wakeUp() : startSleep()) },
@@ -348,6 +350,7 @@ export function TodayScreen() {
         </div>
       </header>
       <BreastLive />
+      <MadeBottlesCard />
       <RequiredMeds />
       <HealthAlerts />
       <LowStockBanner />

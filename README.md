@@ -99,6 +99,11 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - **Feeding guide** (NHS / Start for Life): the stage for your baby's age, expected milk a day (150–200 ml/kg under 6 months using their latest weight, then ~600/400/350 ml), meals, snacks and textures. Every stage can be edited to match your health visitor's advice, and reset
 - **Cows' milk** with the bottle top colour (blue, gold, green, orange, red) and an age check against NHS advice
 
+**Made-up bottles** (v1.9)
+- A "Made bottle" home button starts a countdown for a bottle you've just made: ready to use (default 2 hours) or in the fridge (default 24 hours), both changeable in Settings → Customise
+- A card on Today shows how long each bottle has left, turns amber in the last 15 minutes, and red once it's no longer good. Notifications 15 minutes before and when it expires
+- "Fed it" logs the bottle feed pre-filled with its milk and amount; "Out of fridge" restarts the room-temperature clock; "Bin" clears it
+
 **Tummy bar** (on by default, turn off in Settings)
 - Learns how much your child usually eats, per food and per meal (an exponentially-weighted average, α = 0.35). Two waffles last time, one today = half full; three = over-full; keep eating three and their "full" grows to three
 - A live tummy card on Today works like an energy bar: each feed tops it up (judged against their usual feed size), and it drains steadily so it reaches empty around the next usual feed time. Top-ups logged within 45 minutes count as one feed, so 10 ml + 40 ml + 10 ml builds up as one running total instead of resetting (v1.9)

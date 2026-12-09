@@ -30,8 +30,8 @@ export const MILK_TYPES = [
 // Only breast milk has a colour worth tracking; only cows' milk has bottle tops. Formula, lactose-free and others have neither.
 const hasBreastMilk = (m) => m === 'breast' || m === 'mixed';
 
-export function openFeed(type = 'bottle', initial = null) {
-  openSheet(({ close }) => <FeedForm type={initial?.type || type} initial={initial} close={close} />, {
+export function openFeed(type = 'bottle', initial = null, preset = null, onSaved = null) {
+  openSheet(({ close }) => <FeedForm type={initial?.type || type} initial={initial} preset={preset} onSaved={onSaved} close={close} />, {
     title: initial ? 'Edit feed' : 'Log feed',
   });
 }
@@ -116,7 +116,7 @@ function BreastTimer({ onManual }) {
   );
 }
 
-export function FeedForm({ type: initialType, initial, close }) {
+export function FeedForm({ type: initialType, initial, preset, onSaved, close }) {
   const s = getState();
   const timer = useStore((st) => st.timers.breast);
   const [type, setType] = useState(initialType || 'bottle');
@@ -125,6 +125,7 @@ export function FeedForm({ type: initialType, initial, close }) {
     start: Date.now(), milk: 'formula', amount: s.custom.bottleAmounts[2] || 120,
     durL: 0, durR: 0, amountL: 60, amountR: 60, pumpMin: 15, items: [], reaction: null, milkTop: 'blue',
     colour: null, colourNote: '', note: '', night: null,
+    ...preset,
     ...initial,
     ...(initial?.type === 'solids' ? { items: solidsItems(initial, allFoods(s.custom.customFoods)) } : {}),
     durLMin: initial?.durL ? Math.round(initial.durL / 60) : 0,
@@ -168,6 +169,7 @@ export function FeedForm({ type: initialType, initial, close }) {
       delete item.night;
     }
     upsert('feeds', item);
+    onSaved?.(item);
     haptic('success');
     toast(initial ? 'Feed updated' : 'Feed logged ✨');
     afterFeedSaved();
