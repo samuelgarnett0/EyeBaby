@@ -2,6 +2,12 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.16.1-alpha · Your first in-app update
+_2026-12-09_
+
+- If you're reading this in the update card, in-app updates are working 🎉
+- The Update button now shows how big the download is.
+
 ## 0.16.0-alpha · Updates inside the app
 _2026-12-09_
 

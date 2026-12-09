@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.16.0-alpha';
+export const VERSION = '0.16.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.16.1', date: '2026-12-09', title: 'Your first in-app update', was: null,
+    items: [
+      'If you\'re reading this in the update card, in-app updates are working 🎉',
+      'The Update button now shows how big the download is.',
+    ],
+  },
   {
     v: '0.16.0', date: '2026-12-09', title: 'Updates inside the app', was: null,
     items: [

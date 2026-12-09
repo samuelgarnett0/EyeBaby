@@ -93,7 +93,7 @@ export function UpdatePrompt() {
         {phase === 'permission' && <p class="small update-tip">Android needs a one-time OK: switch on <b>Allow from this source</b>, then come back – the update carries on by itself.</p>}
         {phase === 'error' && <p class="small warn-txt">{err} – check your connection and try again.</p>}
         <div class="row gap">
-          {phase === 'offer' && <><button type="button" class="btn btn-secondary grow" onClick={close}>Later</button><button type="button" class="btn btn-primary grow" onClick={start}>Update now</button></>}
+          {phase === 'offer' && <><button type="button" class="btn btn-secondary grow" onClick={close}>Later</button><button type="button" class="btn btn-primary grow" onClick={start}>Update now{remote.size ? ` · ${Math.max(1, Math.round(remote.size / 1048576))} MB` : ''}</button></>}
           {phase === 'error' && <button type="button" class="btn btn-primary grow" onClick={start}>Try again</button>}
           {(phase === 'ready' || phase === 'permission') && <button type="button" class="btn btn-primary grow" onClick={install}>Install update</button>}
         </div>

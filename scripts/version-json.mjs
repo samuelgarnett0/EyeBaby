@@ -7,8 +7,11 @@ const tag = process.argv[2] || 'latest-dev';
 const repo = process.env.GITHUB_REPOSITORY || 'samuelgarnett0/EyeBaby';
 const gradle = fs.readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 const versionCode = +gradle.match(/versionCode\s+(\d+)/)[1];
+let size = 0;
+try { size = fs.statSync('everycoo.apk').size; } catch { /* not built here */ }
 const out = {
   versionCode,
+  size,
   versionName: VERSION,
   built: new Date().toISOString(),
   apk: `https://github.com/${repo}/releases/download/${tag}/everycoo.apk`,
