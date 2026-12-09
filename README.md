@@ -7,6 +7,11 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 
 ## Features
 
+**Home screen**
+- Hold any card to edit: cards wobble, drag to reorder, 👁 to hide (hidden cards stay greyed out while editing), and S / M / L for compact, normal or big versions
+- Two columns on tablets and unfolded foldables (longer cards on the right); Feed, Sleep and Nappies show history beside the main content
+- The header hides while scrolling down and comes back as soon as you scroll up
+
 **Feeding**
 - Breastfeeding with a live left/right timer (it reminds you which side to start on), or enter the times by hand
 - Bottles of formula, breast milk or mixed, with quick-amount chips you can customise
@@ -14,6 +19,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Solids: a food list you can edit, amount, and reaction (loved / disliked / possible allergy)
 - Milk colour picker (white, creamy, yellow, bluish, green, orange, pink, brown, plus your own colours), with a note on what each colour usually means and a free-text description
 - Night feeds tagged automatically from your night hours
+- Hide the ways of feeding you don't use (hold a Feed button or use Settings); with only one, it becomes a single wide button
 - **Day at a glance**: the Feed tab lists each day's feeds with totals right under the next-feed card; arrows step back through days
 - **7-day averages**: feeds/day, bottle ml/day split by milk type, average gap, night feeds per night, breastfeeding minutes, left/right balance
 - **Smart estimates**: next feed time, amount and a ± window, plus a full next-24h schedule (see the maths below)
@@ -33,6 +39,10 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - 7-day averages: total sleep, naps per day, nap length, night length, average bedtime and wake time, wake window
 - Next-nap "sweet spot" and typical bedtime predictions. Until there's enough data it uses age-based wake windows
 - A week view that shows sleep blocks and night feeds on a 24h ribbon for each day
+- **Sleep sounds**: white, pink and brown noise, rain, waves, shush, heartbeat, womb and fan, generated on the phone, with volume and a fade-out timer
+
+**Appointments**
+- GP, health visitor, jabs, hospital and more, with reminders, a questions-to-ask list and notes afterwards; the next week's appointments show on Today
 
 **Medicine (double-dose protection)**
 - Each medicine has its own rules: minimum hours between doses, maximum doses in 24h, and its active ingredient

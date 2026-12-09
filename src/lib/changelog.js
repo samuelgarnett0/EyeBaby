@@ -1,9 +1,20 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.13.2-alpha';
+export const VERSION = '0.14.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.14.0', date: '2026-12-09', title: 'Your home screen, your way', was: null,
+    items: [
+      'Hold any card on Today and everything wobbles, like a phone home screen. Drag cards to reorder them, tap 👁 to hide one (hidden cards stay greyed out with a crossed eye so you can bring them back), and pick S, M or L for a compact or bigger version. Reset puts it all back.',
+      'Tablets and unfolded foldables use the extra width: Today has two columns (longer cards such as Up next, Today so far and Recent on the right, which you can drag across), and Feed, Sleep and Nappies show the history beside everything else.',
+      'The baby\'s age now sits next to their name, freeing up the empty space at the top. The header tucks away as you scroll down and slides back as soon as you scroll up.',
+      'Hide ways of feeding you don\'t use. Hold a button on the Feed tab (or go to Settings → Ways of feeding) and tap 👁. Hidden ways leave the Feed tab, its tabs and filters, and Quick log. If you only use one, it becomes a single wide "Log bottle feed" button.',
+      'Doctor\'s appointments in Health (Appts): GP, health visitor, jabs, hospital, dentist and more, with reminders the day before and/or an hour before, a list of questions to ask, and notes on what was said afterwards. The next week\'s appointments show on Today, and there\'s an Appointment button for Quick log.',
+      'Sleep sounds on the Sleep tab: white, pink and brown noise, rain, waves, shushing, heartbeat, womb and fan, all made on the phone with no downloads. Volume, and a timer that fades out after 15, 30, 45 or 60 minutes (or keeps going). A "now playing" bar on Today stops them, and there\'s a Sleep sounds button for Quick log.',
+    ],
+  },
   {
     v: '0.13.2', date: '2026-12-09', title: 'No longer needed 🙂', was: null,
     items: [

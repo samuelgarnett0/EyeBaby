@@ -30,6 +30,8 @@ import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
+import { SoundMini, useSound } from './SleepSounds.jsx';
+import { toggleSound, soundState } from '../lib/sounds.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -80,6 +82,7 @@ export function quickCatalog(st = getState()) {
     growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
     appt: { icon: '🩺', label: 'Appointment', run: () => openAppt() },
+    sounds: { icon: soundState().id ? '🔇' : '🎶', label: soundState().id ? 'Stop sounds' : 'Sleep sounds', run: () => toggleSound() },
   };
   const fm = feedMethods(st);
   if (!fm.breast) delete cat.breast;
@@ -116,6 +119,7 @@ function AddQuickSheet({ close }) {
 
 function HomeActions({ size = 'normal' }) {
   const st = useStore();
+  useSound(); // keeps the Sleep sounds tile's label in step
   const [editing, setEditing] = useState(false);
   const cat = quickCatalog(st);
   const order = st.quick.filter((k) => cat[k]);
@@ -363,6 +367,7 @@ function Alerts() {
   return (
     <>
       <BreastLive />
+      <SoundMini />
       <MadeBottlesCard />
       <TvLiveCard />
       <RequiredMeds />

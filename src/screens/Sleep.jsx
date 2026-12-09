@@ -8,6 +8,7 @@ import { haptic } from '../lib/native.js';
 import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, Field, useNow, openSheet, toast, confirmDelete, DayRibbon } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { groupByDay } from './Feed.jsx';
+import { SleepSoundsCard } from './SleepSounds.jsx';
 
 export function startSleep(kind) {
   const s = getState();
@@ -171,6 +172,7 @@ export function SleepScreen() {
   const main = (
     <>
       <SleepTimerCard />
+      <SleepSoundsCard />
       <Segmented options={[{ value: 'insights', label: 'Insights' }, { value: 'week', label: 'Week' }, ...(wide ? [] : [{ value: 'history', label: 'History' }])]} value={cur} onChange={setTab} />
       <div class="tab-body" key={cur}>
         {cur === 'insights' && (
