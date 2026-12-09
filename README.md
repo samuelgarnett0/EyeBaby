@@ -116,7 +116,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - PDF "All about me" for nursery, childminders or school (routine, foods, allergies, medicines, words, milestones, plus your own notes)
 - Full record PDF and CSV spreadsheet
 - JSON backup and restore
-- Import a Huckleberry CSV export (feeds, sleep, nappies, pumping, solids, growth, temperature, medicine) into any child or a new one. Duplicates are skipped
+- Import a Huckleberry CSV export (feeds, sleep, nappies, pumping, solids, growth, temperature, medicine) into any child or a new one. Duplicates are skipped. Reads Huckleberry's nappy sizes ("Both, pee:medium poo:small"), poo colour and consistency; merges misspelt or variant medicine names ("Omperazole" + "Omeprazole MUPS" → Omeprazole) and sets up known medicines with sensible rules (Calpol → paracetamol; omeprazole as a required once-a-day medicine at its usual time); 0 ml bottles aren't counted as feeds; and a bottle-only history offers to hide the Breastfeed and Pump buttons (v1.8)
 
 Data stays on the phone. You can also load a demo week to explore the app.
 

@@ -79,6 +79,47 @@ function sideMins(s) {
   return out;
 }
 
+// Common UK/US baby medicines, so misspellings ("Omperazole") and variants ("Omeprazole MUPS") land on one medicine.
+const KNOWN_MEDS = [
+  { name: 'Omeprazole', ingredient: 'omeprazole', kind: 'required', minGapH: 20, max24: 1, mine: true },
+  { name: 'Esomeprazole', ingredient: 'esomeprazole', kind: 'required', minGapH: 20, max24: 1, mine: true },
+  { name: 'Lansoprazole', ingredient: 'lansoprazole', kind: 'required', minGapH: 20, max24: 1, mine: true },
+  { name: 'Ranitidine', ingredient: 'ranitidine', kind: 'required', minGapH: 8, max24: 3, mine: true },
+  { name: 'Gaviscon', ingredient: 'alginate', kind: 'prn', minGapH: 2, max24: 6 },
+  { name: 'Calpol', ingredient: 'paracetamol', kind: 'prn', minGapH: 4, max24: 4 },
+  { name: 'Paracetamol', ingredient: 'paracetamol', kind: 'prn', minGapH: 4, max24: 4 },
+  { name: 'Nurofen', ingredient: 'ibuprofen', kind: 'prn', minGapH: 6, max24: 3 },
+  { name: 'Calprofen', ingredient: 'ibuprofen', kind: 'prn', minGapH: 6, max24: 3 },
+  { name: 'Ibuprofen', ingredient: 'ibuprofen', kind: 'prn', minGapH: 6, max24: 3 },
+  { name: 'Infacol', ingredient: 'simeticone', kind: 'prn', minGapH: 0, max24: 0 },
+  { name: 'Dentinox', ingredient: 'simeticone', kind: 'prn', minGapH: 0, max24: 0 },
+  { name: 'Colief', ingredient: 'lactase', kind: 'prn', minGapH: 0, max24: 0 },
+  { name: 'Piriton', ingredient: 'chlorphenamine', kind: 'prn', minGapH: 4, max24: 4 },
+  { name: 'Cetirizine', ingredient: 'cetirizine', kind: 'prn', minGapH: 20, max24: 1 },
+  { name: 'Dioralyte', ingredient: 'rehydration salts', kind: 'prn', minGapH: 0, max24: 0 },
+  { name: 'Vitamin D', ingredient: 'vitamin d', kind: 'required', minGapH: 20, max24: 1 },
+  { name: 'Abidec', ingredient: 'multivitamin', kind: 'required', minGapH: 20, max24: 1 },
+];
+
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+/** "Omperazole " / "Omeprazole MUPS" → the Omeprazole entry; unknown names are tidied and kept. */
+export function knownMed(raw) {
+  const words = raw.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 3);
+  for (const k of KNOWN_MEDS) {
+    const kn = k.name.toLowerCase().replace(/ /g, '');
+    if (raw.toLowerCase().replace(/\s/g, '').includes(kn)) return k;
+    if (words.some((w) => editDist(w, kn) <= (kn.length > 7 ? 2 : 1))) return k;
+  }
+  return null;
+}
+
 const pick = (header, ...names) => header.findIndex((h) => names.some((n) => h === n || h.includes(n)));
 
 export function mapHuckleberry(text) {
@@ -92,7 +133,7 @@ export function mapHuckleberry(text) {
   const iNote = pick(header, 'note', 'comment');
   if (iType < 0 || iStart < 0) throw new Error('Couldn\'t find "Type" and "Start" columns – is this a Huckleberry CSV export?');
 
-  const out = { feeds: [], sleeps: [], nappies: [], growth: [], readings: [], doses: [], medNames: {}, skipped: 0 };
+  const out = { feeds: [], sleeps: [], nappies: [], growth: [], readings: [], doses: [], medNames: {}, medMeta: {}, skipped: 0, zeroFeeds: 0 };
   rows.slice(1).forEach((r) => {
     const type = (r[iType] || '').trim().toLowerCase();
     const start = parseDate(r[iStart]);
@@ -101,7 +142,7 @@ export function mapHuckleberry(text) {
     const dur = iDur >= 0 ? parseDurMin(r[iDur]) : null;
     if (!end && dur) end = start + dur * 60e3;
     const note = iNote >= 0 ? (r[iNote] || '').trim() : '';
-    const rest = r.filter((_, i) => ![iType, iStart, iEnd, iDur, iNote].includes(i)).join(' | ');
+    const rest = r.filter((_, i) => ![iType, iStart, iEnd, iNote].includes(i) && !(i === iDur && dur)).join(' | ');
     const all = `${rest} ${note}`;
     const low = all.toLowerCase();
     const base = { id: uid(), start, note, imported: 'huckleberry' };
@@ -117,7 +158,8 @@ export function mapHuckleberry(text) {
       const foods = rest.split(/[|,;]/).map((x) => x.trim()).filter((x) => x && !/^\d/.test(x) && x.length < 40);
       out.feeds.push({ ...base, type: 'solids', items: [], food: foods.length ? foods : ['Food'] });
     } else if (/feed|bottle|nurs|breast/.test(type)) {
-      const amt = amountMl(all);
+      const amt = amountMl(rest) ?? amountMl(note);
+      if (amt === 0) { out.zeroFeeds++; return; }
       const isBottle = /bottle|formula/.test(type + low) || (amt && !/breast\b(?! milk)|nurs/.test(type));
       if (isBottle && amt) {
         const milk = /formula/.test(low) && /breast/.test(low) ? 'mixed' : /breast/.test(low) ? 'breast' : /cow|whole milk/.test(low) ? 'cow' : 'formula';
@@ -134,7 +176,14 @@ export function mapHuckleberry(text) {
       const kind = /both|mixed/.test(low) || (wet && dirty) ? 'mixed' : dirty ? 'dirty' : /dry/.test(low) ? 'dry' : 'wet';
       const colMap = [['yellow', 'yellow'], ['mustard', 'mustard'], ['green', 'green'], ['brown', 'brown'], ['black', 'black'], ['red', 'red'], ['white', 'white'], ['orange', 'orange']];
       const colour = colMap.find(([k]) => low.includes(k))?.[1] || null;
-      out.nappies.push({ id: uid(), t: start, kind, wet: kind === 'wet' || kind === 'mixed' ? 'medium' : null, amount: kind === 'dirty' || kind === 'mixed' ? 'medium' : null, colour, consistency: null, bypass: /leak|blowout|bypass/.test(low), note, imported: 'huckleberry' });
+      // Huckleberry writes sizes like "Both, pee:medium poo:small"
+      const peeSz = low.match(/(?:pee|wet)\s*:\s*(small|medium|large)/)?.[1];
+      const pooSz = low.match(/(?:poo|dirty)\s*:\s*(small|medium|large)/)?.[1];
+      const wetAmt = kind === 'wet' || kind === 'mixed' ? ({ small: 'light', medium: 'medium', large: 'heavy' }[peeSz] || 'medium') : null;
+      const amount = kind === 'dirty' || kind === 'mixed' ? (/blowout/.test(low) ? 'blowout' : pooSz || 'medium') : null;
+      const CONS = [[/watery|diarr/, 'Watery'], [/loose|runny/, 'Runny'], [/seedy/, 'Seedy'], [/mucous|mucus/, 'Mucousy'], [/frothy/, 'Frothy'], [/pellet|hard/, 'Hard pellets'], [/formed|solid/, 'Formed'], [/mushy/, 'Mushy'], [/soft|pasty/, 'Soft / pasty']];
+      const consistency = kind === 'wet' || kind === 'dry' ? null : CONS.find(([re]) => re.test(low))?.[1] || null;
+      out.nappies.push({ id: uid(), t: start, kind, wet: wetAmt, amount, colour: kind === 'wet' ? null : colour, consistency, bypass: /leak|blowout|bypass/.test(low), note, imported: 'huckleberry' });
     } else if (/growth|weight|height|length|head/.test(type)) {
       const kg = (() => { const m = all.match(/(\d+(?:\.\d+)?)\s*kg/i); if (m) return +m[1]; const lb = all.match(/(\d+(?:\.\d+)?)\s*lb/i), oz = all.match(/(\d+(?:\.\d+)?)\s*oz/i); return lb ? +(+lb[1] * 0.4536 + (oz ? +oz[1] * 0.02835 : 0)).toFixed(2) : null; })();
       const cms = [...all.matchAll(/(\d+(?:\.\d+)?)\s*(cm|in)\b/gi)].map((m) => (m[2].toLowerCase() === 'in' ? +(+m[1] * 2.54).toFixed(1) : +m[1]));
@@ -147,9 +196,15 @@ export function mapHuckleberry(text) {
         out.readings.push({ id: uid(), t: start, temp: +c.toFixed(2), severity: c >= 38 ? 3 : 1, symptoms: [], note, illnessId: null, imported: 'huckleberry' });
       } else out.skipped++;
     } else if (/med/.test(type)) {
-      const name = (rest.split('|').map((x) => x.trim()).find((x) => x && !/^\d/.test(x)) || 'Medicine').slice(0, 40);
-      const dm = all.match(/(\d+(?:\.\d+)?)\s*(ml|mg|drops?|tablets?)/i);
+      const raw = (rest.split('|').map((x) => x.trim()).find((x) => x && !/^\d/.test(x)) || 'Medicine').slice(0, 40);
+      const known = knownMed(raw);
+      const name = known ? known.name : raw.replace(/\b\w/g, (c) => c.toUpperCase());
+      const dm = rest.match(/(\d+(?:\.\d+)?)\s*(ml|mg|drops?|tablets?)/i) || note.match(/(\d+(?:\.\d+)?)\s*(ml|mg|drops?|tablets?)/i);
       out.medNames[name.toLowerCase()] = name;
+      const meta = out.medMeta[name.toLowerCase()] ||= { ...(known || {}), spellings: new Set(), times: [], last: 0, lastDose: '' };
+      meta.spellings.add(raw);
+      const dd = new Date(start); meta.times.push(dd.getHours() * 60 + dd.getMinutes());
+      if (start > meta.last && dm) { meta.last = start; meta.lastDose = dm[1]; }
       out.doses.push({ id: uid(), medName: name, t: start, dose: dm ? dm[1] : '', unit: dm ? dm[2].toLowerCase() : 'ml', note, imported: 'huckleberry' });
     } else out.skipped++;
   });

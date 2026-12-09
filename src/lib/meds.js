@@ -55,7 +55,9 @@ export function requiredStatus(med, doses, now = Date.now()) {
       const covered = mine.some((d) => d.t >= slot - EARLY && d.t < end);
       missed = covered ? null : slot;
     }
-    const upcoming = [...slotsFor(med, now), ...slotsFor(med, now + DAY)].find((x) => x > now + 15 * MIN);
+    // the next slot that hasn't already been given early (e.g. the 15:30 dose given at 14:00)
+    const upcoming = [...slotsFor(med, now), ...slotsFor(med, now + DAY), ...slotsFor(med, now + 2 * DAY)]
+      .find((x) => x > now + 15 * MIN && !mine.some((d) => d.t >= x - EARLY && d.t <= now + 10 * MIN));
     if (missed != null) return { state: now > missed + GRACE ? 'overdue' : 'due', dueAt: missed, nextAt: upcoming };
     return { state: upcoming && upcoming - now < HOUR ? 'soon' : 'ok', dueAt: upcoming, nextAt: upcoming };
   }

@@ -1,12 +1,15 @@
 import { useState } from 'preact/hooks';
 import { useStore, getState, setState, childList, exportJSON, importJSON, addChild, switchChild, uid } from '../lib/store.js';
 import { buildMedical, buildCarer, buildFull, buildCsv, toPdf, childData } from '../lib/reports.js';
-import { mapHuckleberry } from '../lib/huckleberry.js';
+import { mapHuckleberry, knownMed } from '../lib/huckleberry.js';
 import { allFoods, findFood, newFoodId } from '../lib/foods.js';
 import { shareOrDownload, haptic } from '../lib/native.js';
 import { todayIso } from '../lib/format.js';
-import { Card, Btn, Chips, Field, openSheet, toast } from '../ui/kit.jsx';
+import { Card, Btn, Chips, Field, Toggle, openSheet, toast } from '../ui/kit.jsx';
 import { Avatar } from './Children.jsx';
+import { scheduleMedTimes } from './Meds.jsx';
+
+const MED_COLORS = ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fda4af', '#5eead4', '#fdba74'];
 
 export function openExport() {
   openSheet(({ close }) => <ExportSheet close={close} />, { title: 'Export & share' });
@@ -118,6 +121,9 @@ function HuckPreview({ data, close }) {
   const kids = childList(s);
   const [target, setTarget] = useState(s.baby.id);
   const [newName, setNewName] = useState('');
+  // a bottle-only history (no breastfeeds or pumping) → offer to drop those home buttons
+  const bottleOnly = data.feeds.length > 20 && !data.feeds.some((f) => f.type === 'breast' || f.type === 'pump');
+  const [tidyQuick, setTidyQuick] = useState(true);
   const counts = [
     ['🍼', 'Feeds', data.feeds.filter((f) => f.type !== 'pump' && f.type !== 'solids').length],
     ['🥣', 'Solids', data.feeds.filter((f) => f.type === 'solids').length],
@@ -138,13 +144,30 @@ function HuckPreview({ data, close }) {
     // medicines: match by name or create
     const meds = st.meds.slice();
     const medId = {};
+    const created = [];
     const BRANDS = { calpol: 'paracetamol', disprol: 'paracetamol', tylenol: 'acetaminophen', nurofen: 'ibuprofen', calprofen: 'ibuprofen', motrin: 'ibuprofen', advil: 'ibuprofen', piriton: 'chlorphenamine' };
     Object.values(data.medNames).forEach((nm) => {
       const low = nm.toLowerCase();
-      const ing = Object.entries(BRANDS).find(([b]) => low.includes(b))?.[1];
-      const m = meds.find((x) => x.name.toLowerCase() === low || x.name.toLowerCase().includes(low) || (ing && ((x.ingredient || '').toLowerCase() === ing || (ing === 'acetaminophen' && x.ingredient === 'paracetamol'))));
-      if (m) medId[nm.toLowerCase()] = m.id;
-      else { const nm2 = { id: uid(), name: nm, ingredient: nm.toLowerCase(), dose: '', unit: 'ml', minGapH: 4, max24: 4, color: '#a5b4fc', notes: 'Imported from Huckleberry – check the dosing rules.' }; meds.push(nm2); medId[nm.toLowerCase()] = nm2.id; }
+      const meta = data.medMeta?.[low] || {};
+      const ing = meta.ingredient || Object.entries(BRANDS).find(([b]) => low.includes(b))?.[1];
+      const m = meds.find((x) => x.name.toLowerCase() === low || x.name.toLowerCase().includes(low) || knownMed(x.name)?.name.toLowerCase() === low
+        || (ing && ((x.ingredient || '').toLowerCase() === ing || (ing === 'acetaminophen' && x.ingredient === 'paracetamol'))));
+      if (m) { medId[low] = m.id; return; }
+      // usual time of day, for once-a-day medicines like omeprazole
+      const t = (meta.times || []).slice().sort((a, b) => a - b);
+      const med = t.length ? Math.round(t[Math.floor(t.length / 2)] / 15) * 15 : null;
+      const daily = meta.kind === 'required' && meta.max24 === 1 && med != null;
+      const nm2 = {
+        id: uid(), name: nm, ingredient: ing || low, dose: meta.lastDose || '', unit: 'ml', form: 'liquid', strength: '',
+        minGapH: meta.minGapH ?? 4, max24: meta.max24 ?? 4, kind: meta.kind || 'prn',
+        schedule: daily ? [`${String(Math.floor(med / 60) % 24).padStart(2, '0')}:${String(med % 60).padStart(2, '0')}`] : [],
+        since: meta.kind === 'required' ? Date.now() : null,
+        forChildren: meta.mine ? [id] : [],
+        color: MED_COLORS[meds.length % MED_COLORS.length], photo: null,
+        stock: { track: false, size: 100, remaining: 100, lowAt: 3, lowBy: 'doses', openedAt: null, expiryDays: 0 },
+        notes: `Imported from Huckleberry${meta.spellings?.size > 1 ? ` (logged there as ${[...meta.spellings].map((x) => x.trim()).join(' / ')})` : ''} – check the dose and timing rules.`,
+      };
+      meds.push(nm2); medId[low] = nm2.id; created.push(nm2);
     });
     // foods: match by name or add as custom foods
     const foods = allFoods(st.custom.customFoods);
@@ -160,7 +183,7 @@ function HuckPreview({ data, close }) {
       return { ...rest, items };
     });
     const merge = (list, add, key) => {
-      const fresh = add.filter((a) => !list.some((x) => near(x[key], a[key]) && x.type === a.type));
+      const fresh = add.filter((a) => !list.some((x) => near(x[key], a[key]) && x.type === a.type && x.medId === a.medId));
       return { list: [...list, ...fresh].sort((a, b) => b[key] - a[key]), n: fresh.length };
     };
     let added = 0;
@@ -170,7 +193,13 @@ function HuckPreview({ data, close }) {
       const r = merge(st[k] || [], arr, key);
       patch[k] = r.list; added += r.n;
     });
+    if (bottleOnly && tidyQuick && !(st.feeds || []).some((f) => f.type === 'breast' || f.type === 'pump')) {
+      const q = st.quick.filter((k) => k !== 'breast' && k !== 'pump');
+      if (!q.includes('meds') && data.doses.length) q.push('meds');
+      patch.quick = q;
+    }
     setState({ ...patch, meds, custom: { ...st.custom, customFoods: custom } });
+    created.filter((m) => m.schedule.length).forEach((m) => { try { scheduleMedTimes(m); } catch { /* reminders are best-effort */ } });
     haptic('success');
     toast(`Imported ${added} entries ✨`);
     close();
@@ -180,16 +209,23 @@ function HuckPreview({ data, close }) {
     <div class="form">
       {total ? (
         <>
-          <p class="muted small">Found {total} entries{data.skipped ? ` (${data.skipped} rows couldn't be read and will be skipped)` : ''}. Entries that already exist at the same time are skipped, so it's safe to import twice.</p>
+          <p class="muted small">Found {total} entries{data.skipped ? ` (${data.skipped} rows couldn't be read and will be skipped)` : ''}{data.zeroFeeds ? `. ${data.zeroFeeds} bottle${data.zeroFeeds === 1 ? '' : 's'} logged as 0 ml (e.g. water only) won't count as feeds` : ''}. Entries that already exist at the same time are skipped, so it's safe to import twice.</p>
           <div class="import-counts">
             {counts.map(([ico, label, n]) => <div class="glass import-count" key={label}><span>{ico}</span><b>{n}</b><small>{label}</small></div>)}
           </div>
+          {Object.keys(data.medNames).length > 0 && (
+            <p class="small">💊 Medicines: {Object.values(data.medNames).map((nm) => {
+              const sp = data.medMeta?.[nm.toLowerCase()]?.spellings;
+              return sp && sp.size > 1 ? `${nm} (${[...sp].map((x) => x.trim()).join(' + ')})` : nm;
+            }).join(', ')}</p>
+          )}
           <Field label="Add to">
             <div class="chips">
               {kids.map((k) => <button type="button" key={k.id} class={`chip ${target === k.id ? 'on' : ''}`} onClick={() => setTarget(k.id)}><Avatar child={k} size={20} /> {k.name || 'Baby'}</button>)}
               <button type="button" class={`chip ${target === '__new' ? 'on' : ''}`} onClick={() => setTarget('__new')}>＋ New child</button>
             </div>
           </Field>
+          {bottleOnly && <Toggle value={tidyQuick} onChange={setTidyQuick} label="Bottle-fed: hide Breastfeed & Pump buttons" sub="Only on this child's home screen. You can add them back any time." />}
           {target === '__new' && <Field label="Name"><input class="input" value={newName} onInput={(e) => setNewName(e.currentTarget.value)} placeholder="Child's name" /></Field>}
           <p class="muted small">Huckleberry's export format isn't published, so EyeBaby reads it as best it can. Please give the imported entries a quick check – anything odd can be edited or deleted.</p>
           <Btn class="full" onClick={go}>Import {total} entries</Btn>
