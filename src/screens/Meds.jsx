@@ -82,7 +82,7 @@ export function scheduleAfterDose(med) {
     const r = requiredStatus(med, s.doses, Date.now());
     const due = r?.dueAt;
     if (!due || due < Date.now()) return;
-    scheduleReminder(key, due, `${med.name} due for ${who}`, `Required dose due at ${fmtTime(due)}. Check nobody else has given it yet, then log it in everycoo.`);
+    scheduleReminder(key, due, `${med.name} due for ${who}`, `Required dose due at ${fmtTime(due)}. Check nobody else has given it yet, then log it in EveryCoo.`);
     scheduleReminder(`${key}-late`, due + 30 * MIN, `⚠️ ${med.name} still not logged`, `${who}'s required dose was due 30 minutes ago.`);
     return;
   }

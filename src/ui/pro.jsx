@@ -11,7 +11,7 @@ export const proGate = (feature, fn) => (...a) => (isPro() ? fn?.(...a) : openPr
 
 export function openPro(feature) {
   haptic('light');
-  openSheet(({ close }) => <ProSheet feature={feature} close={close} />, { title: 'everycoo Pro' });
+  openSheet(({ close }) => <ProSheet feature={feature} close={close} />, { title: 'EveryCoo Pro' });
 }
 
 function ProSheet({ feature, close }) {
@@ -23,7 +23,7 @@ function ProSheet({ feature, close }) {
     <div class="form pro-sheet">
       <div class="pro-hero">
         <span class="pro-pill big">PRO</span>
-        <h2>{feature ? `${feature} is part of Pro` : 'Get more from everycoo'}</h2>
+        <h2>{feature ? `${feature} is part of Pro` : 'Get more from EveryCoo'}</h2>
         <p class="muted">Pay once, keep it forever. No subscription, and all future Pro updates are included at no extra cost.</p>
       </div>
       <div class="pro-list">

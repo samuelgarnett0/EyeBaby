@@ -1,4 +1,4 @@
-// everycoo Pro: a one-off £9.99 unlock. Safety features and all basic logging always stay free.
+// EveryCoo Pro: a one-off £9.99 unlock. Safety features and all basic logging always stay free.
 // The personal (sideloaded) build has everything unlocked; the Play Store build starts free.
 // Until Play Billing is wired in, settings.pro is the unlock flag (the store preview can set it for testing).
 import { useStore, getState } from './store.js';

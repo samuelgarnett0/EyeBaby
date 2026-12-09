@@ -201,7 +201,7 @@ function Illness() {
       )}
       {past.length > 0 && <SectionTitle>Past illnesses</SectionTitle>}
       {past.map((i, k) => <IllnessCard key={i.id} ill={i} readings={readings} delay={k * 60} />)}
-      <p class="muted small center disclaimer">everycoo is a tracker, not medical advice. If you're worried about your baby, contact your doctor, health visitor or emergency services.</p>
+      <p class="muted small center disclaimer">EveryCoo is a tracker, not medical advice. If you're worried about your baby, contact your doctor, health visitor or emergency services.</p>
     </>
   );
 }

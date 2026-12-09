@@ -341,10 +341,12 @@ export function DayRibbon({ blocks = [], ticks = [], dayStart }) {
   );
 }
 
+/** Re-renders every `ms`, and always returns the real current time – never a stale tick, so something
+ *  logged "now" (a dose, a feed) shows straight away instead of looking like it's in the future. */
 export function useNow(ms = 1000) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
-  return now;
+  const [, setTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setTick((n) => n + 1), ms); return () => clearInterval(t); }, [ms]);
+  return Date.now();
 }
 
 export function Confirm({ text, confirmLabel = 'Delete', onConfirm, close }) {

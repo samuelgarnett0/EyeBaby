@@ -37,6 +37,18 @@ export const DEFAULT_MEDS = [
 ];
 
 export const CHILD_EMOJI = ['👶', '🧒', '👧', '👦', '🐣', '🐻', '🐰', '🦊', '🐼', '🐥'];
+// The avatar picker, grouped. Skin tones and hair styles use the phone's own emoji, so they look like the rest.
+const TONES = ['', '🏻', '🏼', '🏽', '🏾', '🏿'];
+export const AVATAR_GROUPS = [
+  { label: 'Babies', items: TONES.map((t) => `👶${t}`).concat(['👼']) },
+  { label: 'Girls', items: TONES.map((t) => `👧${t}`) },
+  { label: 'Boys', items: TONES.map((t) => `👦${t}`) },
+  { label: 'Children', items: TONES.map((t) => `🧒${t}`) },
+  { label: 'Hair', items: ['👱', '👱🏽', '🧑‍🦰', '🧑🏽‍🦰', '🧑‍🦱', '🧑🏾‍🦱', '🧑🏿‍🦱', '👱‍♀️', '👩‍🦰', '👩‍🦱', '👩🏾‍🦱', '👨‍🦰', '👨‍🦱', '👨🏾‍🦱', '🧑‍🦲'] },
+  { label: 'Faces', items: ['😊', '😄', '🥰', '😍', '😴', '😜', '🤗', '😇', '🥳', '😎', '🤭', '😋', '🙂', '🤠', '🥸'] },
+  { label: 'Animals', items: ['🐣', '🐥', '🐻', '🐰', '🦊', '🐼', '🐨', '🐶', '🐱', '🦁', '🐯', '🐸', '🐵', '🐧', '🐷', '🐮', '🦄', '🐳', '🐙', '🦖', '🐝', '🐞', '🦋', '🦔'] },
+  { label: 'Fun', items: ['⭐', '🌈', '🌙', '☀️', '🌸', '🌻', '🍓', '🎈', '🚀', '👑', '🦕', '🧸'] },
+];
 export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fdba74'];
 
 // Keys that belong to a single child. Everything else (settings, custom lists,
@@ -51,13 +63,13 @@ export const emptyChild = (baby = {}) => ({
   timers: { breast: null, sleep: null, pump: null, bottles: [] },
 });
 
-export const QUICK_DEFAULT = ['breast', 'bottle', 'madebottle', 'nappy', 'sleep', 'pump', 'meds', 'temp', 'milestone'];
-
-/** Sensible home buttons for a child's age (each child keeps their own after that). */
+// Until someone customises it, Quick log shows every free action (Pro extras are added when switched on).
+// Ways of feeding that are hidden drop out automatically.
+export const QUICK_DEFAULT = ['breast', 'bottle', 'madebottle', 'pump', 'solids', 'nappy', 'wet', 'dirty', 'sleep', 'nap', 'meds', 'temp', 'sick', 'growth', 'milestone', 'word', 'sign', 'ladder', 'appt', 'sounds', 'swap'];
 export function quickDefaultFor(birth) {
   const months = birth ? (Date.now() - new Date(birth + 'T12:00:00').getTime()) / (30.4375 * 864e5) : null;
-  if (months != null && months >= 12) return ['bottle', 'solids', 'nappy', 'sleep', 'meds', 'temp', 'milestone', 'word'];
-  if (months != null && months >= 6) return ['breast', 'bottle', 'madebottle', 'solids', 'nappy', 'sleep', 'meds', 'temp', 'milestone'];
+  // older babies: solids and words come first; little ones: milk first (same buttons either way)
+  if (months != null && months >= 12) return ['solids', 'bottle', 'nappy', 'sleep', 'nap', 'meds', 'temp', 'word', 'sign', 'milestone', 'breast', 'madebottle', 'pump', 'wet', 'dirty', 'sick', 'growth', 'ladder', 'appt', 'sounds', 'swap'];
   return QUICK_DEFAULT.slice();
 }
 
@@ -234,7 +246,7 @@ export function exportJSON() {
 export function importJSON(text) {
   const parsed = JSON.parse(text);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.feeds)) {
-    throw new Error('This file does not look like an everycoo (or EyeBaby) backup.');
+    throw new Error('This file does not look like an EveryCoo (or EyeBaby) backup.');
   }
   state = normalise(parsed);
   persist();

@@ -50,7 +50,7 @@ function Family({ close }) {
     setBusy(false);
   };
   const share = async () => {
-    const r = await shareText(`Join our baby tracker on everycoo 🕊️\nOpen More → Family sharing → "I have a family code", and enter:\n${st.code}`, 'everycoo family code');
+    const r = await shareText(`Join our baby tracker on EveryCoo 🕊️\nOpen More → Family sharing → "I have a family code", and enter:\n${st.code}`, 'EveryCoo family code');
     if (r === 'copied') toast('Code copied');
   };
 

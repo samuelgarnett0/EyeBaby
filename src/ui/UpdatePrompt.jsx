@@ -76,7 +76,7 @@ export function UpdatePrompt() {
           <span class="update-ico">✨</span>
           <div>
             <b>Update available</b>
-            <div class="muted small">everycoo {remote.versionName.replace(/-alpha$/, '')} · you have {u.current.replace(/-alpha$/, '')}</div>
+            <div class="muted small">EveryCoo {remote.versionName.replace(/-alpha$/, '')} · you have {u.current.replace(/-alpha$/, '')}</div>
           </div>
         </div>
         <div class="update-notes">

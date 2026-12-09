@@ -5,7 +5,7 @@ import {
 import { GLOWS } from '../lib/themes.js';
 import { haptic } from '../lib/native.js';
 import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js';
-import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
+import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete, closeAllSheets } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
 import { restoreMed } from './Meds.jsx';
@@ -13,13 +13,13 @@ import { openChangelog } from './Changelog.jsx';
 import { VERSION } from '../lib/changelog.js';
 import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
-import { openDockEditor } from './More.jsx';
+import { openDockEditor, Row } from './More.jsx';
 import { ProRow } from '../ui/pro.jsx';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
-import { FeaturePicker, FEATURES } from './Activities.jsx';
+import { FeaturePicker, FEATURES, featureOn } from './Activities.jsx';
 import { WidgetSettings } from './WidgetSettings.jsx';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { updatesSupported } from '../lib/updater.js';
@@ -88,33 +88,74 @@ function MilkColourEditor() {
   );
 }
 
+const sub = (title, Comp) => () => openSheet(({ close }) => <Comp close={close} />, { title });
+
 function Settings({ close }) {
   const s = useStore();
-  const pro = useIsPro();
   const st = s.settings;
-  const set = updateSettings;
+  const extras = FEATURES.filter((f) => featureOn(s, f.id));
+  const units = `${st.units === 'oz' ? 'fl oz' : 'ml'} · °${st.temp} · ${st.clock === '12' ? '12' : '24'} hour`;
   return (
     <div class="form settings">
+      <button type="button" class="settings-hero glass" onClick={() => { haptic('light'); openTrackers(); }}>
+        <span class="sh-top"><span class="sh-ico">🧩</span><span class="sh-text"><b>Trackers</b><small>What EveryCoo tracks and how: feeding, sleep, nappies, health, growth{extras.length ? ` and ${extras.length} extra${extras.length === 1 ? '' : 's'}` : ' and the extras'}</small></span><Icon name="chevron" size={20} /></span>
+        <span class="sh-emojis">{['🍼', '💤', '🧷', '💊', '📏', '🛡️', '⭐', ...extras.map((f) => f.emoji)].map((e) => <i key={e}>{e}</i>)}</span>
+      </button>
+
+      <Card class="more-list">
+        <Row ico="👨‍👩‍👧" title="You & your children" sub={`${childList(s).length} child${childList(s).length === 1 ? '' : 'ren'} · your name · daily check-in`} onClick={sub('You & your children', YouSettings)} />
+        <Row ico="🎨" title="Look & feel" sub="Theme, colours, glass, animations, bottom bar" onClick={sub('Look & feel', LookSettings)} />
+        <Row ico="🔔" title="Reminders" sub="Medicines, stock, feeds, growth – all in one place" onClick={sub('Reminders', ReminderSettings)} />
+        <Row ico="📏" title="Units & time" sub={units} onClick={sub('Units & time', UnitSettings)} />
+        <Row ico="📱" title="Home-screen widgets" sub="Buttons, look and see-through" onClick={sub('Home-screen widgets', WidgetSettings)} />
+      </Card>
+
+      <Card class="more-list">
+        <Row ico="💾" title="Data & backup" sub="Export, share, back up, import, start again" onClick={sub('Data & backup', DataSettings)} />
+        <Row ico="✨" title="What's new" sub={`EveryCoo ${VERSION}`} onClick={openChangelog} />
+        {updatesSupported() && <Row ico="⬇️" title="Check for updates" sub="Downloads inside the app" onClick={() => { toast('Checking…'); checkNow(true); }} />}
+      </Card>
+      <p class="muted small center disclaimer">EveryCoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
+    </div>
+  );
+}
+
+function YouSettings() {
+  const s = useStore();
+  const st = s.settings;
+  return (
+    <div class="form">
       <Card>
-        <SectionTitle>You & your children</SectionTitle>
-        <Field label="Your name"><input class="input" value={st.parentName} placeholder="So everycoo can say hello" onInput={(e) => set({ parentName: e.currentTarget.value })} /></Field>
-        <Toggle label="Daily check-in for you" sub="A quick 'how are you doing?' on the Today screen" value={st.wellbeing} onChange={(v) => set({ wellbeing: v })} />
-        <Btn kind="secondary" onClick={openChildren}>👨‍👩‍👧 Manage children ({childList(s).length})</Btn>
+        <Field label="Your name"><input class="input" value={st.parentName} placeholder="So EveryCoo can say hello" onInput={(e) => updateSettings({ parentName: e.currentTarget.value })} /></Field>
+        <Toggle label="Daily check-in for you" sub="A quick 'how are you doing?' on the Today screen" value={st.wellbeing} onChange={(v) => updateSettings({ wellbeing: v })} />
+      </Card>
+      <Card>
         <Field label="Name (active child)"><input class="input" value={s.baby.name} onInput={(e) => setState((x) => ({ baby: { ...x.baby, name: e.currentTarget.value } }))} /></Field>
         <Field label="Birthday" hint={s.baby.birth ? `${fmtAge(s.baby.birth)} old – used for age-based sleep guides and fever advice` : 'Used for age-based sleep guides and fever advice'}>
           <input class="input" type="date" max={todayIso()} value={s.baby.birth} onInput={(e) => setState((x) => ({ baby: { ...x.baby, birth: e.currentTarget.value } }))} />
         </Field>
+        <Btn kind="secondary" class="full" onClick={openChildren}>👨‍👩‍👧 Manage children ({childList(s).length})</Btn>
       </Card>
+    </div>
+  );
+}
 
+function LookSettings() {
+  const st = useStore((s) => s.settings);
+  const pro = useIsPro();
+  const set = updateSettings;
+  return (
+    <div class="form">
       <Card>
-        <SectionTitle>Look & feel</SectionTitle>
+        <Field label="Theme"><Segmented options={[{ value: 'system', label: 'System', icon: '📱' }, { value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v, themeChosen: true })} /></Field>
         {pro ? <>
           <Field label="Ambient glow"><GlowPicker /></Field>
           <Field label={`Glow intensity · ${Math.round(st.glowIntensity * 100)}%`}>
             <input type="range" class="range" min="0.2" max="1.4" step="0.05" value={st.glowIntensity} onInput={(e) => set({ glowIntensity: +e.currentTarget.value })} />
           </Field>
         </> : <ProRow ico="🎨" title="Colours & glow" sub="Pick the app's colours and how strong the glow is" feature="Colours & glow" />}
-        <Field label="Theme"><Segmented options={[{ value: 'system', label: 'System', icon: '📱' }, { value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v, themeChosen: true })} /></Field>
+      </Card>
+      <Card>
         <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
         {pro ? <>
@@ -125,40 +166,130 @@ function Settings({ close }) {
           <ProRow ico="🧭" title="Customise the bottom bar" sub="Pick the pages that sit one tap away" />
         </>}
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
-        <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
       </Card>
+    </div>
+  );
+}
 
-      <FeedMethodsCard />
-
+function ReminderSettings() {
+  const st = useStore((s) => s.settings);
+  const set = updateSettings;
+  return (
+    <div class="form">
       <Card>
-        <SectionTitle>Trackers</SectionTitle>
-        <p class="muted small">Optional extras. Each one adds a Quick log button and a tab on the Activities page.</p>
-        <FeaturePicker />
-      </Card>
-
-      <WidgetSettings />
-
-      <Card>
-        <SectionTitle>Units & time</SectionTitle>
-        <Field label="Volume"><Segmented options={[{ value: 'ml', label: 'ml' }, { value: 'oz', label: 'fl oz' }]} value={st.units} onChange={(v) => set({ units: v })} /></Field>
-        <Field label="Temperature"><Segmented options={[{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }]} value={st.temp} onChange={(v) => set({ temp: v })} /></Field>
-        <Field label="Clock"><Segmented options={[{ value: '24', label: '24 hour' }, { value: '12', label: '12 hour' }]} value={st.clock} onChange={(v) => set({ clock: v })} /></Field>
-        <div class="grid2">
-          <Field label="Night starts"><Stepper value={st.nightStart} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightStart: +v })} /></Field>
-          <Field label="Night ends"><Stepper value={st.nightEnd} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightEnd: +v })} /></Field>
-        </div>
-      </Card>
-
-      <Card>
-        <SectionTitle>Reminders</SectionTitle>
-        <Toggle label="Medicine window reminders" sub="Notify when the next dose is allowed" value={st.medReminders} onChange={(v) => set({ medReminders: v })} />
+        <Toggle label="Medicine window reminders" sub="Notify when the next dose is allowed, and when a required dose is due" value={st.medReminders} onChange={(v) => set({ medReminders: v })} />
         <Toggle label="Medicine running low" sub="Notify when a tracked bottle is low, empty or past its use-by" value={st.stockReminders} onChange={(v) => set({ stockReminders: v })} />
         <Toggle label="Predicted feed reminders" sub="Notify 5 min before the estimated next feed" value={st.feedReminders} onChange={(v) => set({ feedReminders: v })} />
         <Toggle label="Weight & height reminders" sub={st.growthReminderDays ? `Every ${st.growthReminderDays} days – change in Health → Growth` : 'Off'} value={!!st.growthReminderDays} onChange={(v) => { set({ growthReminderDays: v ? 30 : 0 }); scheduleGrowthReminder(); }} />
       </Card>
+    </div>
+  );
+}
 
+function UnitSettings() {
+  const st = useStore((s) => s.settings);
+  const set = updateSettings;
+  return (
+    <div class="form">
       <Card>
-        <SectionTitle>Customise</SectionTitle>
+        <Field label="Volume"><Segmented options={[{ value: 'ml', label: 'ml' }, { value: 'oz', label: 'fl oz' }]} value={st.units} onChange={(v) => set({ units: v })} /></Field>
+        <Field label="Temperature"><Segmented options={[{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }]} value={st.temp} onChange={(v) => set({ temp: v })} /></Field>
+        <Field label="Clock"><Segmented options={[{ value: '24', label: '24 hour' }, { value: '12', label: '12 hour' }]} value={st.clock} onChange={(v) => set({ clock: v })} /></Field>
+      </Card>
+      <NightHours />
+    </div>
+  );
+}
+
+function NightHours() {
+  const st = useStore((s) => s.settings);
+  return (
+    <Card>
+      <p class="muted small">Night hours decide what counts as a night feed or night sleep.</p>
+      <div class="grid2">
+        <Field label="Night starts"><Stepper value={st.nightStart} step={1} min={0} max={23} unit=":00" onChange={(v) => updateSettings({ nightStart: +v })} /></Field>
+        <Field label="Night ends"><Stepper value={st.nightEnd} step={1} min={0} max={23} unit=":00" onChange={(v) => updateSettings({ nightEnd: +v })} /></Field>
+      </div>
+    </Card>
+  );
+}
+
+function DataSettings({ close }) {
+  return (
+    <div class="form">
+      <Card>
+        <p class="muted small">Everything is stored privately on this phone.</p>
+        <Btn class="full" onClick={openExport}>📤 Export, share, backup & import</Btn>
+        <div class="grid2">
+          <Btn kind="ghost" onClick={() => confirmDelete('Add a week of sample data? (Good for exploring – your entries are kept.)', () => { loadDemoData(); toast('Demo week loaded ✨'); })}>Load demo week</Btn>
+          <Btn kind="danger" onClick={() => confirmDelete('Erase ALL data on this phone? This cannot be undone.', () => { resetAll(); closeAllSheets(); })}>Erase all</Btn>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Trackers: every tracker as a card, each holding its own settings ----------
+export function openTrackers() {
+  openSheet(() => <TrackerSettings />, { title: 'Trackers' });
+}
+
+function TrackerCard({ emoji, title, sub, children }) {
+  const [open, setOpen] = useState(false);
+  const has = !!children;
+  return (
+    <Card class={`tracker-card ${open ? 'open' : ''}`}>
+      <button type="button" class="tc-head" disabled={!has} onClick={() => { haptic('light'); setOpen(!open); }}>
+        <span class="tc-ico">{emoji}</span>
+        <div><b>{title}</b>{sub && <div class="muted small">{sub}</div>}</div>
+        {has ? <span class="tc-more">Settings <Icon name="chevron" size={16} class={open ? 'rot' : ''} /></span> : <span class="tag">always on</span>}
+      </button>
+      {open && <div class="tc-body pop-in">{children}</div>}
+    </Card>
+  );
+}
+
+function TrackerSettings() {
+  const s = useStore();
+  const st = s.settings;
+  const set = updateSettings;
+  return (
+    <div class="form trackers-page">
+      <TrackerCard emoji="🍼" title="Feeding" sub="Breast, bottle, pumping and solids">
+        <FeedMethodsCard bare />
+        <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
+        <Field label={`Quick bottle amounts (${st.units})`}>
+          <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
+        </Field>
+        <Field label="A made-up bottle is good for" hint="Starts counting when you tap Made bottle. NHS advice for formula is to use it within 2 hours of making it, and throw away any left once a feed is over.">
+          <Segmented small options={[60, 90, 120, 180, 240].map((m) => ({ value: m, label: `${m / 60}h` }))} value={st.bottleLifeMin || 120} onChange={(v) => set({ bottleLifeMin: v })} />
+        </Field>
+        <Field label="Once they've drunk from it" hint="Saliva gets into the milk, so a bottle that's been started should be finished within about an hour and the rest thrown away.">
+          <Segmented small options={[30, 60, 90].map((m) => ({ value: m, label: m === 60 ? '1h' : m === 90 ? '1.5h' : '30m' }))} value={st.bottleOpenedMin || 60} onChange={(v) => set({ bottleOpenedMin: v })} />
+        </Field>
+        <Field label="…or kept in the fridge for" hint="Made-up formula kept at the back of the fridge (5°C or below) should be used within 24 hours.">
+          <Segmented small options={[6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))} value={st.bottleFridgeH || 24} onChange={(v) => set({ bottleFridgeH: v })} />
+        </Field>
+        <Field label="Breast milk colours"><MilkColourEditor /></Field>
+        <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and EveryCoo finds a cartoon picture online.">
+          <div class="chips">
+            {s.custom.customFoods.map((f) => <button type="button" class="chip on" key={f.id} onClick={() => openAddFood(f.name, f)}><FoodIcon food={f} size={18} /> {f.name}</button>)}
+            <button type="button" class="chip ghost" onClick={() => openAddFood()}>+ Add</button>
+          </div>
+        </Field>
+        <Toggle label="Predicted feed reminders" sub="Notify 5 min before the estimated next feed" value={st.feedReminders} onChange={(v) => set({ feedReminders: v })} />
+      </TrackerCard>
+
+      <TrackerCard emoji="💤" title="Sleep" sub="Naps, nights, sweet spots and sleep sounds">
+        <div class="grid2">
+          <Field label="Night starts"><Stepper value={st.nightStart} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightStart: +v })} /></Field>
+          <Field label="Night ends"><Stepper value={st.nightEnd} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightEnd: +v })} /></Field>
+        </div>
+      </TrackerCard>
+
+      <TrackerCard emoji="🧷" title="Nappies" sub="Wet and dirty, with colours and textures" />
+
+      <TrackerCard emoji="💊" title="Health" sub="Medicines, temperatures, symptoms, illness and appointments">
         <Field label="Medicines">
           <div class="chips">
             {s.meds.filter((m) => !m.deleted).map((m) => <button type="button" class="chip on" key={m.id} onClick={() => openMedEditor(m)}><i class="dot-col" style={{ background: m.color }} />{m.name}</button>)}
@@ -172,44 +303,24 @@ function Settings({ close }) {
             </div>
           </Field>
         )}
-        <Field label={`Quick bottle amounts (${st.units})`}>
-          <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
-        </Field>
-        <Field label="A made-up bottle is good for" hint="Starts counting when you tap Made bottle. NHS advice for formula is to use it within 2 hours of making it, and throw away any left once a feed is over.">
-          <Segmented small options={[60, 90, 120, 180, 240].map((m) => ({ value: m, label: m % 60 ? `${m / 60}h` : `${m / 60}h` }))} value={st.bottleLifeMin || 120} onChange={(v) => set({ bottleLifeMin: v })} />
-        </Field>
-        <Field label="Once they've drunk from it" hint="Saliva gets into the milk, so a bottle that's been started should be finished within about an hour and the rest thrown away.">
-          <Segmented small options={[30, 60, 90].map((m) => ({ value: m, label: m === 60 ? '1h' : m === 90 ? '1.5h' : '30m' }))} value={st.bottleOpenedMin || 60} onChange={(v) => set({ bottleOpenedMin: v })} />
-        </Field>
-        <Field label="…or kept in the fridge for" hint="Made-up formula kept at the back of the fridge (5°C or below) should be used within 24 hours.">
-          <Segmented small options={[6, 12, 24].map((h) => ({ value: h, label: `${h}h` }))} value={st.bottleFridgeH || 24} onChange={(v) => set({ bottleFridgeH: v })} />
-        </Field>
-        <Field label="Breast milk colours"><MilkColourEditor /></Field>
+        <Toggle label="Medicine window reminders" sub="Notify when the next dose is allowed, and when a required dose is due" value={st.medReminders} onChange={(v) => set({ medReminders: v })} />
+        <Toggle label="Medicine running low" sub="Notify when a tracked bottle is low, empty or past its use-by" value={st.stockReminders} onChange={(v) => set({ stockReminders: v })} />
         <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
-        <Field label="Your foods" hint="Built-in foods come with pictures & nutrition. Add your own and everycoo finds a cartoon picture online.">
-          <div class="chips">
-            {s.custom.customFoods.map((f) => <button type="button" class="chip on" key={f.id} onClick={() => openAddFood(f.name, f)}><FoodIcon food={f} size={18} /> {f.name}</button>)}
-            <button type="button" class="chip ghost" onClick={() => openAddFood()}>+ Add</button>
-          </div>
-        </Field>
-      </Card>
+      </TrackerCard>
 
-      <Card>
-        <SectionTitle>Data</SectionTitle>
-        <p class="muted small">Everything is stored privately on this phone.</p>
-        <Btn class="full" onClick={openExport}>📤 Export, share, backup & import</Btn>
-        <div class="grid2">
-          <Btn kind="ghost" onClick={() => confirmDelete('Add a week of sample data? (Good for exploring – your entries are kept.)', () => { loadDemoData(); toast('Demo week loaded ✨'); })}>Load demo week</Btn>
-          <Btn kind="danger" onClick={() => confirmDelete('Erase ALL data on this phone? This cannot be undone.', () => { resetAll(); close(); })}>Erase all</Btn>
-        </div>
-      </Card>
-      <p class="muted small center disclaimer">everycoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <button type="button" class="muted small center version-link" onClick={openChangelog}>everycoo {VERSION} · what's new</button>
-      {updatesSupported() && <Btn kind="secondary" class="full" onClick={() => { toast('Checking…'); checkNow(true); }}>⬇️ Check for updates</Btn>}
+      <TrackerCard emoji="📏" title="Growth" sub="Weight, height and head size">
+        <Toggle label="Weight & height reminders" sub={st.growthReminderDays ? `Every ${st.growthReminderDays} days – change in Health → Growth` : 'Off'} value={!!st.growthReminderDays} onChange={(v) => { set({ growthReminderDays: v ? 30 : 0 }); scheduleGrowthReminder(); }} />
+      </TrackerCard>
+
+      <TrackerCard emoji="🛡️" title="Allergies" sub="Reactions, allergens and the milk ladder" />
+      <TrackerCard emoji="⭐" title="Moments" sub="Milestones, first words, signs and languages" />
+
+      <h3 class="more-head">Extras</h3>
+      <p class="muted small">Switch on the ones you'd like. Each adds a Quick log button and a tab on the Activities page.</p>
+      <FeaturePicker />
     </div>
   );
 }
-
 export function Onboarding() {
   const [name, setName] = useState('');
   const [parent, setParent] = useState('');
@@ -229,7 +340,7 @@ export function Onboarding() {
         {step === 0 ? (
           <>
             <div class="onboard-logo float">🕊️</div>
-            <h1>Welcome to everycoo</h1>
+            <h1>Welcome to EveryCoo</h1>
             <p class="muted">Feeds, sleep, medicine safety, health and milestones – with smart estimates learned from your own week.</p>
             <Field label="Your name"><input class="input" value={parent} onInput={(e) => setParent(e.currentTarget.value)} placeholder="e.g. Sam" /></Field>
             <Field label="Baby's name"><input class="input" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Luna" /></Field>
@@ -249,7 +360,7 @@ export function Onboarding() {
               <GlowPicker />
             </> : <>
               <h1>You're all set ✨</h1>
-              <p class="muted">Logging, medicine safety checks and partner file swap are all free. Colours, widgets, insights and more come with <b>everycoo Pro</b>, a one-off {PRO_PRICE}, whenever you'd like it.</p>
+              <p class="muted">Logging, medicine safety checks and partner file swap are all free. Colours, widgets, insights and more come with <b>EveryCoo Pro</b>, a one-off {PRO_PRICE}, whenever you'd like it.</p>
             </>}
             <Btn class="full" onClick={() => finish(false)}>Start tracking</Btn>
             <Btn class="full" kind="ghost" onClick={() => finish(true)}>Explore with a demo week</Btn>
@@ -266,9 +377,7 @@ function FeedMethodsCard() {
   const s = useStore();
   const on = feedMethods(s);
   return (
-    <Card>
-      <SectionTitle>Ways of feeding {s.baby.name ? <span class="muted small">for {s.baby.name}</span> : null}</SectionTitle>
-      <p class="muted small">Hide the ones you don't use – their buttons disappear from the Feed tab and Quick log. Bring them back any time (or hold a button on the Feed tab).</p>
+    <Field label={`Ways of feeding${s.baby.name ? ` for ${s.baby.name}` : ''}`} hint="Hide the ones you don't use – their buttons disappear from the Feed tab and Quick log. Bring them back any time.">
       <div class="chips">
         {METHODS.map((m) => (
           <button key={m.id} type="button" class={`chip ${on[m.id] ? 'on' : ''}`}
@@ -277,6 +386,6 @@ function FeedMethodsCard() {
           </button>
         ))}
       </div>
-    </Card>
+    </Field>
   );
 }

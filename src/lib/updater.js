@@ -38,7 +38,7 @@ export async function downloadUpdate(url, onProgress) {
 }
 
 /**
- * Open Android's installer. The very first time, Android asks to allow everycoo to install updates:
+ * Open Android's installer. The very first time, Android asks to allow EveryCoo to install updates:
  * we open that setting and carry on automatically when the user comes back.
  * Returns 'installing' or 'permission'.
  */

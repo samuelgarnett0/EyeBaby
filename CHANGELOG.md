@@ -1,11 +1,22 @@
-# everycoo changelog
+# EveryCoo changelog
 
-everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
+EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
+
+## 0.19.0-alpha · Stories with EveryCoo
+_2026-12-09_
+
+- Fixed: tapping to give a dose now updates the medicine card straight away. Before, it could still say it hadn't been given until you left the page and came back.
+- New: Stories with EveryCoo (More → For little ones). Seven short picture books starring Coo the dove, with the best ones for your child's age picked out at the top.
+- Toddler stories are interactive: find Duckling in hide and seek, tap the farm animals to hear what they say, and count stars, fireflies and owls.
+- Settings is tidier. Trackers is the big button at the top and shows each tracker as a card with its own settings. Everything else is grouped into a few pages: You & your children, Look & feel, Reminders, Units & time, Widgets, and Data & backup.
+- New Quick log default: every free action is in it. Yours isn't changed. To get the new set, edit Quick log and tap Reset.
+- Lots more avatars for each child: babies, girls, boys, different hair, happy, sleepy and silly faces, animals, and more.
+- The name is now written EveryCoo everywhere, and the icon's background is a smooth blend without the odd patch of light in the corner.
 
 ## 0.18.0-alpha · Getting ready for Pro
 _2026-12-09_
 
-- Nothing changes in this app: everything stays unlocked here. The split only shows in the "everycoo store" preview app.
+- Nothing changes in this app: everything stays unlocked here. The split only shows in the "EveryCoo store" preview app.
 - In the store preview, Pro features show a small black PRO pill. Tapping one explains Pro: pay once (£9.99), keep it forever, all future Pro updates included at no extra cost.
 - Pro covers: more than one child; customising (Today board layout, editing Quick log, the bottom bar, colours, moving background); sleep predictions, charts, the week view and centile charts; PDF reports; home-screen widgets; all sleep sounds; and the extra trackers.
 - Always free: all logging, medicine safety checks and reminders, temperatures and the symptom helper, the feeding guide, partner file swap, backups, spreadsheet export and Huckleberry import.
@@ -15,7 +26,7 @@ _2026-12-09_
 ## 0.17.2-alpha · Play Store preview build
 _2026-12-09_
 
-- There's now a second app, "everycoo store": a preview of how the Play Store version will be. It installs alongside this one with its own separate data, so nothing here is touched.
+- There's now a second app, "EveryCoo store": a preview of how the Play Store version will be. It installs alongside this one with its own separate data, so nothing here is touched.
 - The store preview has no self-updater (Play Store apps update through the store) and no live sync server. Partner sharing there is by file swap.
 
 ## 0.17.1-alpha · Clearer feeding guide
@@ -57,8 +68,8 @@ _2026-12-09_
 ## 0.16.0-alpha · Updates inside the app
 _2026-12-09_
 
-- When a new version is out, everycoo says so when it opens, with what's new. Tap Update now: it downloads inside the app and Android asks you to confirm the install. No more passing APK files around.
-- The very first time, Android asks you to allow everycoo to install updates. Switch it on and come back, and the update carries on by itself.
+- When a new version is out, EveryCoo says so when it opens, with what's new. Tap Update now: it downloads inside the app and Android asks you to confirm the install. No more passing APK files around.
+- The very first time, Android asks you to allow EveryCoo to install updates. Switch it on and come back, and the update carries on by itself.
 - It never gets in the way: it only appears when the app opens, has a big ✕, slides away while you're logging something, and a download you close carries on and offers to install when it's ready.
 - Settings → Check for updates checks any time.
 
@@ -73,7 +84,7 @@ _2026-12-09_
 _2026-12-09_
 
 - New way to share with your partner, no server needed: More → Family sharing → Send my updates. It makes one small file (a few kilobytes even with months of logs) and opens the share sheet for Quick Share, WhatsApp, email or anything else.
-- Tapping the file on your partner's phone opens everycoo and shows what's new. One tap merges it. You can also use "Open a file" to pick it from Downloads.
+- Tapping the file on your partner's phone opens EveryCoo and shows what's new. One tap merges it. You can also use "Open a file" to pick it from Downloads.
 - Merging works entry by entry: new logs come across, edits update, deletes are carried over, and if you both changed the same entry the most recent edit wins. Swap both ways and the phones match. Afterwards there's a "Send mine back" button.
 - On the very first swap, choose to use their logs (best for a phone that's just been set up) or keep both.
 - Optional "Send to partner" button for Quick log. Live family sharing still works alongside this.
@@ -146,10 +157,10 @@ _2026-12-09_
 - Screen time: a TV timer with a daily goal (WHO: none under 2, up to 1 hour for 2–4s, or set your own to cut down step by step). Going over brings up ideas for what to do instead and tips for switching off, and a notification suggests a change if the telly's still on past the goal.
 - Existing users get a one-time card on Today to switch the new trackers on.
 
-## 0.11.0-alpha · Hello, everycoo
+## 0.11.0-alpha · Hello, EveryCoo
 _2026-12-09_
 
-- The app is now called everycoo, with a new icon. Your data, settings and history carry straight over.
+- The app is now called EveryCoo, with a new icon. Your data, settings and history carry straight over.
 - We're officially in alpha. Version numbers now start from 0.x, and this changelog lists everything so far (More → What's new).
 - Deleting a medicine shows an Undo button, and deleted medicines can be restored from Settings.
 - Every dose remembers its medicine's name, so history never turns into "Deleted medicine".

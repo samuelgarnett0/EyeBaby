@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">everycoo</string>
-    <string name="title_activity_main">everycoo</string>
+    <string name="app_name">EveryCoo</string>
+    <string name="title_activity_main">EveryCoo</string>
     <string name="package_name">app.eyebaby.tracker</string>
     <string name="custom_url_scheme">app.eyebaby.tracker</string>
     <string name="widget_small_desc">Four quick-log buttons</string>

@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { useStore, childList, switchChild, addChild, updateChild, removeChild, CHILD_EMOJI, CHILD_COLORS } from '../lib/store.js';
+import { useStore, childList, switchChild, addChild, updateChild, removeChild, CHILD_EMOJI, CHILD_COLORS, AVATAR_GROUPS } from '../lib/store.js';
 import { fmtAge, todayIso } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Btn, Field, Segmented, openSheet, closeAllSheets, toast, confirmDelete } from '../ui/kit.jsx';
@@ -84,7 +84,14 @@ function ChildEditor({ child, close }) {
         <Segmented options={[{ value: 'girl', label: 'Girl' }, { value: 'boy', label: 'Boy' }, { value: '', label: 'Not set' }]} value={c.sex || ''} onChange={(v) => set({ sex: v })} />
       </Field>
       <Field label="Avatar">
-        <div class="emoji-grid">{CHILD_EMOJI.map((e) => <button type="button" key={e} class={`emoji-opt ${c.emoji === e ? 'on' : ''}`} onClick={() => { haptic('light'); set({ emoji: e }); }}>{e}</button>)}</div>
+        <div class="avatar-groups">
+          {AVATAR_GROUPS.map((g) => (
+            <div key={g.label} class="avatar-group">
+              <small class="muted">{g.label}</small>
+              <div class="emoji-grid">{g.items.map((e) => <button type="button" key={e} class={`emoji-opt ${c.emoji === e ? 'on' : ''}`} onClick={() => { haptic('light'); set({ emoji: e }); }}>{e}</button>)}</div>
+            </div>
+          ))}
+        </div>
       </Field>
       <Field label="Colour"><div class="swatches">{CHILD_COLORS.map((col) => <button type="button" key={col} class={`swatch ${c.color === col ? 'on' : ''}`} style={{ '--sw': col }} onClick={() => set({ color: col })}><span /></button>)}</div></Field>
       <div class="row gap sticky-actions">

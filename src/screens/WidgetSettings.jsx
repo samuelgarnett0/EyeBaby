@@ -49,7 +49,7 @@ export function WidgetSettings() {
       <SectionTitle>Home-screen widgets {!pro && <ProPill />}</SectionTitle>
       <p class="muted small">
         A small widget with 4 buttons and a big one with 8. They use your glow, light/dark theme and glow strength.
-        {isNative ? ' To add one: press and hold your home screen → Widgets → everycoo.' : ' Available in the Android app.'}
+        {isNative ? ' To add one: press and hold your home screen → Widgets → EveryCoo.' : ' Available in the Android app.'}
         {count ? ` You have ${count} on your home screen.` : ''}
       </p>
       <div class="wpv-row">

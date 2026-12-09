@@ -34,7 +34,7 @@ public final class WidgetRenderer {
 
     private static final String DEFAULT_JSON =
         "{\"dark\":true,\"glow\":1,\"alpha\":\"glass\",\"blobs\":[\"#22d3ee\",\"#a78bfa\",\"#34d399\",\"#6366f1\"],"
-            + "\"title\":\"everycoo\",\"sub\":\"Open the app once to sync your buttons\","
+            + "\"title\":\"EveryCoo\",\"sub\":\"Open the app once to sync your buttons\","
             + "\"actions\":[{\"id\":\"breast\",\"emoji\":\"🤱\",\"label\":\"Breast\"},{\"id\":\"bottle\",\"emoji\":\"🍼\",\"label\":\"Bottle\"},"
             + "{\"id\":\"nappy\",\"emoji\":\"🧷\",\"label\":\"Nappy\"},{\"id\":\"sleep\",\"emoji\":\"💤\",\"label\":\"Sleep\"},"
             + "{\"id\":\"meds\",\"emoji\":\"💊\",\"label\":\"Medicine\"},{\"id\":\"temp\",\"emoji\":\"🌡️\",\"label\":\"Temp\"},"

@@ -21,11 +21,12 @@ import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './scree
 import { setNavigator } from './lib/nav.js';
 import { ActivitiesScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
+import { StoriesScreen } from './screens/Stories.jsx';
 import { scheduleOccasionReminders } from './lib/occasions.js';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, stories: StoriesScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },

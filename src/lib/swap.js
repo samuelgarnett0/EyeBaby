@@ -101,9 +101,9 @@ export async function makeSwapFile() {
 /** Read a received file and work out what it would change. */
 export async function readSwapFile(bytes) {
   let p;
-  try { p = JSON.parse(await readFile(bytes)); } catch { throw new Error("That file isn't an everycoo update."); }
-  if (p?.app !== 'everycoo' || p.kind !== 'swap' || !Array.isArray(p.recs)) throw new Error("That file isn't an everycoo update.");
-  if (p.v > 1) throw new Error('That file is from a newer everycoo – update the app on this phone first.');
+  try { p = JSON.parse(await readFile(bytes)); } catch { throw new Error("That file isn't an EveryCoo update."); }
+  if (p?.app !== 'everycoo' || p.kind !== 'swap' || !Array.isArray(p.recs)) throw new Error("That file isn't an EveryCoo update.");
+  if (p.v > 1) throw new Error('That file is from a newer EveryCoo – update the app on this phone first.');
   load();
   clearTimeout(refreshT);
   refresh();

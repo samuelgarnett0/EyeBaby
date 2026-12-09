@@ -1,6 +1,6 @@
 {
   "appId": "app.eyebaby.tracker",
-  "appName": "everycoo",
+  "appName": "EveryCoo",
   "webDir": "dist",
   "android": {
     "backgroundColor": "#0b0716"

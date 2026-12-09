@@ -49,7 +49,7 @@ export function SleepSoundsCard() {
           {TIMERS.map((t) => <button key={t.value} type="button" class={`chip ${s.minutes === t.value ? 'on' : ''}`} onClick={() => { haptic('light'); setSoundTimer(t.value); }}>{t.label}</button>)}
         </div>
       </div>
-      {open && <p class="muted small">Keep it quieter than a shower (about half volume on most phones) and the phone away from the cot. Sounds play while everycoo is open – the screen can dim, but some phones stop audio when locked.</p>}
+      {open && <p class="muted small">Keep it quieter than a shower (about half volume on most phones) and the phone away from the cot. Sounds play while EveryCoo is open – the screen can dim, but some phones stop audio when locked.</p>}
     </Card>
   );
 }

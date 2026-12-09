@@ -239,7 +239,7 @@ function Words({ words: allWords, birth }) {
           </button>
         ))}
       </div>
-      {!words.length && <Empty icon="🗣️" text="Log every new word or sign – in any language, Makaton, BSL or baby sign – and everycoo will count them and chart how they grow." />}
+      {!words.length && <Empty icon="🗣️" text="Log every new word or sign – in any language, Makaton, BSL or baby sign – and EveryCoo will count them and chart how they grow." />}
     </>
   );
 }

@@ -109,7 +109,7 @@ export function ladderStepOf(food) {
   return 6;
 }
 
-/** Where the ladder is, and what everycoo suggests next. */
+/** Where the ladder is, and what EveryCoo suggests next. */
 export function ladderAdvice(ladder) {
   if (!ladder?.active) return null;
   const step = ladder.step;
@@ -252,7 +252,7 @@ export function AllergyPanel() {
       ))}
       <Card>
         <SectionTitle>Allergies</SectionTitle>
-        {!active.length && <p class="muted">No allergies recorded. Add any your GP or allergy clinic has confirmed (or that you suspect) – everycoo will warn you when a meal contains them.</p>}
+        {!active.length && <p class="muted">No allergies recorded. Add any your GP or allergy clinic has confirmed (or that you suspect) – EveryCoo will warn you when a meal contains them.</p>}
         {active.map((a, i) => {
           const sev = SEVERITIES.find((v) => v.value === a.severity);
           return (

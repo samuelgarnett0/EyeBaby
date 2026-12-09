@@ -48,7 +48,7 @@ function Prediction({ feeds }) {
     return (
       <Card class="predict">
         <div class="predict-head"><Icon name="sparkle" /> <b>Smart estimates</b></div>
-        <p class="muted">Log at least 4 feeds and everycoo will learn your baby's rhythm from the last 7 days and estimate the next times and amounts.</p>
+        <p class="muted">Log at least 4 feeds and EveryCoo will learn your baby's rhythm from the last 7 days and estimate the next times and amounts.</p>
       </Card>
     );
   }

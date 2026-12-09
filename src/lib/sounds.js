@@ -219,7 +219,7 @@ function setMediaSession(id) {
   if (!('mediaSession' in navigator)) return;
   const s = SOUNDS.find((x) => x.id === id);
   try {
-    navigator.mediaSession.metadata = new window.MediaMetadata({ title: s?.label || 'Sleep sounds', artist: 'everycoo' });
+    navigator.mediaSession.metadata = new window.MediaMetadata({ title: s?.label || 'Sleep sounds', artist: 'EveryCoo' });
     navigator.mediaSession.playbackState = 'playing';
     navigator.mediaSession.setActionHandler('pause', () => stopSound());
     navigator.mediaSession.setActionHandler('stop', () => stopSound());

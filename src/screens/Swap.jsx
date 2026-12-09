@@ -15,7 +15,7 @@ export async function sendUpdates() {
   haptic('light');
   try {
     const f = await makeSwapFile();
-    const ok = await shareOrDownload(f.name, f.blob, 'Send everycoo update');
+    const ok = await shareOrDownload(f.name, f.blob, 'Send EveryCoo update');
     if (ok !== false) toast('📲 Update ready – your partner taps the file to merge it');
   } catch (e) { toast(e.message || 'Could not make the file', 'warn'); }
 }

@@ -1,5 +1,5 @@
 // Home-screen widgets (Android). The app pushes the buttons, colours and a little status line to the
-// native WidgetBridge plugin; tapping a widget button opens everycoo at everycoo://quick/<id>, which we
+// native WidgetBridge plugin; tapping a widget button opens EveryCoo at everycoo://quick/<id>, which we
 // run here exactly like the Quick log button of the same name.
 import { registerPlugin } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
@@ -38,7 +38,7 @@ export function widgetData(s, cat) {
     dark: resolveTheme(s.settings.theme) === 'dark',
     glow: s.settings.glowIntensity ?? 1,
     alpha: s.settings.widgetAlpha || 'glass',
-    title: s.baby.name || 'everycoo',
+    title: s.baby.name || 'EveryCoo',
     sub: bits.join('  ·  ') || 'Tap a button to log',
   };
 }

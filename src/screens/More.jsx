@@ -28,6 +28,7 @@ export const PAGES = [
   { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles' },
   { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
   { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books, screen time & baths', when: (s) => anyFeature(s) },
+  { id: 'stories', label: 'Stories', icon: 'book', emoji: '📖', desc: 'Picture books with Coo the dove, picked for their age', extra: true },
   { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', when: (s) => featureOn(s, 'occasions') },
 ];
 /** Pages that are switched on (Activities only shows when a tracker is enabled). */
@@ -52,7 +53,7 @@ export const GrowthScreen = () => <Page title="Growth"><GrowthPanel /></Page>;
 export const AllergyScreen = () => <Page title="Allergies"><AllergyPanel /></Page>;
 
 /** One settings-style row: icon, title, subtitle, optional tag, chevron. */
-function Row({ ico, title, sub, tag, pro, onClick }) {
+export function Row({ ico, title, sub, tag, pro, onClick }) {
   return (
     <button type="button" class="list-row" onClick={() => { haptic('light'); onClick(); }}>
       <span class="row-ico">{ico}</span>
@@ -86,8 +87,13 @@ export function MoreScreen({ go }) {
 
       <h3 class="more-head">Trackers</h3>
       <Card class="more-list">
-        {visiblePages(s).map((p) => <Row key={p.id} ico={p.emoji} title={p.label} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
+        {visiblePages(s).filter((p) => !p.extra).map((p) => <Row key={p.id} ico={p.emoji} title={p.label} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
         <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
+      </Card>
+
+      <h3 class="more-head">For little ones</h3>
+      <Card class="more-list">
+        {visiblePages(s).filter((p) => p.extra).map((p) => <Row key={p.id} ico={p.emoji} title={`${p.label} with EveryCoo`} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
       </Card>
 
       <h3 class="more-head">Help & sharing</h3>
@@ -100,11 +106,11 @@ export function MoreScreen({ go }) {
       <h3 class="more-head">App</h3>
       <Card class="more-list">
         <Row ico="⚙️" title="Settings" sub="Look & feel, units, reminders, trackers" onClick={openSettings} />
-        {!pro && <Row ico="⭐" title="everycoo Pro" sub={`Pay once, ${PRO_PRICE}. All future Pro updates included`} onClick={() => openPro()} />}
+        {!pro && <Row ico="⭐" title="EveryCoo Pro" sub={`Pay once, ${PRO_PRICE}. All future Pro updates included`} onClick={() => openPro()} />}
         <Row ico="✨" title="What's new" sub="Changelog for this alpha" onClick={openChangelog} />
         {updatesSupported() && <Row ico="⬇️" title="Check for updates" sub={`You're on ${VERSION}`} onClick={() => { toast('Checking…'); checkNow(true); }} />}
       </Card>
-      <p class="muted small center more-foot">everycoo {VERSION}</p>
+      <p class="muted small center more-foot">EveryCoo {VERSION}</p>
     </div>
   );
 }
