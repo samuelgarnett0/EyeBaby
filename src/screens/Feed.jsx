@@ -1,9 +1,11 @@
 import { ChildChip } from './Children.jsx';
-import { useState } from 'preact/hooks';
+import { useState, useRef } from 'preact/hooks';
 import { useStore } from '../lib/store.js';
+import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
+import { useWide } from '../ui/CardBoard.jsx';
 import { feedStats, predictFeeds, pumpStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtVol, toDisplayVol, volUnit, until, fmtDay, MIN } from '../lib/format.js';
-import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, useNow } from '../ui/kit.jsx';
+import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, useNow, toast } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { haptic } from '../lib/native.js';
 import { openFeed, feedSummary } from './feedForms.jsx';
@@ -234,37 +236,113 @@ function History({ feeds, filter }) {
   });
 }
 
+const EyeIcon = ({ off }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />{off && <path d="M3 3l18 18" />}
+  </svg>
+);
+
+// Breast / Bottle / Pump / Solids buttons. Hold one to choose which you use;
+// with only one in use it becomes a single wide button.
+function MethodRow() {
+  const s = useStore();
+  const on = feedMethods(s);
+  const [edit, setEdit] = useState(false);
+  const hold = useRef(null);
+  const held = useRef(false);
+  const used = METHODS.filter((m) => on[m.id]);
+  const down = () => { held.current = false; clearTimeout(hold.current); hold.current = setTimeout(() => { held.current = true; haptic('medium'); setEdit(true); }, 520); };
+  const up = () => clearTimeout(hold.current);
+  const tap = (m) => {
+    if (held.current) { held.current = false; return; }
+    if (!edit) { openFeed(m.id); return; }
+    haptic('light');
+    if (!setFeedMethod(m.id, !on[m.id])) toast('Keep at least one way of feeding', 'warn');
+  };
+  const holdProps = { onPointerDown: down, onPointerUp: up, onPointerLeave: up, onPointerCancel: up, onContextMenu: (e) => e.preventDefault() };
+  if (!edit && used.length === 1) {
+    const m = used[0];
+    return (
+      <button type="button" class="feed-one glass pop-in" onClick={() => tap(m)} {...holdProps}>
+        <span class="feed-one-ico">{m.icon}</span>
+        <span class="row-main"><b>Log {m.label.toLowerCase()} feed</b><span class="row-sub">Hold to show other ways of feeding</span></span>
+        <Icon name="plus" size={20} />
+      </button>
+    );
+  }
+  const list = edit ? METHODS : used;
+  return (
+    <div class="method-wrap">
+      {edit && (
+        <div class="method-bar pop-in">
+          <span class="muted small grow">Tap 👁 to hide ways you don't use</span>
+          <button type="button" class="edit-pill on" onClick={() => { haptic('light'); setEdit(false); }}>Done</button>
+        </div>
+      )}
+      <div class={`quick-row methods n${list.length} ${edit ? 'editing' : ''}`}>
+        {list.map((m, i) => (
+          <button key={m.id} type="button" class={`quick glass pop-in ${edit && !on[m.id] ? 'm-off' : ''}`} style={{ '--d': `${i * 50}ms`, '--j': `${i * 70}ms` }} onClick={() => tap(m)} {...holdProps}>
+            {edit && <span class={`m-eye ${on[m.id] ? '' : 'off'}`}><EyeIcon off={!on[m.id]} /></span>}
+            <span class="quick-ico">{m.icon}</span><span>{m.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HistoryPanel({ feeds, on }) {
+  const [filter, setFilter] = useState('all');
+  const opts = [{ value: 'all', label: 'All' }, ...METHODS.filter((m) => on[m.id]).map((m) => ({ value: m.id, label: m.label }))];
+  return (
+    <>
+      {opts.length > 2 && <Segmented small options={opts} value={opts.some((o) => o.value === filter) ? filter : 'all'} onChange={setFilter} />}
+      <History feeds={feeds} filter={opts.some((o) => o.value === filter) ? filter : 'all'} />
+    </>
+  );
+}
+
 export function FeedScreen() {
   const feeds = useStore((s) => s.feeds);
+  const s = useStore();
+  const on = feedMethods(s);
+  const wide = useWide();
   const [tab, setTab] = useState('overview');
-  const [filter, setFilter] = useState('all');
+  const first = METHODS.find((m) => on[m.id])?.id || 'bottle';
+  const tabs = [
+    { value: 'overview', label: 'Insights' },
+    on.solids && { value: 'solids', label: 'Solids' },
+    on.pump && { value: 'pump', label: 'Pump' },
+    { value: 'guide', label: 'Guide' },
+    !wide && { value: 'history', label: 'History' },
+  ].filter(Boolean);
+  const cur = tabs.some((t) => t.value === tab) ? tab : 'overview';
+  const main = (
+    <>
+      <MethodRow />
+      <Segmented small options={tabs} value={cur} onChange={setTab} />
+      <div class="tab-body" key={cur}>
+        {cur === 'overview' && <Overview feeds={feeds} onSeeAll={() => (wide ? document.querySelector('.split-side')?.scrollIntoView({ behavior: 'smooth' }) : setTab('history'))} />}
+        {cur === 'solids' && <SolidsPanel onLog={() => openFeed('solids')} />}
+        {cur === 'pump' && <Pumping feeds={feeds} />}
+        {cur === 'guide' && <WeaningGuide />}
+        {cur === 'history' && <HistoryPanel feeds={feeds} on={on} />}
+      </div>
+    </>
+  );
   return (
     <div class="screen">
       <header class="screen-head">
         <h1>Feeding</h1>
         <ChildChip />
-        <button class="fab-small" onClick={() => openFeed('bottle')} aria-label="Log feed"><Icon name="plus" /></button>
+        <button class="fab-small" onClick={() => openFeed(on.bottle ? 'bottle' : first)} aria-label="Log feed"><Icon name="plus" /></button>
       </header>
-      <div class="quick-row">
-        {[['breast', '🤱', 'Breast'], ['bottle', '🍼', 'Bottle'], ['pump', '💧', 'Pump'], ['solids', '🥣', 'Solids']].map(([t, e, l], i) => (
-          <button key={t} class="quick glass pop-in" style={{ '--d': `${i * 50}ms` }} onClick={() => openFeed(t)}>
-            <span class="quick-ico">{e}</span><span>{l}</span>
-          </button>
-        ))}
-      </div>
-      <Segmented small options={[{ value: 'overview', label: 'Insights' }, { value: 'solids', label: 'Solids' }, { value: 'pump', label: 'Pump' }, { value: 'guide', label: 'Guide' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
-      <div class="tab-body" key={tab}>
-        {tab === 'overview' && <Overview feeds={feeds} onSeeAll={() => setTab('history')} />}
-        {tab === 'solids' && <SolidsPanel onLog={() => openFeed('solids')} />}
-        {tab === 'pump' && <Pumping feeds={feeds} />}
-        {tab === 'guide' && <WeaningGuide />}
-        {tab === 'history' && (
-          <>
-            <Segmented small options={[{ value: 'all', label: 'All' }, { value: 'breast', label: 'Breast' }, { value: 'bottle', label: 'Bottle' }, { value: 'pump', label: 'Pump' }, { value: 'solids', label: 'Solids' }]} value={filter} onChange={setFilter} />
-            <History feeds={feeds} filter={filter} />
-          </>
-        )}
-      </div>
+      {wide ? (
+        <div class="split-wide">
+          <div class="split-main">{main}</div>
+          <aside class="split-side"><SectionTitle>History</SectionTitle><HistoryPanel feeds={feeds} on={on} /></aside>
+        </div>
+      ) : main}
     </div>
   );
 }

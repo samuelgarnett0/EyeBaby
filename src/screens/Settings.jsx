@@ -19,6 +19,7 @@ import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
 import { FeaturePicker, FEATURES } from './Activities.jsx';
 import { WidgetSettings } from './WidgetSettings.jsx';
+import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 
 export function openSettings() {
   openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
@@ -114,6 +115,8 @@ function Settings({ close }) {
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
         <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
       </Card>
+
+      <FeedMethodsCard />
 
       <Card>
         <SectionTitle>Trackers</SectionTitle>
@@ -237,3 +240,22 @@ export function Onboarding() {
 }
 
 
+
+function FeedMethodsCard() {
+  const s = useStore();
+  const on = feedMethods(s);
+  return (
+    <Card>
+      <SectionTitle>Ways of feeding {s.baby.name ? <span class="muted small">for {s.baby.name}</span> : null}</SectionTitle>
+      <p class="muted small">Hide the ones you don't use – their buttons disappear from the Feed tab and Quick log. Bring them back any time (or hold a button on the Feed tab).</p>
+      <div class="chips">
+        {METHODS.map((m) => (
+          <button key={m.id} type="button" class={`chip ${on[m.id] ? 'on' : ''}`}
+            onClick={() => { if (!setFeedMethod(m.id, !on[m.id])) toast('Keep at least one way of feeding', 'warn'); }}>
+            {m.icon} {m.label}
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+}

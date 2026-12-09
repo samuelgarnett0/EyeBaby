@@ -28,6 +28,7 @@ import { feedStats } from '../lib/stats.js';
 import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath } from './Activities.jsx';
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
+import { feedMethods } from '../lib/feedMethods.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -78,6 +79,11 @@ export function quickCatalog(st = getState()) {
     growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
   };
+  const fm = feedMethods(st);
+  if (!fm.breast) delete cat.breast;
+  if (!fm.bottle) { delete cat.bottle; delete cat.madebottle; }
+  if (!fm.pump) delete cat.pump;
+  if (!fm.solids) delete cat.solids;
   if (featureOn(st, 'play')) cat.play = { icon: '🧸', label: 'Play', run: () => openPlay() };
   if (featureOn(st, 'books')) cat.book = { icon: '📖', label: 'Story', run: () => openRead() };
   if (featureOn(st, 'baths')) cat.bath = { icon: '🛁', label: 'Bath', run: () => quickBath() };

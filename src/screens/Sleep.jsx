@@ -1,5 +1,6 @@
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
+import { useWide } from '../ui/CardBoard.jsx';
 import { useStore, upsert, remove, getState } from '../lib/store.js';
 import { predictSleep, lastNDays } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtElapsed, fmtDay, toLocalInput, fromLocalInput, until, isNight, HOUR } from '../lib/format.js';
@@ -141,23 +142,38 @@ function WeekRibbons({ sleeps, feeds }) {
   );
 }
 
+function SleepHistory({ sleeps }) {
+  return sleeps.length ? groupByDay(sleeps.slice(0, 150)).map((g, gi) => (
+          <Card key={g.day} delay={gi * 40} class="list-card">
+            <SectionTitle>{fmtDay(g.day)}</SectionTitle>
+            {g.items.map((s, i) => (
+              <button type="button" class="list-row pop-in" style={{ '--d': `${i * 35}ms` }} key={s.id} onClick={() => openSleepForm(s)}>
+                <span class="row-ico">{s.kind === 'night' ? '🌙' : '💤'}</span>
+                <span class="row-main">
+                  <span class="row-title">{s.kind === 'night' ? 'Night sleep' : 'Nap'}{s.where && <span class="tag">{s.where}</span>}</span>
+                  <span class="row-sub">{fmtTime(s.start)} – {s.end ? fmtTime(s.end) : 'now'}{s.note ? ` · ${s.note}` : ''}</span>
+                </span>
+                <span class="row-time">{s.end ? fmtDur(s.end - s.start) : '…'}</span>
+              </button>
+            ))}
+          </Card>
+        )) : <Empty icon="💤" text="No sleep logged yet. Tap Start nap when baby drifts off." />;
+}
+
 export function SleepScreen() {
   const sleeps = useStore((s) => s.sleeps);
   const feeds = useStore((s) => s.feeds);
   const birth = useStore((s) => s.baby.birth);
   const [tab, setTab] = useState('insights');
   const st = predictSleep(sleeps, birth).stats;
-  return (
-    <div class="screen">
-      <header class="screen-head">
-        <h1>Sleep</h1>
-        <ChildChip />
-        <button class="fab-small" onClick={() => openSleepForm()} aria-label="Add sleep"><Icon name="plus" /></button>
-      </header>
+  const wide = useWide();
+  const cur = wide && tab === 'history' ? 'insights' : tab;
+  const main = (
+    <>
       <SleepTimerCard />
-      <Segmented options={[{ value: 'insights', label: 'Insights' }, { value: 'week', label: 'Week' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
-      <div class="tab-body" key={tab}>
-        {tab === 'insights' && (
+      <Segmented options={[{ value: 'insights', label: 'Insights' }, { value: 'week', label: 'Week' }, ...(wide ? [] : [{ value: 'history', label: 'History' }])]} value={cur} onChange={setTab} />
+      <div class="tab-body" key={cur}>
+        {cur === 'insights' && (
           <>
             <SleepPredict sleeps={sleeps} birth={birth} />
             <Card delay={80}>
@@ -180,28 +196,29 @@ export function SleepScreen() {
             </Card>
           </>
         )}
-        {tab === 'week' && (
+        {cur === 'week' && (
           <Card>
             <SectionTitle>Last 7 days <span class="legend inline"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />nap</span><span><i style={{ background: 'var(--c3)' }} />feed</span></span></SectionTitle>
             <WeekRibbons sleeps={sleeps} feeds={feeds} />
           </Card>
         )}
-        {tab === 'history' && (sleeps.length ? groupByDay(sleeps.slice(0, 150)).map((g, gi) => (
-          <Card key={g.day} delay={gi * 40} class="list-card">
-            <SectionTitle>{fmtDay(g.day)}</SectionTitle>
-            {g.items.map((s, i) => (
-              <button type="button" class="list-row pop-in" style={{ '--d': `${i * 35}ms` }} key={s.id} onClick={() => openSleepForm(s)}>
-                <span class="row-ico">{s.kind === 'night' ? '🌙' : '💤'}</span>
-                <span class="row-main">
-                  <span class="row-title">{s.kind === 'night' ? 'Night sleep' : 'Nap'}{s.where && <span class="tag">{s.where}</span>}</span>
-                  <span class="row-sub">{fmtTime(s.start)} – {s.end ? fmtTime(s.end) : 'now'}{s.note ? ` · ${s.note}` : ''}</span>
-                </span>
-                <span class="row-time">{s.end ? fmtDur(s.end - s.start) : '…'}</span>
-              </button>
-            ))}
-          </Card>
-        )) : <Empty icon="💤" text="No sleep logged yet. Tap Start nap when baby drifts off." />)}
+        {cur === 'history' && <SleepHistory sleeps={sleeps} />}
       </div>
+    </>
+  );
+  return (
+    <div class="screen">
+      <header class="screen-head">
+        <h1>Sleep</h1>
+        <ChildChip />
+        <button class="fab-small" onClick={() => openSleepForm()} aria-label="Add sleep"><Icon name="plus" /></button>
+      </header>
+      {wide ? (
+        <div class="split-wide">
+          <div class="split-main">{main}</div>
+          <aside class="split-side"><SectionTitle>History</SectionTitle><SleepHistory sleeps={sleeps} /></aside>
+        </div>
+      ) : main}
     </div>
   );
 }

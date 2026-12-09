@@ -1,5 +1,6 @@
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
+import { useWide } from '../ui/CardBoard.jsx';
 import { useStore, upsert, remove } from '../lib/store.js';
 import { nappyStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtDay, toLocalInput, fromLocalInput, ago, until, ageMonths } from '../lib/format.js';
@@ -179,9 +180,33 @@ function Insights({ nappies }) {
   );
 }
 
+function NappyHistory({ nappies }) {
+  return nappies.length ? groupByDay(nappies.slice(0, 200), 't').map((g, gi) => (
+    <Card key={g.day} delay={gi * 40} class="list-card">
+      <SectionTitle>{fmtDay(g.day)} <span class="muted small">{g.items.length} changes</span></SectionTitle>
+      {g.items.map((n, i) => <NappyRow key={n.id} n={n} i={i} />)}
+    </Card>
+  )) : <Empty icon="🧷" text="Nothing logged yet." />;
+}
+
 export function NappyScreen() {
   const nappies = useStore((s) => s.nappies);
   const [tab, setTab] = useState('insights');
+  const wide = useWide();
+  const main = (
+    <>
+      <div class="quick-row">
+        <button class="quick glass pop-in" onClick={() => quickNappy('wet')}><span class="quick-ico">💧</span><span>Wet (1 tap)</span></button>
+        <button class="quick glass pop-in" style={{ '--d': '50ms' }} onClick={() => openNappy('dirty')}><span class="quick-ico">💩</span><span>Dirty</span></button>
+        <button class="quick glass pop-in" style={{ '--d': '100ms' }} onClick={() => openNappy('mixed')}><span class="quick-ico">🌊</span><span>Both</span></button>
+        <button class="quick glass pop-in" style={{ '--d': '150ms' }} onClick={() => openNappy('dry')}><span class="quick-ico">✨</span><span>Dry</span></button>
+      </div>
+      {!wide && <Segmented options={[{ value: 'insights', label: 'Insights' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />}
+      <div class="tab-body" key={wide ? 'w' : tab}>
+        {wide || tab === 'insights' ? <Insights nappies={nappies} /> : <NappyHistory nappies={nappies} />}
+      </div>
+    </>
+  );
   return (
     <div class="screen">
       <header class="screen-head">
@@ -189,21 +214,12 @@ export function NappyScreen() {
         <ChildChip />
         <button class="fab-small" onClick={() => openNappy('dirty')} aria-label="Log nappy"><Icon name="plus" /></button>
       </header>
-      <div class="quick-row">
-        <button class="quick glass pop-in" onClick={() => quickNappy('wet')}><span class="quick-ico">💧</span><span>Wet (1 tap)</span></button>
-        <button class="quick glass pop-in" style={{ '--d': '50ms' }} onClick={() => openNappy('dirty')}><span class="quick-ico">💩</span><span>Dirty</span></button>
-        <button class="quick glass pop-in" style={{ '--d': '100ms' }} onClick={() => openNappy('mixed')}><span class="quick-ico">🌊</span><span>Both</span></button>
-        <button class="quick glass pop-in" style={{ '--d': '150ms' }} onClick={() => openNappy('dry')}><span class="quick-ico">✨</span><span>Dry</span></button>
-      </div>
-      <Segmented options={[{ value: 'insights', label: 'Insights' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
-      <div class="tab-body" key={tab}>
-        {tab === 'insights' ? <Insights nappies={nappies} /> : nappies.length ? groupByDay(nappies.slice(0, 200), 't').map((g, gi) => (
-          <Card key={g.day} delay={gi * 40} class="list-card">
-            <SectionTitle>{fmtDay(g.day)} <span class="muted small">{g.items.length} changes</span></SectionTitle>
-            {g.items.map((n, i) => <NappyRow key={n.id} n={n} i={i} />)}
-          </Card>
-        )) : <Empty icon="🧷" text="Nothing logged yet." />}
-      </div>
+      {wide ? (
+        <div class="split-wide">
+          <div class="split-main">{main}</div>
+          <aside class="split-side"><SectionTitle>History</SectionTitle><NappyHistory nappies={nappies} /></aside>
+        </div>
+      ) : main}
     </div>
   );
 }
