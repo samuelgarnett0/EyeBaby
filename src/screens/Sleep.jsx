@@ -1,3 +1,4 @@
+import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
 import { useStore, upsert, remove, getState } from '../lib/store.js';
 import { predictSleep, lastNDays } from '../lib/stats.js';
@@ -150,6 +151,7 @@ export function SleepScreen() {
     <div class="screen">
       <header class="screen-head">
         <h1>Sleep</h1>
+        <ChildChip />
         <button class="fab-small" onClick={() => openSleepForm()} aria-label="Add sleep"><Icon name="plus" /></button>
       </header>
       <SleepTimerCard />

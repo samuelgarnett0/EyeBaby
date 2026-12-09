@@ -22,6 +22,9 @@ export function closeSheet(id) {
   emit();
   setTimeout(() => { sheets = sheets.filter((s) => s !== target); emit(); }, 320);
 }
+export function closeAllSheets() {
+  sheets.forEach((s) => { if (!s.closing) closeSheet(s.id); });
+}
 export const hasOpenSheet = () => sheets.some((s) => !s.closing);
 
 export function toast(text, kind = 'ok') {

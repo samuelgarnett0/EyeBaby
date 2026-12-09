@@ -16,6 +16,15 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - **Smart estimates**: next feed time, amount and a ± window, plus a full next-24h schedule (see the maths below)
 - **Pumping insights**: ml/day, sessions/day, per-side averages, best time of day to pump, a pump plan with expected output, and a projected weekly stash
 
+**Nappies**
+- One tap for a wet nappy, or log dirty/both/dry with poo colour (with guidance; pale, red and black are flagged), consistency and amount, and how wet
+- **Bypassed nappy** flag for leaks past the nappy onto clothes or bedding. Choosing "Blowout" turns it on automatically. You can also mark nappy rash and cream
+- 7-day averages (changes, wet and dirty per day, time between changes, bypasses per week), a colour breakdown, a next-change estimate and gentle hydration/constipation hints
+
+**Multiple children**
+- Add as many children as you like, each with a name, birthday, avatar and colour. Switch between them from the Today header or the chip on any screen
+- Each child has their own logs. Medicines are shared, like a real medicine cabinet, but the double-dose checks are per child
+
 **Sleep**
 - One-tap nap or bedtime timer, plus manual entry and editing
 - 7-day averages: total sleep, naps per day, nap length, night length, average bedtime and wake time, wake window
@@ -32,6 +41,10 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
   - another medicine with the **same ingredient** was given within the gap
 - To log a dose anyway you have to press and hold the button; the dose is then marked as an override
 - Optional notification when the next dose window opens
+- The time between doses can be set to any hours and minutes (with presets), plus optional **scheduled times** that get a daily reminder
+- Take or choose a **photo** of each medicine. It appears on its card and when giving a dose, so you can check it's the right bottle
+- **Bottle tracking**: bottle size and amount left. Each dose counts down; giving a dose offers *Same bottle*, *New bottle* (starts a fresh bottle) or *Last dose* (marks it finished)
+- **Running-low reminders**: you set the threshold in doses left or days left. Days left are worked out from how often you've actually given it this week. The app also schedules a heads-up for when it's *predicted* to run low, and can track a "use within X days of opening" expiry
 
 **Illness**
 - Illness episodes with start date and recovery
@@ -43,6 +56,10 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Movement, social, talking, feeding, teeth and "firsts" categories, with suggested milestones (crawling, first steps, …)
 - A timeline that shows baby's age at each milestone, with confetti when you add one 🎉
 - **Words**: log each word and what it means; it shows the vocabulary count, the first word and a growth chart
+
+**Home screen**
+- Hold any quick-log button and drag it to reorder, with springy animations
+- **Edit** mode (the buttons jiggle) lets you remove buttons or add others: a quick wet nappy, a new word, add a past sleep, or a one-tap button per medicine
 
 **Look & feel**
 - Liquid-glass cards and sheets: frosted backdrop blur, specular highlights, glass tab bar with a sliding indicator
@@ -72,6 +89,6 @@ npm run build && npx cap sync android   # needs Node 24+
 cd android && ./gradlew assembleDebug   # needs Android SDK (platform 37) + JDK 21
 ```
 
-Every push runs GitHub Actions (`.github/workflows/android.yml`), which builds `EyeBaby.apk`. The APK is attached to a `latest-*` release so you can download it straight onto a phone.
+The APK is signed with a committed sideload key (`android/app/eyebaby.keystore`), so new builds install over the old one. Every push runs GitHub Actions (`.github/workflows/android.yml`), which builds `EyeBaby.apk`. The APK is attached to a `latest-*` release so you can download it straight onto a phone.
 
 > EyeBaby is a tracker, not medical advice. Always follow medicine labels and professional guidance.

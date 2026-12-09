@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
-  useStore, setState, updateSettings, updateCustom, exportJSON, importJSON, resetAll, loadDemoData, uid,
+  useStore, setState, updateSettings, childList, updateCustom, exportJSON, importJSON, resetAll, loadDemoData, uid,
 } from '../lib/store.js';
 import { GLOWS } from '../lib/themes.js';
 import { shareOrDownload, haptic } from '../lib/native.js';
@@ -8,6 +8,7 @@ import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js
 import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
+import { openChildren } from './Children.jsx';
 
 export function openSettings() {
   openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
@@ -87,8 +88,9 @@ function Settings({ close }) {
   return (
     <div class="form settings">
       <Card>
-        <SectionTitle>Baby</SectionTitle>
-        <Field label="Name"><input class="input" value={s.baby.name} onInput={(e) => setState((x) => ({ baby: { ...x.baby, name: e.currentTarget.value } }))} /></Field>
+        <SectionTitle>Children</SectionTitle>
+        <Btn kind="secondary" onClick={openChildren}>👨‍👩‍👧 Manage children ({childList(s).length})</Btn>
+        <Field label="Name (active child)"><input class="input" value={s.baby.name} onInput={(e) => setState((x) => ({ baby: { ...x.baby, name: e.currentTarget.value } }))} /></Field>
         <Field label="Birthday" hint={s.baby.birth ? `${fmtAge(s.baby.birth)} old – used for age-based sleep guides and fever advice` : 'Used for age-based sleep guides and fever advice'}>
           <input class="input" type="date" max={todayIso()} value={s.baby.birth} onInput={(e) => setState((x) => ({ baby: { ...x.baby, birth: e.currentTarget.value } }))} />
         </Field>
@@ -120,6 +122,7 @@ function Settings({ close }) {
       <Card>
         <SectionTitle>Reminders</SectionTitle>
         <Toggle label="Medicine window reminders" sub="Notify when the next dose is allowed" value={st.medReminders} onChange={(v) => set({ medReminders: v })} />
+        <Toggle label="Medicine running low" sub="Notify when a tracked bottle is low, empty or past its use-by" value={st.stockReminders} onChange={(v) => set({ stockReminders: v })} />
         <Toggle label="Predicted feed reminders" sub="Notify 5 min before the estimated next feed" value={st.feedReminders} onChange={(v) => set({ feedReminders: v })} />
       </Card>
 
@@ -150,7 +153,7 @@ function Settings({ close }) {
         </div>
       </Card>
       <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.0</p>
+      <p class="muted small center">EyeBaby v1.1</p>
     </div>
   );
 }

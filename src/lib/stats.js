@@ -1,5 +1,5 @@
 // Averages & predictions. All maths is done on the last 7 days ("a week of usage").
-import { DAY, HOUR, MIN, isNight, ageMonths } from './format.js';
+import { DAY, HOUR, MIN, isNight, ageMonths, fmtDur } from './format.js';
 
 export const WINDOW_DAYS = 7;
 const MILK_FEEDS = new Set(['breast', 'bottle']);
@@ -379,7 +379,7 @@ export function doseWarnings(med, meds, doses, t, ignoreId = null) {
       warnings.push({
         level: 'danger',
         title: same ? 'Too soon for another dose' : `Contains ${med.ingredient} too`,
-        text: `${otherMed?.name || 'A dose'} was given at ${new Date(d.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Minimum gap is ${med.minGapH}h – the window opens at ${new Date(d.t + gap).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`,
+        text: `${otherMed?.name || 'A dose'} was given at ${new Date(d.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Minimum gap is ${fmtDur(gap)} – the window opens at ${new Date(d.t + gap).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`,
       });
     }
   });
@@ -419,3 +419,81 @@ export const SEVERITY = [
   { v: 4, label: 'Severe', color: '#fb923c' },
   { v: 5, label: 'Very severe', color: '#f87171' },
 ];
+
+// ---------- medicine stock ----------
+export const parseDose = (d) => { const n = parseFloat(String(d ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
+
+/**
+ * Bottle/pack tracking. `doses` should be every child's doses (the bottle is shared).
+ * Works out doses left from the usual dose, the usage rate over the last 7 days,
+ * and therefore roughly when it'll run out and when it'll cross the "low" threshold.
+ */
+export function stockInfo(med, doses, now = Date.now()) {
+  const st = med.stock;
+  if (!st?.track) return null;
+  const mine = doses.filter((d) => d.medId === med.id).sort((a, b) => b.t - a.t);
+  const recentAmts = mine.slice(0, 5).map((d) => parseDose(d.dose)).filter((x) => x);
+  const perDose = parseDose(med.dose) || (recentAmts.length ? mean(recentAmts) : null);
+  const remaining = Math.max(0, +st.remaining || 0);
+  const dosesLeft = perDose ? Math.floor(remaining / perDose + 1e-6) : null;
+  const inWin = mine.filter((d) => d.t > now - WINDOW_DAYS * DAY && d.t <= now);
+  let perDay = null;
+  if (inWin.length >= 2) {
+    const span = Math.min(WINDOW_DAYS, Math.max(1, (now - inWin[inWin.length - 1].t) / DAY));
+    perDay = inWin.length / span;
+  }
+  const daysLeft = dosesLeft != null && perDay ? dosesLeft / perDay : null;
+  const lowAt = Math.max(0, +st.lowAt || 0);
+  const by = st.lowBy || 'doses';
+  const low = remaining <= 0 || (by === 'doses' ? dosesLeft != null && dosesLeft <= lowAt : daysLeft != null && daysLeft <= lowAt);
+  // when will we cross the threshold at the current rate?
+  let lowEta = null;
+  if (!low && perDay && dosesLeft != null) {
+    const dosesUntilLow = by === 'doses' ? dosesLeft - lowAt : dosesLeft - lowAt * perDay;
+    if (dosesUntilLow > 0) lowEta = now + (dosesUntilLow / perDay) * DAY;
+  }
+  const expiresAt = st.openedAt && st.expiryDays ? st.openedAt + st.expiryDays * DAY : null;
+  return {
+    remaining, size: +st.size || null, perDose, dosesLeft, perDay, daysLeft, low, lowEta,
+    empty: remaining <= 0,
+    runOutAt: daysLeft != null ? now + daysLeft * DAY : null,
+    pct: st.size ? Math.min(1, remaining / st.size) : null,
+    expiresAt, expired: expiresAt != null && now > expiresAt,
+    expiringSoon: expiresAt != null && now <= expiresAt && expiresAt - now < 2 * DAY,
+  };
+}
+
+// ---------- nappies ----------
+export function nappyStats(nappies, now = Date.now()) {
+  const ws = now - WINDOW_DAYS * DAY;
+  const recent = nappies.filter((n) => n.t >= ws && n.t <= now);
+  const days = effectiveDays(recent, 't', now);
+  const isWet = (n) => n.kind === 'wet' || (n.kind === 'mixed' && n.wet !== null);
+  const isDirty = (n) => n.kind === 'dirty' || n.kind === 'mixed';
+  const sorted = recent.slice().sort((a, b) => a.t - b.t);
+  const gaps = [];
+  for (let i = 1; i < sorted.length; i++) { const g = sorted[i].t - sorted[i - 1].t; if (g < 10 * HOUR) gaps.push(g); }
+  const colourCounts = {};
+  recent.filter(isDirty).forEach((n) => { if (n.colour) colourCounts[n.colour] = (colourCounts[n.colour] || 0) + 1; });
+  const series = lastNDays(7, now).map((d) => {
+    const inDay = nappies.filter((n) => n.t >= d.start && n.t < d.end);
+    return { ...d, wet: inDay.filter((n) => n.kind === 'wet').length, dirty: inDay.filter((n) => n.kind === 'dirty').length, mixed: inDay.filter((n) => n.kind === 'mixed').length };
+  });
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const todays = nappies.filter((n) => n.t >= today.getTime());
+  const last = nappies.slice().sort((a, b) => b.t - a.t)[0];
+  const lastDirty = nappies.filter(isDirty).sort((a, b) => b.t - a.t)[0];
+  return {
+    days,
+    perDay: recent.length / days,
+    wetPerDay: recent.filter(isWet).length / days,
+    dirtyPerDay: recent.filter(isDirty).length / days,
+    bypassPerWeek: (recent.filter((n) => n.bypass).length / days) * 7,
+    avgGap: median(gaps),
+    nextChange: last && gaps.length >= 3 ? last.t + median(gaps) : null,
+    last, lastDirty,
+    todayWet: todays.filter(isWet).length,
+    todayDirty: todays.filter(isDirty).length,
+    colourCounts, series,
+  };
+}

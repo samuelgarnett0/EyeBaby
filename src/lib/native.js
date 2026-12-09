@@ -49,6 +49,44 @@ export async function scheduleReminder(key, at, title, body) {
   } catch (e) { console.warn('notify failed', e); }
 }
 
+export async function notifyNow(key, title, body) {
+  if (!isNative) return;
+  if (!(await ensurePermission())) return;
+  try {
+    await LocalNotifications.schedule({ notifications: [{ id: idFor(key), title, body, schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true } }] });
+  } catch (e) { console.warn('notify failed', e); }
+}
+
+// Repeats every day at hh:mm
+export async function scheduleDaily(key, hhmm, title, body) {
+  if (!isNative) return;
+  if (!(await ensurePermission())) return;
+  const [hour, minute] = hhmm.split(':').map(Number);
+  const id = idFor(key);
+  try {
+    await LocalNotifications.cancel({ notifications: [{ id }] });
+    await LocalNotifications.schedule({ notifications: [{ id, title, body, schedule: { on: { hour, minute }, allowWhileIdle: true } }] });
+  } catch (e) { console.warn('daily notify failed', e); }
+}
+
+// Shrink a photo to a small JPEG data URL so it fits comfortably in local storage.
+export function resizeImage(file, max = 480, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+
 export async function cancelReminder(key) {
   if (!isNative) return;
   try { await LocalNotifications.cancel({ notifications: [{ id: idFor(key) }] }); } catch { /* ignore */ }

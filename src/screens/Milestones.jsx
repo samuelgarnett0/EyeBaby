@@ -1,3 +1,4 @@
+import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
 import { useStore, upsert, remove } from '../lib/store.js';
 import { fmtDate, fmtAge, todayIso } from '../lib/format.js';
@@ -181,6 +182,7 @@ export function MilestonesScreen() {
     <div class="screen">
       <header class="screen-head">
         <h1>Milestones</h1>
+        <ChildChip />
         <button class="fab-small" onClick={() => (tab === 'words' ? openWord() : openMilestone())} aria-label="Add"><Icon name="plus" /></button>
       </header>
       <Segmented options={[{ value: 'timeline', label: 'Milestones', icon: '⭐' }, { value: 'words', label: 'Words', icon: '🗣️' }]} value={tab} onChange={setTab} />

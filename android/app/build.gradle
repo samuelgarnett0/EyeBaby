@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "app.eyebaby.tracker"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,7 +22,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // A fixed key (committed on purpose) so every CI build can install over the
+    // previous one. Fine for a sideloaded personal app – use a private key for Play Store.
+    signingConfigs {
+        sideload {
+            storeFile file('eyebaby.keystore')
+            storePassword 'eyebaby-sideload'
+            keyAlias 'eyebaby'
+            keyPassword 'eyebaby-sideload'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.sideload
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

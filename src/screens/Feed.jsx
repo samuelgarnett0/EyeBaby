@@ -1,3 +1,4 @@
+import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
 import { useStore } from '../lib/store.js';
 import { feedStats, predictFeeds, pumpStats } from '../lib/stats.js';
@@ -196,6 +197,7 @@ export function FeedScreen() {
     <div class="screen">
       <header class="screen-head">
         <h1>Feeding</h1>
+        <ChildChip />
         <button class="fab-small" onClick={() => openFeed('bottle')} aria-label="Log feed"><Icon name="plus" /></button>
       </header>
       <div class="quick-row">

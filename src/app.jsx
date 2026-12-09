@@ -10,12 +10,14 @@ import { FeedScreen } from './screens/Feed.jsx';
 import { SleepScreen } from './screens/Sleep.jsx';
 import { HealthScreen } from './screens/Health.jsx';
 import { MilestonesScreen } from './screens/Milestones.jsx';
+import { NappyScreen } from './screens/Nappy.jsx';
 import { Onboarding } from './screens/Settings.jsx';
 
 const TABS = [
   { id: 'today', label: 'Today', icon: 'today', C: TodayScreen },
   { id: 'feed', label: 'Feed', icon: 'feed', C: FeedScreen },
   { id: 'sleep', label: 'Sleep', icon: 'sleep', C: SleepScreen },
+  { id: 'nappy', label: 'Nappy', icon: 'nappy', C: NappyScreen },
   { id: 'health', label: 'Health', icon: 'health', C: HealthScreen },
   { id: 'milestones', label: 'Moments', icon: 'star', C: MilestonesScreen },
 ];
@@ -59,6 +61,7 @@ function TabBar({ tab, setTab }) {
 export function App() {
   const settings = useStore((s) => s.settings);
   const onboarded = useStore((s) => s.onboarded);
+  const childId = useStore((s) => s.baby.id);
   const [tab, setTab] = useState('today');
   const [prev, setPrev] = useState(null);
   const scroller = useRef();
@@ -92,7 +95,7 @@ export function App() {
       {!onboarded ? <Onboarding /> : (
         <>
           <main class="scroller" ref={scroller}>
-            <div class={`page slide-${prev || 'none'}`} key={tab}><Active /></div>
+            <div class={`page slide-${prev || 'none'}`} key={`${tab}-${childId}`}><Active /></div>
           </main>
           <TabBar tab={tab} setTab={go} />
         </>

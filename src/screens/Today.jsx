@@ -1,10 +1,16 @@
-import { useStore } from '../lib/store.js';
-import { predictFeeds, predictSleep, medStatus } from '../lib/stats.js';
+import { useState } from 'preact/hooks';
+import { useStore, getState, setState, childList, QUICK_DEFAULT } from '../lib/store.js';
+import { predictFeeds, predictSleep, medStatus, nappyStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtClock, fmtAge, fmtVol, ago, until, DAY } from '../lib/format.js';
-import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet } from '../ui/kit.jsx';
+import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet, toast } from '../ui/kit.jsx';
+import { QuickGrid } from '../ui/QuickGrid.jsx';
+import { haptic } from '../lib/native.js';
+import { openNappy, quickNappy, nappySummary } from './Nappy.jsx';
+import { LowStockBanner, medsForChild } from './Meds.jsx';
+import { openChildren, Avatar } from './Children.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openFeed, feedSummary } from './feedForms.jsx';
-import { SleepTimerCard, startSleep, openSleepForm } from './Sleep.jsx';
+import { SleepTimerCard, startSleep, wakeUp, openSleepForm } from './Sleep.jsx';
 import { openDose, openReading } from './Health.jsx';
 import { openMilestone, openWord } from './Milestones.jsx';
 import { openSettings } from './Settings.jsx';
@@ -36,16 +42,75 @@ function BreastLive() {
   );
 }
 
-const QUICK = [
-  { k: 'breast', icon: '🤱', label: 'Breast', run: () => openFeed('breast') },
-  { k: 'bottle', icon: '🍼', label: 'Bottle', run: () => openFeed('bottle') },
-  { k: 'pump', icon: '💧', label: 'Pump', run: () => openFeed('pump') },
-  { k: 'solids', icon: '🥣', label: 'Solids', run: () => openFeed('solids') },
-  { k: 'sleep', icon: '💤', label: 'Sleep', run: () => startSleep() },
-  { k: 'meds', icon: '💊', label: 'Medicine', run: () => openDose() },
-  { k: 'temp', icon: '🌡️', label: 'Temp', run: () => openReading() },
-  { k: 'star', icon: '⭐', label: 'Milestone', run: () => openSheet(({ close }) => <MilestonePicker close={close} />, { title: 'Something new?' }) },
-];
+// Every action that can live on the home grid. Medicines get one tile each.
+export function quickCatalog(st = getState()) {
+  const asleep = st.sleeps.some((x) => !x.end);
+  const cat = {
+    breast: { icon: '🤱', label: 'Breast', run: () => openFeed('breast') },
+    bottle: { icon: '🍼', label: 'Bottle', run: () => openFeed('bottle') },
+    pump: { icon: '🫙', label: 'Pump', run: () => openFeed('pump') },
+    solids: { icon: '🥣', label: 'Solids', run: () => openFeed('solids') },
+    sleep: { icon: asleep ? '☀️' : '💤', label: asleep ? 'Wake up' : 'Sleep', run: () => (asleep ? wakeUp() : startSleep()) },
+    nap: { icon: '😴', label: 'Add sleep', run: () => openSleepForm() },
+    nappy: { icon: '🧷', label: 'Nappy', run: () => openNappy('dirty') },
+    wet: { icon: '💧', label: 'Wet nappy', run: () => quickNappy('wet') },
+    dirty: { icon: '💩', label: 'Dirty nappy', run: () => openNappy('dirty') },
+    meds: { icon: '💊', label: 'Medicine', run: () => openDose() },
+    temp: { icon: '🌡️', label: 'Temp', run: () => openReading() },
+    milestone: { icon: '⭐', label: 'Milestone', run: () => openSheet(({ close }) => <MilestonePicker close={close} />, { title: 'Something new?' }) },
+    word: { icon: '🗣️', label: 'New word', run: () => openWord() },
+  };
+  medsForChild(st).forEach((m) => {
+    cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
+  });
+  return cat;
+}
+
+function AddQuickSheet({ close }) {
+  const st = useStore();
+  const cat = quickCatalog(st);
+  const hidden = Object.keys(cat).filter((k) => !st.quick.includes(k));
+  if (!hidden.length) return <p class="muted center">Everything is already on your home screen ✨</p>;
+  return (
+    <div class="add-grid">
+      {hidden.map((k, i) => (
+        <button key={k} type="button" class="quick glass pop-in" style={{ '--d': `${i * 30}ms` }}
+          onClick={() => { haptic('success'); setState((s) => ({ quick: [...s.quick, k] })); if (hidden.length === 1) close(); }}>
+          <span class="quick-ico">{cat[k].icon}</span><span class="quick-label">{cat[k].label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function HomeActions() {
+  const st = useStore();
+  const [editing, setEditing] = useState(false);
+  const cat = quickCatalog(st);
+  const order = st.quick.filter((k) => cat[k]);
+  return (
+    <div class="home-actions">
+      <div class="section-title qa-head">
+        <h3>Quick log</h3>
+        <div class="row gap">
+          {editing && <button type="button" class="link small" onClick={() => { setState({ quick: QUICK_DEFAULT.slice() }); toast('Reset to default'); }}>Reset</button>}
+          <button type="button" class={`edit-pill ${editing ? 'on' : ''}`} onClick={() => { haptic('light'); setEditing(!editing); }}>
+            {editing ? 'Done' : <><Icon name="edit" size={14} /> Edit</>}
+          </button>
+        </div>
+      </div>
+      <QuickGrid
+        order={order}
+        actions={cat}
+        editing={editing}
+        onReorder={(o) => setState({ quick: [...o, ...st.quick.filter((k) => !o.includes(k))] })}
+        onRemove={(k) => setState((s) => ({ quick: s.quick.filter((x) => x !== k) }))}
+        onAdd={() => openSheet(({ close }) => <AddQuickSheet close={close} />, { title: 'Add to home' })}
+      />
+      {editing && <p class="muted small center pop-in">Drag to reorder · tap − to remove · + to add more</p>}
+    </div>
+  );
+}
 
 function MilestonePicker({ close }) {
   return (
@@ -65,12 +130,15 @@ function UpNext() {
   const now = useNow(20e3);
   const pf = predictFeeds(feeds, now);
   const ps = predictSleep(sleeps, birth, now);
+  const nappies = useStore((s) => s.nappies);
+  const ns = nappyStats(nappies, now);
   const lockedMeds = meds.map((m) => ({ m, st: medStatus(m, meds, doses, now) })).filter((x) => x.st.last && x.st.last.t > now - DAY);
   const items = [];
   if (pf) items.push({ icon: '🍼', title: 'Next feed', time: pf.dueAt, sub: pf.next?.amount ? `≈ ${fmtVol(pf.next.amount)}` : pf.next?.duration ? `≈ ${fmtDur(pf.next.duration)}` : '', warn: pf.overdue });
   if (!ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
   if (!ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
   if (ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
+  if (ns.nextChange) items.push({ icon: '🧷', title: 'Nappy check', time: ns.nextChange, sub: `usually every ${fmtDur(ns.avgGap)}`, warn: ns.nextChange < now - 30 * 60e3, onClick: () => openNappy('wet') });
   lockedMeds.forEach(({ m, st }) => items.push({ icon: '💊', title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'window open' : st.limitHit ? '24h limit reached' : 'next dose allowed', ok: st.safeNow, onClick: () => openDose(m.id) }));
   items.sort((a, b) => a.time - b.time);
   if (!items.length) return null;
@@ -103,6 +171,8 @@ function TodaySummary() {
   const pumped = today.filter((f) => f.type === 'pump').reduce((a, f) => a + (f.amount || 0), 0);
   const sleepMs = sleeps.reduce((a, s) => a + Math.max(0, Math.min(s.end || Date.now(), Date.now()) - Math.max(s.start, start)), 0);
   const lastFeed = feeds.find((f) => f.type === 'bottle' || f.type === 'breast');
+  const nappies = useStore((s) => s.nappies);
+  const ns = nappyStats(nappies);
   return (
     <Card delay={140}>
       <SectionTitle>Today</SectionTitle>
@@ -110,6 +180,7 @@ function TodaySummary() {
         <Stat label="feeds" value={milk.length} sub={lastFeed ? `last ${ago(lastFeed.start)}` : ''} />
         <Stat label="bottle" value={fmtVol(ml)} />
         <Stat label="sleep" value={fmtDur(sleepMs)} />
+        <Stat label="wet / dirty" value={`${ns.todayWet} / ${ns.todayDirty}`} sub={ns.last ? `changed ${ago(ns.last.t)}` : ''} />
         {pumped > 0 && <Stat label="pumped" value={fmtVol(pumped)} />}
       </div>
       <DayRibbon dayStart={start}
@@ -128,6 +199,7 @@ function Recent() {
   const events = [
     ...feeds.slice(0, 10).map((f) => { const s = feedSummary(f); return { t: f.start, icon: s.icon, title: s.title, sub: s.detail, open: () => openFeed(f.type, f) }; }),
     ...sleeps.slice(0, 6).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
+    ...useStore((s) => s.nappies).slice(0, 6).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
     ...doses.slice(0, 4).map((d) => ({ t: d.t, icon: '💊', title: meds.find((m) => m.id === d.medId)?.name || 'Medicine', sub: d.dose ? `${d.dose} ${d.unit || ''}` : '', open: () => openDose(d.medId, d) })),
   ].sort((a, b) => b.t - a.t).slice(0, 8);
   if (!events.length) return null;
@@ -147,24 +219,29 @@ function Recent() {
 
 export function TodayScreen() {
   const baby = useStore((s) => s.baby);
+  const kids = childList(useStore());
   return (
     <div class="screen">
       <header class="screen-head hero">
         <div>
           <div class="muted">{greeting()}</div>
-          <h1 class="baby-name">{baby.name || 'Little one'} <span class="wave">👋</span></h1>
+          <button type="button" class="name-btn" onClick={openChildren}>
+            <h1 class="baby-name">{baby.name || 'Little one'} <span class="wave">{baby.emoji || '👋'}</span></h1>
+            <Icon name="chevron" size={18} class="name-chev" />
+          </button>
           {baby.birth && <div class="age-pill">{fmtAge(baby.birth)} old</div>}
         </div>
-        <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
+        <div class="head-actions">
+          <button class="kid-stack" onClick={openChildren} aria-label="Children">
+            {kids.slice(0, 3).map((k) => <Avatar key={k.id} child={k} size={34} ring={k.id === baby.id} />)}
+            {kids.length < 2 && <span class="kid-add">＋</span>}
+          </button>
+          <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
+        </div>
       </header>
       <BreastLive />
-      <div class="quick-grid">
-        {QUICK.map((q, i) => (
-          <button key={q.k} class="quick glass pop-in" style={{ '--d': `${i * 40}ms` }} onClick={q.run}>
-            <span class="quick-ico">{q.icon}</span><span>{q.label}</span>
-          </button>
-        ))}
-      </div>
+      <LowStockBanner />
+      <HomeActions />
       <SleepTimerCard />
       <UpNext />
       <TodaySummary />

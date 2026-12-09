@@ -36,23 +36,43 @@ export const DEFAULT_MEDS = [
   },
 ];
 
+export const CHILD_EMOJI = ['👶', '🧒', '👧', '👦', '🐣', '🐻', '🐰', '🦊', '🐼', '🐥'];
+export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fdba74'];
+
+// Keys that belong to a single child. Everything else (settings, custom lists,
+// medicine cabinet) is shared between children.
+export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'doses', 'illnesses', 'readings', 'milestones', 'timers'];
+
+export const emptyChild = (baby = {}) => ({
+  baby: { id: uid(), name: '', birth: '', emoji: '👶', color: CHILD_COLORS[0], ...baby },
+  feeds: [], sleeps: [], nappies: [], doses: [], illnesses: [], readings: [], milestones: [],
+  timers: { breast: null, sleep: null, pump: null },
+});
+
+export const QUICK_DEFAULT = ['breast', 'bottle', 'nappy', 'sleep', 'pump', 'meds', 'temp', 'milestone'];
+
 export const defaultState = () => ({
-  version: 1,
+  version: 2,
   onboarded: false,
-  baby: { name: '', birth: '' },
+  baby: { id: uid(), name: '', birth: '', emoji: '👶', color: CHILD_COLORS[0] },
+  profiles: {},   // inactive children: id -> per-child data
+  childOrder: [],
+  quick: QUICK_DEFAULT.slice(),
   settings: {
     units: 'ml', temp: 'C', clock: '24', theme: 'dark', glow: 'aurora',
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
-    haptics: true, medReminders: true, feedReminders: false, motion: 'bouncy',
+    haptics: true, medReminders: true, stockReminders: true, feedReminders: false, motion: 'bouncy',
   },
   custom: {
     symptoms: DEFAULT_SYMPTOMS.slice(),
     milkColours: DEFAULT_MILK_COLOURS.slice(),
     bottleAmounts: [60, 90, 120, 150, 180],
+    pooColours: [],
     foods: ['Banana', 'Avocado', 'Sweet potato', 'Porridge', 'Carrot', 'Apple'],
   },
   feeds: [],      // breast | bottle | solids | pump
   sleeps: [],     // nap | night
+  nappies: [],    // wet | dirty | mixed | dry
   meds: DEFAULT_MEDS.map((m) => ({ ...m })),
   doses: [],
   illnesses: [],
@@ -65,20 +85,32 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const base = defaultState();
-    return {
-      ...base,
-      ...parsed,
-      baby: { ...base.baby, ...parsed.baby },
-      settings: { ...base.settings, ...parsed.settings },
-      custom: { ...base.custom, ...parsed.custom },
-      timers: { ...base.timers, ...parsed.timers },
-    };
+    return normalise(JSON.parse(raw));
   } catch (e) {
     console.warn('Failed to load state', e);
     return defaultState();
   }
+}
+
+function normalise(parsed) {
+  const base = defaultState();
+  const st = {
+    ...base,
+    ...parsed,
+    baby: { ...base.baby, ...parsed.baby },
+    settings: { ...base.settings, ...parsed.settings },
+    custom: { ...base.custom, ...parsed.custom },
+    timers: { ...base.timers, ...parsed.timers },
+    profiles: parsed.profiles || {},
+    quick: Array.isArray(parsed.quick) ? parsed.quick : base.quick,
+  };
+  if (!st.baby.id) st.baby.id = uid();
+  // v1 entries could be saved without ids – give every record one.
+  for (const k of ['feeds', 'sleeps', 'nappies', 'doses', 'illnesses', 'readings', 'milestones', 'meds']) {
+    st[k] = (st[k] || []).map((x) => (x.id ? x : { ...x, id: uid() }));
+  }
+  if (!st.childOrder?.length) st.childOrder = [st.baby.id, ...Object.keys(st.profiles)];
+  return st;
 }
 
 let state = load();
@@ -118,8 +150,8 @@ const sortDesc = (arr, k) => arr.slice().sort((a, b) => b[k] - a[k]);
 export function upsert(coll, item, sortKey = 'start') {
   setState((s) => {
     const list = s[coll];
-    const i = list.findIndex((x) => x.id === item.id);
-    const next = i >= 0 ? list.map((x) => (x.id === item.id ? { ...x, ...item } : x)) : [...list, { id: uid(), ...item }];
+    const i = item.id ? list.findIndex((x) => x.id === item.id) : -1;
+    const next = i >= 0 ? list.map((x) => (x.id === item.id ? { ...x, ...item } : x)) : [...list, { ...item, id: item.id || uid() }];
     return { [coll]: sortKey ? sortDesc(next, sortKey) : next };
   });
 }
@@ -149,13 +181,7 @@ export function importJSON(text) {
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.feeds)) {
     throw new Error('This file does not look like an EyeBaby backup.');
   }
-  const base = defaultState();
-  state = {
-    ...base, ...parsed,
-    settings: { ...base.settings, ...parsed.settings },
-    custom: { ...base.custom, ...parsed.custom },
-    timers: { ...base.timers, ...parsed.timers },
-  };
+  state = normalise(parsed);
   persist();
   listeners.forEach((l) => l(state));
 }
@@ -166,11 +192,64 @@ export function resetAll() {
   listeners.forEach((l) => l(state));
 }
 
+// Every child's doses – medicine bottles are shared, so stock maths needs all of them.
+export function allDoses(s = state) {
+  return [...s.doses, ...Object.values(s.profiles).flatMap((p) => p.doses || [])];
+}
+
+// ---------- children ----------
+export function childList(s = state) {
+  const all = { [s.baby.id]: s.baby };
+  Object.entries(s.profiles).forEach(([id, p]) => { all[id] = p.baby; });
+  const order = s.childOrder.filter((id) => all[id]);
+  Object.keys(all).forEach((id) => { if (!order.includes(id)) order.push(id); });
+  return order.map((id) => all[id]);
+}
+
+export function switchChild(id) {
+  if (id === state.baby.id || !state.profiles[id]) return;
+  setState((s) => {
+    const stash = Object.fromEntries(CHILD_KEYS.map((k) => [k, s[k]]));
+    const target = s.profiles[id];
+    const profiles = { ...s.profiles, [s.baby.id]: stash };
+    delete profiles[id];
+    return { ...emptyChild(), ...target, profiles };
+  });
+}
+
+export function addChild(baby) {
+  const child = emptyChild({ color: CHILD_COLORS[childList().length % CHILD_COLORS.length], ...baby });
+  setState((s) => ({ profiles: { ...s.profiles, [child.baby.id]: child }, childOrder: [...s.childOrder, child.baby.id] }));
+  switchChild(child.baby.id);
+  return child.baby.id;
+}
+
+export function updateChild(id, patch) {
+  setState((s) => {
+    if (id === s.baby.id) return { baby: { ...s.baby, ...patch } };
+    const p = s.profiles[id];
+    return { profiles: { ...s.profiles, [id]: { ...p, baby: { ...p.baby, ...patch } } } };
+  });
+}
+
+export function removeChild(id) {
+  const kids = childList();
+  if (kids.length < 2) return;
+  if (id === state.baby.id) switchChild(kids.find((k) => k.id !== id).id);
+  setState((s) => {
+    const profiles = { ...s.profiles };
+    delete profiles[id];
+    return { profiles, childOrder: s.childOrder.filter((x) => x !== id) };
+  });
+}
+
 // Demo data so the averages & predictions have something to chew on.
 export function loadDemoData() {
   const now = Date.now();
   const H = 3600e3, M = 60e3, D = 24 * H;
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const nappies = [];
+  const pooCols = ['mustard', 'mustard', 'yellow', 'green', 'brown'];
   const feeds = [], sleeps = [], doses = [], readings = [], illnesses = [], milestones = [];
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
   for (let d = 7; d >= 0; d--) {
@@ -192,6 +271,19 @@ export function loadDemoData() {
       if (t > now) continue;
       const l = Math.round(rnd(40, 90)), r = Math.round(rnd(35, 85));
       feeds.push({ id: uid(), type: 'pump', start: t, end: t + 18 * M, amountL: l, amountR: r, amount: l + r, colour: hr < 8 ? 'creamy' : 'white' });
+    }
+    for (const hr of [1.5, 5.5, 8.2, 11.1, 14, 17, 19.2, 22.6]) {
+      const t = base + hr * H + rnd(-30, 30) * M;
+      if (t > now) continue;
+      const dirty = Math.random() < 0.38;
+      nappies.push({
+        id: uid(), t, kind: dirty ? (Math.random() < 0.6 ? 'mixed' : 'dirty') : 'wet',
+        wet: dirty && Math.random() < 0.4 ? null : ['light', 'medium', 'heavy'][Math.floor(rnd(0, 3))],
+        colour: dirty ? pooCols[Math.floor(rnd(0, pooCols.length))] : null,
+        consistency: dirty ? ['seedy', 'soft', 'runny', 'soft'][Math.floor(rnd(0, 4))] : null,
+        amount: dirty ? ['small', 'medium', 'large'][Math.floor(rnd(0, 3))] : null,
+        bypass: dirty && Math.random() < 0.08,
+      });
     }
     // sleep: night 19:30 -> 06:45, naps
     const nightS = base + 19.4 * H + rnd(-20, 25) * M;
@@ -225,9 +317,10 @@ export function loadDemoData() {
   );
   setState((s) => ({
     onboarded: true,
-    baby: { name: s.baby.name || 'Luna', birth: s.baby.birth || birth.toISOString().slice(0, 10) },
-    feeds: sortDesc(feeds, 'start'), sleeps: sortDesc(sleeps, 'start'),
+    baby: { ...s.baby, name: s.baby.name || 'Luna', birth: s.baby.birth || birth.toISOString().slice(0, 10) },
+    feeds: sortDesc(feeds, 'start'), sleeps: sortDesc(sleeps, 'start'), nappies: sortDesc(nappies, 't'),
     doses: sortDesc(doses, 't'), readings: sortDesc(readings, 't'),
     illnesses, milestones,
+    meds: s.meds.map((m) => (m.id === 'med-paracetamol' ? { ...m, dose: m.dose || '2.5', stock: { track: true, size: 100, remaining: 12.5, lowAt: 5, lowBy: 'doses', openedAt: now - 20 * D, expiryDays: 0, ...(m.stock?.track ? m.stock : {}) } } : m)),
   }));
 }
