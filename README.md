@@ -69,7 +69,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Units: ml/oz, °C/°F, 12h/24h clock
 
 **Personal & tidy** (v1.5)
-- Your name on the welcome screen and greeting, a daily "how are you doing?" check-in for you (mood, sleep, self-care), a 7-day mood strip, and gentle support links if you've had a few low days. A little sign-off at the bottom of Today. The check-in can be turned off
+- Your name on the welcome screen and greeting, and a small once-a-day "how are you doing?" pop-up with five faces. Low faces gently offer to write it down or see who to talk to – nothing pushy. A little sign-off at the bottom of Today, where you can change today's answer. The check-in can be turned off
 - Each child has their own home buttons, with sensible defaults for their age (no breastfeeding buttons for a toddler)
 - Customisable bottom bar: Today and More are fixed, pick up to 4 pages in between. Everything else lives in More (Nappy, Allergy, Growth, Moments, Children, Export, Settings)
 - Health is simpler (Medicine, Sick, Illness) with links to Allergies and Growth

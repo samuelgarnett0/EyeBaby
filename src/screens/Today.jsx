@@ -19,7 +19,7 @@ import { openSettings } from './Settings.jsx';
 import { openSick, sickAlerts, SickAlert, SICK_COLOURS, SICK_AMOUNTS } from './Sick.jsx';
 import { openGrowth, growthDue } from './Growth.jsx';
 import { openLadderLog } from './Allergy.jsx';
-import { CheckInCard, TodayFooter, parentName } from './Wellbeing.jsx';
+import { CheckInPopup, TodayFooter, parentName } from './Wellbeing.jsx';
 import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
@@ -346,13 +346,13 @@ export function TodayScreen() {
       <HealthAlerts />
       <LowStockBanner />
       <HomeActions />
-      <CheckInCard />
       <TummyCard />
       <SleepTimerCard />
       <UpNext />
       <TodaySummary />
       <Recent />
       <TodayFooter />
+      <CheckInPopup />
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import { useStore, getState, setState, uid, updateSettings } from '../lib/store.js';
 import { haptic } from '../lib/native.js';
 import { DAY, fmtDay } from '../lib/format.js';
-import { Card, Chips, Btn, openSheet, toast } from '../ui/kit.jsx';
+import { Btn, openSheet, toast } from '../ui/kit.jsx';
 
 export const MOODS = [
   { v: 1, e: '😫', label: 'Really struggling' },
@@ -11,8 +12,6 @@ export const MOODS = [
   { v: 4, e: '🙂', label: 'Pretty good' },
   { v: 5, e: '😄', label: 'Great' },
 ];
-const SLEEP = ['Under 4 h', '4–6 h', '6–8 h', '8 h+'];
-const CARE = ['💧 Had a drink', '🍽️ Ate a proper meal', '🚶 Got outside', '🗣️ Talked to someone', '🛁 Some me-time', '😴 Had a nap'];
 
 const REPLIES = {
   1: 'That sounds really hard. You don\'t have to do this alone – please reach out to someone today.',
@@ -48,7 +47,7 @@ export function needsSupport(s) {
 function saveCheck(patch) {
   const s = getState();
   const cur = todaysCheck(s);
-  const entry = { id: cur?.id || uid(), t: cur?.t || Date.now(), mood: 3, sleep: null, care: [], note: '', ...cur, ...patch };
+  const entry = { id: cur?.id || uid(), t: cur?.t || Date.now(), mood: 3, note: '', ...cur, ...patch };
   setState((x) => ({ parentChecks: [entry, ...(x.parentChecks || []).filter((c) => c.id !== entry.id)].slice(0, 400) }));
 }
 
@@ -91,42 +90,94 @@ export function SupportBox() {
   );
 }
 
-export function CheckInCard() {
+const todayKey = () => new Date().toDateString();
+let shownThisSession = false;
+
+/**
+ * Small once-a-day pop-up with five faces. Good faces just say thanks and go.
+ * Low faces gently offer to write it down or see who to talk to – nothing more.
+ */
+export function CheckInPopup() {
   const s = useStore();
-  const [open, setOpen] = useState(false);
-  if (!s.settings.wellbeing) return null;
+  const [stage, setStage] = useState('ask'); // ask | thanks | low | note
+  const [hidden, setHidden] = useState(false);
+  const [note, setNote] = useState('');
+  const [show, setShow] = useState(false);
+  // Once per app opening at most – it shouldn't pop up every time you come back to Today.
+  useEffect(() => { if (shownThisSession) return undefined; const t = setTimeout(() => { shownThisSession = true; setShow(true); }, 1800); return () => clearTimeout(t); }, []);
   const name = parentName(s);
   const today = todaysCheck(s);
-  const checks = s.parentChecks || [];
-  if (today && !open) {
-    return (
-      <Card class="checkin done" delay={40}>
-        <button type="button" class="checkin-mini" onClick={() => setOpen(true)}>
-          <span class="checkin-emoji">{MOODS[today.mood - 1].e}</span>
-          <span class="row-main"><b>{name ? `${name}, you're` : 'You\'re'} feeling {MOODS[today.mood - 1].label.toLowerCase()} today</b><span class="row-sub">{REPLIES[today.mood]}</span></span>
-        </button>
-        <Week checks={checks} />
-        {needsSupport(s) && <SupportBox />}
-      </Card>
-    );
-  }
-  return (
-    <Card class="checkin glow-card" delay={40}>
-      <div class="checkin-head"><b>How are you doing today{name ? `, ${name}` : ''}?</b><span class="muted small">A quick check-in, just for you</span></div>
-      <MoodRow value={today?.mood} onPick={(v) => { saveCheck({ mood: v }); setOpen(true); if (v <= 2) haptic('warning'); }} />
-      {today && (
-        <div class="checkin-more pop-in">
-          <p class="small">{REPLIES[today.mood]}</p>
-          <div class="field-label">Sleep last night</div>
-          <Chips options={SLEEP} value={today.sleep} onChange={(v) => saveCheck({ sleep: v })} />
-          <div class="field-label">Today I've…</div>
-          <Chips multi options={CARE} value={today.care || []} onChange={(v) => saveCheck({ care: v })} />
-          <input class="input" placeholder="Anything on your mind? (private)" value={today.note || ''} onInput={(e) => saveCheck({ note: e.currentTarget.value })} />
-          {needsSupport(s) && <SupportBox />}
-          <Btn kind="ghost" class="full" onClick={() => { setOpen(false); toast('Thanks for checking in 💛'); }}>Done</Btn>
+  const dismissedToday = s.settings.checkinDismissed === todayKey();
+  if (!s.settings.wellbeing || hidden || !show) return null;
+  if ((today || dismissedToday) && stage === 'ask') return null;
+
+  const close = () => { setHidden(true); };
+  const notNow = () => { updateSettings({ checkinDismissed: todayKey() }); close(); };
+  const pick = (v) => {
+    haptic('light');
+    saveCheck({ mood: v });
+    if (v <= 2) setStage('low');
+    else { setStage('thanks'); setTimeout(close, 2200); }
+  };
+
+  // Portal to <body> so it floats above the bottom bar (the page itself is animated/transformed).
+  return createPortal((
+    <div class="checkin-pop glass-strong" role="dialog" aria-label="Check-in">
+      {stage === 'ask' && (
+        <>
+          <div class="cp-head"><b>How are you doing{name ? `, ${name}` : ''}?</b><button type="button" class="cp-x" onClick={notNow} aria-label="Not now">✕</button></div>
+          <div class="mood-row small">
+            {MOODS.map((m) => <button type="button" key={m.v} class="mood" onClick={() => pick(m.v)} aria-label={m.label}><span>{m.e}</span></button>)}
+          </div>
+        </>
+      )}
+      {stage === 'thanks' && <div class="cp-thanks bounce-in">{MOODS[(todaysCheck(getState())?.mood || 4) - 1].e} {REPLIES[todaysCheck(getState())?.mood || 4]}</div>}
+      {stage === 'low' && (
+        <div class="pop-in">
+          <div class="cp-head"><b>Sorry today's tough 💛</b><button type="button" class="cp-x" onClick={close} aria-label="Close">✕</button></div>
+          <p class="small">No pressure at all – if it helps, you can jot down what's going on, or see who's there to talk to.</p>
+          <div class="cp-actions">
+            <button type="button" class="chip" onClick={() => setStage('note')}>✏️ Write it down</button>
+            <button type="button" class="chip" onClick={() => { close(); openSupport(); }}>🗣️ Who can I talk to?</button>
+            <button type="button" class="chip" onClick={close}>I'm OK, thanks</button>
+          </div>
         </div>
       )}
-    </Card>
+      {stage === 'note' && (
+        <div class="pop-in">
+          <div class="cp-head"><b>What's on your mind?</b><button type="button" class="cp-x" onClick={close} aria-label="Close">✕</button></div>
+          <textarea class="input" rows="3" placeholder="Just for you – it stays on this phone" value={note} onInput={(e) => setNote(e.currentTarget.value)} />
+          <div class="cp-actions">
+            <button type="button" class="chip on" onClick={() => { saveCheck({ note }); toast('Saved 💛'); close(); }}>Save</button>
+            <button type="button" class="chip" onClick={() => { close(); openSupport(); }}>🗣️ Who can I talk to?</button>
+          </div>
+        </div>
+      )}
+    </div>
+  ), document.body);
+}
+
+export function openSupport() {
+  openSheet(() => <SupportBox />, { title: 'Here if you need it' });
+}
+
+/** Re-open the check-in from the footer (e.g. to change today's answer). */
+export function openCheckIn() {
+  openSheet(({ close }) => <CheckInSheet close={close} />, { title: 'How are you doing?' });
+}
+
+function CheckInSheet({ close }) {
+  const s = useStore();
+  const today = todaysCheck(s);
+  return (
+    <div class="form">
+      <MoodRow value={today?.mood} onPick={(v) => saveCheck({ mood: v })} />
+      {today && <p class="small">{REPLIES[today.mood]}</p>}
+      {today && today.mood <= 2 && <button type="button" class="link small" onClick={() => { close(); openSupport(); }}>Who can I talk to?</button>}
+      <Week checks={s.parentChecks || []} />
+      <textarea class="input" rows="2" placeholder="Anything on your mind? (private)" value={today?.note || ''} onInput={(e) => saveCheck({ note: e.currentTarget.value })} disabled={!today} />
+      <Btn class="full" onClick={close}>Done</Btn>
+    </div>
   );
 }
 
@@ -142,7 +193,8 @@ export function TodayFooter() {
       <div class="tf-heart">💛</div>
       <p><b>{name ? `${msg.replace(/\.$/, '')}, ${name}.` : msg}</b></p>
       <p class="muted small">Looking after {baby || 'your little one'} starts with looking after you.</p>
-      {s.settings.wellbeing && !checked && <button type="button" class="link small" onClick={() => document.querySelector('.checkin')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Do today's check-in</button>}
+      {s.settings.wellbeing && <button type="button" class="link small" onClick={openCheckIn}>{checked ? `Today: ${MOODS[checked.mood - 1].e} · change` : 'How are you today?'}</button>}
+      {s.settings.wellbeing && needsSupport(s) && <button type="button" class="link small muted" onClick={openSupport}>Support for you, whenever you want it</button>}
       {!name && <button type="button" class="link small" onClick={openNameSheet}>Add your name</button>}
     </div>
   );
