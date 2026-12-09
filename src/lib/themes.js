@@ -1,0 +1,32 @@
+// Ambient glow palettes. `blobs` drive the animated background, `accent` the UI.
+export const GLOWS = {
+  aurora:   { name: 'Aurora',    blobs: ['#22d3ee', '#a78bfa', '#34d399', '#6366f1'], accent: '#8be9fd', accent2: '#b49bff' },
+  sunset:   { name: 'Sunset',    blobs: ['#fb923c', '#f472b6', '#facc15', '#a855f7'], accent: '#ffb38a', accent2: '#ff8fc8' },
+  ocean:    { name: 'Ocean',     blobs: ['#0ea5e9', '#2dd4bf', '#3b82f6', '#06b6d4'], accent: '#67e8f9', accent2: '#93c5fd' },
+  lavender: { name: 'Lavender',  blobs: ['#c084fc', '#f0abfc', '#818cf8', '#e879f9'], accent: '#d8b4fe', accent2: '#f5a8ff' },
+  mint:     { name: 'Mint',      blobs: ['#4ade80', '#2dd4bf', '#a3e635', '#22c55e'], accent: '#86efac', accent2: '#5eead4' },
+  rose:     { name: 'Rose gold', blobs: ['#fda4af', '#fbbf24', '#f472b6', '#fb7185'], accent: '#fecdd3', accent2: '#fcd34d' },
+  peach:    { name: 'Peach',     blobs: ['#fdba74', '#fca5a5', '#fde68a', '#f9a8d4'], accent: '#fed7aa', accent2: '#fda4af' },
+  midnight: { name: 'Midnight',  blobs: ['#1e40af', '#6d28d9', '#0f766e', '#312e81'], accent: '#a5b4fc', accent2: '#99f6e4' },
+  candy:    { name: 'Candy',     blobs: ['#f472b6', '#60a5fa', '#facc15', '#4ade80'], accent: '#f9a8d4', accent2: '#93c5fd' },
+  ember:    { name: 'Ember',     blobs: ['#ef4444', '#f97316', '#eab308', '#be123c'], accent: '#fca5a5', accent2: '#fdba74' },
+};
+
+export function applyTheme(settings) {
+  const g = GLOWS[settings.glow] || GLOWS.aurora;
+  const root = document.documentElement;
+  root.dataset.theme = settings.theme;
+  root.dataset.glass = settings.glass;
+  const st = root.style;
+  g.blobs.forEach((c, i) => st.setProperty(`--b${i + 1}`, c));
+  st.setProperty('--accent', g.accent);
+  st.setProperty('--accent2', g.accent2);
+  st.setProperty('--c1', g.blobs[3]);
+  st.setProperty('--c2', g.blobs[0]);
+  st.setProperty('--c3', g.blobs[1]);
+  st.setProperty('--c4', g.accent);
+  st.setProperty('--c5', g.accent2);
+  st.setProperty('--glow-o', String(settings.glowIntensity ?? 1));
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = settings.theme === 'light' ? '#f4f1fb' : '#0b0716';
+}

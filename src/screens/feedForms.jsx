@@ -1,0 +1,259 @@
+import { useState } from 'preact/hooks';
+import { getState, upsert, remove, setTimer, updateCustom, useStore } from '../lib/store.js';
+import {
+  fmtClock, fmtTime, toLocalInput, fromLocalInput, isNight, volUnit, toDisplayVol, fromDisplayVol, fmtVol, MIN,
+} from '../lib/format.js';
+import { predictFeeds } from '../lib/stats.js';
+import { haptic, scheduleReminder } from '../lib/native.js';
+import { Segmented, Chips, Field, Stepper, Btn, Toggle, toast, useNow, confirmDelete, openSheet } from '../ui/kit.jsx';
+import { Icon } from '../ui/icons.jsx';
+
+export const FEED_TYPES = [
+  { value: 'breast', label: 'Breast', icon: '🤱' },
+  { value: 'bottle', label: 'Bottle', icon: '🍼' },
+  { value: 'pump', label: 'Pump', icon: '💧' },
+  { value: 'solids', label: 'Solids', icon: '🥣' },
+];
+
+export const MILK_TYPES = [
+  { value: 'formula', label: 'Formula' },
+  { value: 'breast', label: 'Breast milk' },
+  { value: 'mixed', label: 'Mixed' },
+];
+
+export function openFeed(type = 'bottle', initial = null) {
+  openSheet(({ close }) => <FeedForm type={initial?.type || type} initial={initial} close={close} />, {
+    title: initial ? 'Edit feed' : 'Log feed',
+  });
+}
+
+function afterFeedSaved() {
+  const s = getState();
+  if (!s.settings.feedReminders) return;
+  const p = predictFeeds(s.feeds);
+  if (p?.next) scheduleReminder('feed-next', p.next.t - 5 * MIN, 'Feed coming up 🍼', `Based on this week, the next feed is expected around ${fmtTime(p.next.t)}${p.next.amount ? ` (~${fmtVol(p.next.amount)})` : ''}.`);
+}
+
+function TimeRow({ value, onChange, label = 'Time' }) {
+  return (
+    <Field label={label}>
+      <div class="row gap">
+        <input class="input" type="datetime-local" value={toLocalInput(value)} onInput={(e) => { const v = fromLocalInput(e.currentTarget.value); if (v) onChange(v); }} />
+        <button type="button" class="mini-btn" onClick={() => onChange(Date.now())}>Now</button>
+      </div>
+    </Field>
+  );
+}
+
+export function ColourPicker({ value, note, onChange, onNote }) {
+  const colours = useStore((s) => s.custom.milkColours);
+  const cur = colours.find((c) => c.id === value);
+  return (
+    <Field label="Milk colour">
+      <div class="swatches">
+        {colours.map((c) => (
+          <button
+            type="button" key={c.id} class={`swatch ${value === c.id ? 'on' : ''}`} style={{ '--sw': c.hex }}
+            onClick={() => { haptic('light'); onChange(value === c.id ? null : c.id); }} aria-label={c.label}
+          >
+            <span />
+          </button>
+        ))}
+      </div>
+      {cur && (
+        <div class={`swatch-note pop-in ${cur.id === 'pink' || cur.id === 'brown' ? 'warn' : ''}`}>
+          <b>{cur.label}</b> – {cur.note}
+        </div>
+      )}
+      <input class="input" placeholder="Describe the colour / consistency (optional)" value={note || ''} onInput={(e) => onNote(e.currentTarget.value)} />
+    </Field>
+  );
+}
+
+function BreastTimer({ onManual }) {
+  const timer = useStore((s) => s.timers.breast);
+  const feeds = useStore((s) => s.feeds);
+  const now = useNow(500);
+  const lastBreast = feeds.find((f) => f.type === 'breast');
+  const lastSide = lastBreast ? (lastBreast.lastSide || ((lastBreast.durR || 0) > 0 ? 'R' : 'L')) : null;
+  const t = timer || { side: null, accL: 0, accR: 0, segStart: null, startedAt: null };
+  const live = (side) => t[`acc${side}`] + (t.side === side && t.segStart ? now - t.segStart : 0);
+
+  const tap = (side) => {
+    haptic('medium');
+    const n = Date.now();
+    const next = { ...t, startedAt: t.startedAt || n };
+    if (t.side && t.segStart) next[`acc${t.side}`] += n - t.segStart;
+    if (t.side === side) { next.side = null; next.segStart = null; next.lastSide = side; }
+    else { next.side = side; next.segStart = n; next.lastSide = side; }
+    setTimer('breast', next);
+  };
+
+  return (
+    <div class="breast-timer">
+      {lastSide && !timer && <div class="hint-pill pop-in">Last feed ended on {lastSide === 'L' ? 'left' : 'right'} – try starting on the <b>{lastSide === 'L' ? 'right' : 'left'}</b></div>}
+      <div class="side-row">
+        {['L', 'R'].map((side) => (
+          <button key={side} type="button" class={`side-btn ${t.side === side ? 'running' : ''}`} onClick={() => tap(side)}>
+            <span class="side-letter">{side === 'L' ? 'Left' : 'Right'}</span>
+            <span class="side-clock">{fmtClock(live(side))}</span>
+            <span class="side-ico"><Icon name={t.side === side ? 'pause' : 'play'} size={20} fill={t.side === side ? 'none' : 'currentColor'} /></span>
+          </button>
+        ))}
+      </div>
+      <div class="timer-total">Total {fmtClock(live('L') + live('R'))}</div>
+      <button type="button" class="link" onClick={onManual}>Enter times manually instead</button>
+    </div>
+  );
+}
+
+export function FeedForm({ type: initialType, initial, close }) {
+  const s = getState();
+  const timer = useStore((st) => st.timers.breast);
+  const [type, setType] = useState(initialType || 'bottle');
+  const [manual, setManual] = useState(!!initial);
+  const [f, setF] = useState(() => ({
+    start: Date.now(), milk: 'formula', amount: s.custom.bottleAmounts[2] || 120,
+    durL: 0, durR: 0, amountL: 60, amountR: 60, pumpMin: 15, food: [], foodAmount: '', reaction: null,
+    colour: null, colourNote: '', note: '', night: null,
+    ...initial,
+    durLMin: initial?.durL ? Math.round(initial.durL / 60) : 0,
+    durRMin: initial?.durR ? Math.round(initial.durR / 60) : 0,
+  }));
+  const set = (patch) => setF((x) => ({ ...x, ...patch }));
+  const [newFood, setNewFood] = useState('');
+  const night = f.night ?? isNight(f.start);
+  const unit = volUnit();
+
+  const save = () => {
+    const base = { id: f.id, type, start: f.start, note: f.note, night };
+    let item;
+    if (type === 'breast') {
+      if (!manual && timer) {
+        const n = Date.now();
+        let accL = timer.accL, accR = timer.accR;
+        if (timer.side && timer.segStart) { if (timer.side === 'L') accL += n - timer.segStart; else accR += n - timer.segStart; }
+        if (accL + accR < 1000) { toast('Start the timer first', 'warn'); return; }
+        item = { ...base, start: timer.startedAt, end: n, durL: Math.round(accL / 1000), durR: Math.round(accR / 1000), lastSide: timer.lastSide, night: isNight(timer.startedAt) };
+        setTimer('breast', null);
+      } else {
+        const durL = Math.round((+f.durLMin || 0) * 60), durR = Math.round((+f.durRMin || 0) * 60);
+        if (!durL && !durR) { toast('Add minutes for at least one side', 'warn'); return; }
+        item = { ...base, durL, durR, end: f.start + (durL + durR) * 1000, lastSide: durR ? 'R' : 'L' };
+      }
+    } else if (type === 'bottle') {
+      item = { ...base, milk: f.milk, amount: Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount))), colour: f.milk !== 'formula' ? f.colour : null, colourNote: f.milk !== 'formula' ? f.colourNote : '' };
+      if (!item.amount) { toast('Add an amount', 'warn'); return; }
+    } else if (type === 'pump') {
+      const l = Math.round(fromDisplayVol(f.amountLDisplay ?? toDisplayVol(f.amountL)));
+      const r = Math.round(fromDisplayVol(f.amountRDisplay ?? toDisplayVol(f.amountR)));
+      item = { ...base, amountL: l, amountR: r, amount: l + r, end: f.start + (+f.pumpMin || 0) * MIN, pumpMin: +f.pumpMin || 0, colour: f.colour, colourNote: f.colourNote };
+      delete item.night;
+    } else {
+      if (!f.food.length) { toast('Pick at least one food', 'warn'); return; }
+      item = { ...base, food: f.food, foodAmount: f.foodAmount, reaction: f.reaction };
+      delete item.night;
+    }
+    upsert('feeds', item);
+    haptic('success');
+    toast(initial ? 'Feed updated' : 'Feed logged ✨');
+    afterFeedSaved();
+    close();
+  };
+
+  const addFood = () => {
+    const v = newFood.trim();
+    if (!v) return;
+    if (!s.custom.foods.includes(v)) updateCustom({ foods: [...getState().custom.foods, v] });
+    set({ food: [...new Set([...f.food, v])] });
+    setNewFood('');
+  };
+
+  return (
+    <div class="form">
+      {!initial && <Segmented options={FEED_TYPES} value={type} onChange={setType} />}
+
+      {type === 'breast' && (
+        manual ? (
+          <>
+            <TimeRow value={f.start} onChange={(v) => set({ start: v })} label="Started" />
+            <div class="grid2">
+              <Field label="Left (min)"><Stepper value={f.durLMin} step={1} onChange={(v) => set({ durLMin: v })} /></Field>
+              <Field label="Right (min)"><Stepper value={f.durRMin} step={1} onChange={(v) => set({ durRMin: v })} /></Field>
+            </div>
+            {!initial && <button type="button" class="link" onClick={() => setManual(false)}>Use the live timer</button>}
+          </>
+        ) : (
+          <BreastTimer onManual={() => setManual(true)} />
+        )
+      )}
+
+      {type === 'bottle' && (
+        <>
+          <Field label="What's in the bottle?"><Segmented options={MILK_TYPES} value={f.milk} onChange={(v) => set({ milk: v })} /></Field>
+          <Field label={`Amount (${unit})`}>
+            <Stepper value={f.amountDisplay ?? toDisplayVol(f.amount)} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} unit={unit} onChange={(v) => set({ amountDisplay: v })} />
+            <Chips options={s.custom.bottleAmounts.map((a) => ({ value: a, label: `${toDisplayVol(a)}` }))} value={Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} onChange={(v) => v && set({ amountDisplay: toDisplayVol(v) })} />
+          </Field>
+          {f.milk !== 'formula' && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
+        </>
+      )}
+
+      {type === 'pump' && (
+        <>
+          <div class="grid2">
+            <Field label={`Left (${unit})`}><Stepper value={f.amountLDisplay ?? toDisplayVol(f.amountL)} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} onChange={(v) => set({ amountLDisplay: v })} /></Field>
+            <Field label={`Right (${unit})`}><Stepper value={f.amountRDisplay ?? toDisplayVol(f.amountR)} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} onChange={(v) => set({ amountRDisplay: v })} /></Field>
+          </div>
+          <div class="total-pill">Total {(+(f.amountLDisplay ?? toDisplayVol(f.amountL)) + +(f.amountRDisplay ?? toDisplayVol(f.amountR))).toFixed(unit === 'oz' ? 1 : 0)} {unit}</div>
+          <Field label="Duration (min)"><Stepper value={f.pumpMin} step={1} onChange={(v) => set({ pumpMin: v })} /></Field>
+          <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />
+        </>
+      )}
+
+      {type === 'solids' && (
+        <>
+          <Field label="Foods"><Chips multi options={s.custom.foods} value={f.food} onChange={(v) => set({ food: v })} /></Field>
+          <div class="row gap">
+            <input class="input" placeholder="Add a new food" value={newFood} onInput={(e) => setNewFood(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && addFood()} />
+            <button type="button" class="mini-btn" onClick={addFood}>Add</button>
+          </div>
+          <Field label="How much?"><input class="input" placeholder="e.g. 3 spoons, half a pouch" value={f.foodAmount} onInput={(e) => set({ foodAmount: e.currentTarget.value })} /></Field>
+          <Field label="Reaction"><Chips options={[{ value: 'loved', label: '😍 Loved' }, { value: 'ok', label: '🙂 OK' }, { value: 'disliked', label: '😖 Disliked' }, { value: 'reaction', label: '⚠️ Possible allergy' }]} value={f.reaction} onChange={(v) => set({ reaction: v })} /></Field>
+        </>
+      )}
+
+      {(type !== 'breast' || manual) && <TimeRow value={f.start} onChange={(v) => set({ start: v })} />}
+      {(type === 'breast' || type === 'bottle') && (
+        <Toggle label="Night feed" sub="Auto-set from your night hours" value={night} onChange={(v) => set({ night: v })} />
+      )}
+      <Field label="Notes"><textarea class="input" rows="2" placeholder="Anything to remember?" value={f.note} onInput={(e) => set({ note: e.currentTarget.value })} /></Field>
+
+      <div class="row gap sticky-actions">
+        {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this feed?', () => { remove('feeds', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
+        {type === 'breast' && !manual && timer && <Btn kind="ghost" onClick={() => { setTimer('breast', null); toast('Timer discarded'); }}>Discard</Btn>}
+        <Btn class="grow" onClick={save}>{type === 'breast' && !manual ? 'Finish & save' : 'Save'}</Btn>
+      </div>
+    </div>
+  );
+}
+
+export function feedSummary(f) {
+  const colours = getState().custom.milkColours;
+  const col = f.colour && colours.find((c) => c.id === f.colour);
+  switch (f.type) {
+    case 'breast': {
+      const l = Math.round((f.durL || 0) / 60), r = Math.round((f.durR || 0) / 60);
+      return { icon: '🤱', title: 'Breastfeed', detail: `${l + r} min · L ${l} / R ${r}`, col };
+    }
+    case 'bottle':
+      return { icon: '🍼', title: `Bottle · ${MILK_TYPES.find((m) => m.value === f.milk)?.label || 'Formula'}`, detail: fmtVol(f.amount), col };
+    case 'pump':
+      return { icon: '💧', title: 'Pumped', detail: `${fmtVol(f.amount)} · L ${toDisplayVol(f.amountL)} / R ${toDisplayVol(f.amountR)}`, col };
+    case 'solids':
+      return { icon: '🥣', title: 'Solids', detail: `${(f.food || []).join(', ')}${f.reaction === 'reaction' ? ' · ⚠️ reaction' : ''}`, col };
+    default:
+      return { icon: '•', title: f.type, detail: '' };
+  }
+}
+

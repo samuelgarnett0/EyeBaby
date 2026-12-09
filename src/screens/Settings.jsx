@@ -1,0 +1,193 @@
+import { useState } from 'preact/hooks';
+import {
+  useStore, setState, updateSettings, updateCustom, exportJSON, importJSON, resetAll, loadDemoData, uid,
+} from '../lib/store.js';
+import { GLOWS } from '../lib/themes.js';
+import { shareOrDownload, haptic } from '../lib/native.js';
+import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js';
+import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
+import { Icon } from '../ui/icons.jsx';
+import { openMedEditor } from './Health.jsx';
+
+export function openSettings() {
+  openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
+}
+
+export function GlowPicker() {
+  const glow = useStore((s) => s.settings.glow);
+  return (
+    <div class="glow-grid">
+      {Object.entries(GLOWS).map(([id, g], i) => (
+        <button type="button" key={id} class={`glow-opt pop-in ${glow === id ? 'on' : ''}`} style={{ '--d': `${i * 30}ms` }}
+          onClick={() => { haptic('medium'); updateSettings({ glow: id }); }}>
+          <span class="glow-prev" style={{ background: `radial-gradient(circle at 30% 30%, ${g.blobs[0]}, transparent 60%), radial-gradient(circle at 75% 40%, ${g.blobs[1]}, transparent 55%), radial-gradient(circle at 45% 85%, ${g.blobs[2]}, transparent 60%), #0d0a1a` }} />
+          <span>{g.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ListEditor({ items, onChange, placeholder, format = (x) => x, parse = (x) => x }) {
+  const [v, setV] = useState('');
+  const add = () => {
+    const p = parse(v.trim());
+    if (!v.trim() || p == null || Number.isNaN(p)) return;
+    onChange([...items, p]); setV('');
+  };
+  return (
+    <div>
+      <div class="chips">
+        {items.map((it, i) => (
+          <span class="chip on removable" key={`${it}${i}`}>{format(it)}<button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label="remove">×</button></span>
+        ))}
+      </div>
+      <div class="row gap">
+        <input class="input" value={v} placeholder={placeholder} onInput={(e) => setV(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <button type="button" class="mini-btn" onClick={add}>Add</button>
+      </div>
+    </div>
+  );
+}
+
+function MilkColourEditor() {
+  const colours = useStore((s) => s.custom.milkColours);
+  const [label, setLabel] = useState('');
+  const [hex, setHex] = useState('#f3e6c4');
+  return (
+    <div>
+      <div class="chips">
+        {colours.map((c) => (
+          <span class="chip on removable" key={c.id}><i class="dot-col" style={{ background: c.hex }} />{c.label}
+            <button type="button" onClick={() => updateCustom({ milkColours: colours.filter((x) => x.id !== c.id) })}>×</button>
+          </span>
+        ))}
+      </div>
+      <div class="row gap">
+        <input type="color" class="color-input" value={hex} onInput={(e) => setHex(e.currentTarget.value)} />
+        <input class="input" placeholder="Colour name" value={label} onInput={(e) => setLabel(e.currentTarget.value)} />
+        <button type="button" class="mini-btn" onClick={() => { if (!label.trim()) return; updateCustom({ milkColours: [...colours, { id: uid(), label: label.trim(), hex, note: 'Custom colour' }] }); setLabel(''); }}>Add</button>
+      </div>
+    </div>
+  );
+}
+
+function Settings({ close }) {
+  const s = useStore();
+  const st = s.settings;
+  const set = updateSettings;
+  const doImport = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.onchange = async () => {
+      try { importJSON(await inp.files[0].text()); toast('Backup restored'); } catch (e) { toast(e.message, 'warn'); }
+    };
+    inp.click();
+  };
+  return (
+    <div class="form settings">
+      <Card>
+        <SectionTitle>Baby</SectionTitle>
+        <Field label="Name"><input class="input" value={s.baby.name} onInput={(e) => setState((x) => ({ baby: { ...x.baby, name: e.currentTarget.value } }))} /></Field>
+        <Field label="Birthday" hint={s.baby.birth ? `${fmtAge(s.baby.birth)} old – used for age-based sleep guides and fever advice` : 'Used for age-based sleep guides and fever advice'}>
+          <input class="input" type="date" max={todayIso()} value={s.baby.birth} onInput={(e) => setState((x) => ({ baby: { ...x.baby, birth: e.currentTarget.value } }))} />
+        </Field>
+      </Card>
+
+      <Card>
+        <SectionTitle>Look & feel</SectionTitle>
+        <Field label="Ambient glow"><GlowPicker /></Field>
+        <Field label={`Glow intensity · ${Math.round(st.glowIntensity * 100)}%`}>
+          <input type="range" class="range" min="0.2" max="1.4" step="0.05" value={st.glowIntensity} onInput={(e) => set({ glowIntensity: +e.currentTarget.value })} />
+        </Field>
+        <Field label="Theme"><Segmented options={[{ value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v })} /></Field>
+        <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
+        <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
+        <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
+      </Card>
+
+      <Card>
+        <SectionTitle>Units & time</SectionTitle>
+        <Field label="Volume"><Segmented options={[{ value: 'ml', label: 'ml' }, { value: 'oz', label: 'fl oz' }]} value={st.units} onChange={(v) => set({ units: v })} /></Field>
+        <Field label="Temperature"><Segmented options={[{ value: 'C', label: '°C' }, { value: 'F', label: '°F' }]} value={st.temp} onChange={(v) => set({ temp: v })} /></Field>
+        <Field label="Clock"><Segmented options={[{ value: '24', label: '24 hour' }, { value: '12', label: '12 hour' }]} value={st.clock} onChange={(v) => set({ clock: v })} /></Field>
+        <div class="grid2">
+          <Field label="Night starts"><Stepper value={st.nightStart} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightStart: +v })} /></Field>
+          <Field label="Night ends"><Stepper value={st.nightEnd} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightEnd: +v })} /></Field>
+        </div>
+      </Card>
+
+      <Card>
+        <SectionTitle>Reminders</SectionTitle>
+        <Toggle label="Medicine window reminders" sub="Notify when the next dose is allowed" value={st.medReminders} onChange={(v) => set({ medReminders: v })} />
+        <Toggle label="Predicted feed reminders" sub="Notify 5 min before the estimated next feed" value={st.feedReminders} onChange={(v) => set({ feedReminders: v })} />
+      </Card>
+
+      <Card>
+        <SectionTitle>Customise</SectionTitle>
+        <Field label="Medicines">
+          <div class="chips">
+            {s.meds.map((m) => <button type="button" class="chip on" key={m.id} onClick={() => openMedEditor(m)}><i class="dot-col" style={{ background: m.color }} />{m.name}</button>)}
+            <button type="button" class="chip ghost" onClick={() => openMedEditor()}>+ Add</button>
+          </div>
+        </Field>
+        <Field label={`Quick bottle amounts (${st.units})`}>
+          <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
+        </Field>
+        <Field label="Milk colours"><MilkColourEditor /></Field>
+        <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
+        <Field label="Foods"><ListEditor items={s.custom.foods} placeholder="Add food" onChange={(v) => updateCustom({ foods: v })} /></Field>
+      </Card>
+
+      <Card>
+        <SectionTitle>Data</SectionTitle>
+        <p class="muted small">Everything is stored privately on this phone. Back it up to move to a new phone.</p>
+        <div class="grid2">
+          <Btn kind="secondary" onClick={() => shareOrDownload(`eyebaby-backup-${todayIso()}.json`, exportJSON())}>Export backup</Btn>
+          <Btn kind="secondary" onClick={doImport}>Restore backup</Btn>
+          <Btn kind="ghost" onClick={() => confirmDelete('Add a week of sample data? (Good for exploring – your entries are kept.)', () => { loadDemoData(); toast('Demo week loaded ✨'); })}>Load demo week</Btn>
+          <Btn kind="danger" onClick={() => confirmDelete('Erase ALL data on this phone? This cannot be undone.', () => { resetAll(); close(); })}>Erase all</Btn>
+        </div>
+      </Card>
+      <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
+      <p class="muted small center">EyeBaby v1.0</p>
+    </div>
+  );
+}
+
+export function Onboarding() {
+  const [name, setName] = useState('');
+  const [birth, setBirth] = useState('');
+  const [step, setStep] = useState(0);
+  const finish = (demo) => {
+    setState((x) => ({ onboarded: true, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth } }));
+    if (demo) loadDemoData();
+    haptic('success');
+  };
+  return (
+    <div class="onboard">
+      <div class="onboard-card glass-strong bounce-in" key={step}>
+        {step === 0 ? (
+          <>
+            <div class="onboard-logo float">👶</div>
+            <h1>Welcome to EyeBaby</h1>
+            <p class="muted">Feeds, sleep, medicine safety, health and milestones – with smart estimates learned from your own week.</p>
+            <Field label="Baby's name"><input class="input" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Luna" /></Field>
+            <Field label="Birthday"><input class="input" type="date" max={todayIso()} value={birth} onInput={(e) => setBirth(e.currentTarget.value)} /></Field>
+            <Btn class="full" onClick={() => setStep(1)}>Next</Btn>
+          </>
+        ) : (
+          <>
+            <h1>Pick your glow ✨</h1>
+            <p class="muted">You can change it any time in settings.</p>
+            <GlowPicker />
+            <Btn class="full" onClick={() => finish(false)}>Start tracking</Btn>
+            <Btn class="full" kind="ghost" onClick={() => finish(true)}>Explore with a demo week</Btn>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+

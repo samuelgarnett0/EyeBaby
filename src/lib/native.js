@@ -1,0 +1,100 @@
+// Thin wrappers around Capacitor plugins that degrade gracefully in a browser.
+import { Capacitor } from '@capacitor/core';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { getState } from './store.js';
+
+export const isNative = Capacitor.isNativePlatform();
+
+export function haptic(kind = 'light') {
+  if (!getState().settings.haptics) return;
+  try {
+    if (!isNative) { navigator.vibrate?.(kind === 'heavy' ? 25 : 8); return; }
+    if (kind === 'success') Haptics.notification({ type: NotificationType.Success });
+    else if (kind === 'warning') Haptics.notification({ type: NotificationType.Warning });
+    else if (kind === 'error') Haptics.notification({ type: NotificationType.Error });
+    else Haptics.impact({ style: kind === 'heavy' ? ImpactStyle.Heavy : kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light });
+  } catch { /* ignore */ }
+}
+
+let permChecked = false;
+async function ensurePermission() {
+  if (!isNative) return false;
+  try {
+    const p = await LocalNotifications.checkPermissions();
+    if (p.display === 'granted') return true;
+    if (permChecked && p.display === 'denied') return false;
+    permChecked = true;
+    const r = await LocalNotifications.requestPermissions();
+    return r.display === 'granted';
+  } catch { return false; }
+}
+
+// Stable numeric ids per reminder key so re-scheduling replaces the old one.
+function idFor(key) {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
+  return Math.abs(h % 2000000000) + 1;
+}
+
+export async function scheduleReminder(key, at, title, body) {
+  if (!isNative || at <= Date.now() + 30e3) return;
+  if (!(await ensurePermission())) return;
+  const id = idFor(key);
+  try {
+    await LocalNotifications.cancel({ notifications: [{ id }] });
+    await LocalNotifications.schedule({
+      notifications: [{ id, title, body, schedule: { at: new Date(at), allowWhileIdle: true } }],
+    });
+  } catch (e) { console.warn('notify failed', e); }
+}
+
+export async function cancelReminder(key) {
+  if (!isNative) return;
+  try { await LocalNotifications.cancel({ notifications: [{ id: idFor(key) }] }); } catch { /* ignore */ }
+}
+
+export async function shareOrDownload(filename, text) {
+  const blob = new Blob([text], { type: 'application/json' });
+  try {
+    const file = new File([blob], filename, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: filename }); return; }
+  } catch { /* fall back */ }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ---- spring easing: build a CSS linear() curve from a damped spring ----
+export function springCurve(stiffness = 170, damping = 12, mass = 1) {
+  const pts = [];
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  const wd = w0 * Math.sqrt(Math.max(0, 1 - zeta * zeta));
+  const N = 48, T = 1.1; // simulate ~1.1s, then map into [0,1]
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * T;
+    let x;
+    if (zeta < 1) x = 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + (zeta * w0 / wd) * Math.sin(wd * t));
+    else x = 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+    pts.push(+x.toFixed(4));
+  }
+  pts[pts.length - 1] = 1;
+  return `linear(${pts.join(', ')})`;
+}
+
+export function applyMotion(mode) {
+  const root = document.documentElement.style;
+  const supports = typeof CSS !== 'undefined' && CSS.supports?.('transition-timing-function', 'linear(0, 1)');
+  const presets = {
+    bouncy: { s: [190, 11], s2: [260, 16], fallback: 'cubic-bezier(.34,1.56,.64,1)' },
+    smooth: { s: [170, 22], s2: [220, 26], fallback: 'cubic-bezier(.22,1,.36,1)' },
+    calm: { s: [120, 24], s2: [160, 28], fallback: 'cubic-bezier(.25,.8,.25,1)' },
+  };
+  const p = presets[mode] || presets.bouncy;
+  root.setProperty('--spring', supports ? springCurve(...p.s) : p.fallback);
+  root.setProperty('--spring-soft', supports ? springCurve(...p.s2) : p.fallback);
+  root.setProperty('--spring-dur', mode === 'calm' ? '700ms' : '820ms');
+}

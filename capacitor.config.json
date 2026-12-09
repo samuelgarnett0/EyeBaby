@@ -1,0 +1,18 @@
+{
+  "appId": "app.eyebaby.tracker",
+  "appName": "EyeBaby",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0b0716"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    },
+    "LocalNotifications": {
+      "iconColor": "#c79bff"
+    }
+  }
+}

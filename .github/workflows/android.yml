@@ -1,0 +1,61 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform
+        run: sdkmanager --install "platforms;android-37" "platform-tools"
+
+      - name: Build web app & sync to Android
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../EyeBaby.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EyeBaby-apk
+          path: EyeBaby.apk
+
+      - name: Publish to "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-${{ github.ref_name == 'main' && 'main' || 'dev' }}
+          name: EyeBaby (latest ${{ github.ref_name }} build)
+          prerelease: ${{ github.ref_name != 'main' }}
+          make_latest: ${{ github.ref_name == 'main' }}
+          body: |
+            Debug-signed APK built from ${{ github.sha }} on `${{ github.ref_name }}`.
+            Download **EyeBaby.apk** on your Android phone and open it to install
+            (allow "Install unknown apps" for your browser/files app when asked).
+          files: EyeBaby.apk
