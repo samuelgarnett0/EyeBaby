@@ -5,7 +5,8 @@ import { applyTheme } from './lib/themes.js';
 import { applyMotion, haptic, isNative } from './lib/native.js';
 import { SheetHost, closeSheet, hasOpenSheet } from './ui/kit.jsx';
 import { Icon } from './ui/icons.jsx';
-import { TodayScreen } from './screens/Today.jsx';
+import { TodayScreen, quickCatalog } from './screens/Today.jsx';
+import { initWidgets } from './lib/widget.js';
 import { FeedScreen } from './screens/Feed.jsx';
 import { SleepScreen } from './screens/Sleep.jsx';
 import { HealthScreen } from './screens/Health.jsx';
@@ -105,6 +106,7 @@ export function App() {
     return () => { mq.removeEventListener?.('change', on); document.removeEventListener('visibilitychange', on); };
   }, []);
   useEffect(() => { applyMotion(settings.motion); }, [settings.motion]);
+  useEffect(() => { initWidgets((s) => quickCatalog(s)); }, []);
 
   const order = ['today', ...PAGES.map((p) => p.id), 'more'];
   const go = (id) => {

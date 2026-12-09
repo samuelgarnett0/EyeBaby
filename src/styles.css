@@ -1002,3 +1002,22 @@ textarea.input { resize: none; }
 .onboard-extras { display: grid; gap: 4px; margin: 6px 0 4px; padding-top: 12px; border-top: 1px solid var(--glass-border); }
 .onboard-extras p { margin: 0 0 6px; }
 .intro-card .feature-pick { margin-top: 8px; }
+
+/* ---------- widget previews (Settings) ---------- */
+.wpv-row { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 6px; }
+.wpv { border-radius: 20px; padding: 6px; border: 1px solid rgba(255, 255, 255, .22); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), 0 8px 20px rgba(0, 0, 0, .25); color: #fff; }
+.wpv.light { color: #1f1a33; border-color: rgba(255, 255, 255, .7); }
+.wpv.small { width: 34%; flex: none; aspect-ratio: 1; display: flex; }
+.wpv.large { flex: 1; }
+.wpv-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px 4px; gap: 6px; }
+.wpv-head div { display: flex; flex-direction: column; min-width: 0; }
+.wpv-head b { font-size: 12px; font-weight: 900; }
+.wpv-head small { font-size: 8.5px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wpv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; flex: 1; }
+.wpv.large .wpv-grid { grid-template-columns: repeat(4, 1fr); }
+.wpv-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; padding: 5px 2px; min-height: 40px;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); }
+.wpv.light .wpv-cell { background: rgba(255, 255, 255, .55); border-color: rgba(255, 255, 255, .7); }
+.wpv-cell.empty { visibility: hidden; }
+.wpv-cell i { font-style: normal; font-size: 17px; line-height: 1.1; }
+.wpv-cell small { font-size: 8.5px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

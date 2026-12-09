@@ -2,6 +2,17 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.12.0-alpha · Widgets, play, books & screen time
+_2026-12-09_
+
+- Home-screen widgets for Android: a small one with 4 Quick log buttons and a big one with 8, plus the latest feed, nappy and sleep times. They match your glow and light/dark theme, and can be clear, glassy or solid (Settings → Home-screen widgets).
+- Widgets show your Quick log buttons in the same order, or pick their own set.
+- New optional trackers, chosen when you first set up and changeable in Settings → Trackers: Play, Books and Screen time. Each adds a Quick log button and a tab on the new Activities page.
+- Play: log tummy time, outdoor, messy, music and more, with a daily goal based on WHO guidance, ideas for their age, and tips if play doesn't come naturally.
+- Books: a little library of their books with covers, favourites and read counts, plus a reading log and a story streak.
+- Screen time: a TV timer with a daily goal (WHO: none under 2, up to 1 hour for 2–4s, or set your own to cut down step by step). Going over brings up ideas for what to do instead and tips for switching off, and a notification suggests a change if the telly's still on past the goal.
+- Existing users get a one-time card on Today to switch the new trackers on.
+
 ## 0.11.0-alpha · Hello, everycoo
 _2026-12-09_
 
@@ -85,4 +96,3 @@ _2026-12-09 · was v1.0_
 - Feeds (breast timer, bottles, pumping, solids), sleep, medicine with double-dose protection, illness and temperatures, milestones and words.
 - Estimates for the next feed and nap from your own last 7 days.
 - Liquid-glass design with ambient glows and spring animations.
-

@@ -18,6 +18,7 @@ import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
 import { FeaturePicker, FEATURES } from './Activities.jsx';
+import { WidgetSettings } from './WidgetSettings.jsx';
 
 export function openSettings() {
   openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
@@ -119,6 +120,8 @@ function Settings({ close }) {
         <p class="muted small">Optional extras. Each one adds a Quick log button and a tab on the Activities page.</p>
         <FeaturePicker />
       </Card>
+
+      <WidgetSettings />
 
       <Card>
         <SectionTitle>Units & time</SectionTitle>

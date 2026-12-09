@@ -106,6 +106,16 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - **Feeding guide** (NHS / Start for Life): the stage for your baby's age, expected milk a day (150–200 ml/kg under 6 months using their latest weight, then ~600/400/350 ml), meals, snacks and textures. Every stage can be edited to match your health visitor's advice, and reset
 - **Cows' milk** with the bottle top colour (blue, gold, green, orange, red) and an age check against NHS advice
 
+**Home-screen widgets** (Android)
+- A small widget with 4 Quick log buttons and a big one with 8, plus the latest feed, nappy and sleep times
+- Glassy like the app: they follow your glow, light/dark theme and glow strength, and can be clear, glassy or solid
+- They use your Quick log order, or their own set of buttons (Settings → Home-screen widgets). Tapping a button opens everycoo straight into that action
+
+**Optional trackers: play, books & screen time** (pick them at setup, change any time in Settings → Trackers)
+- **Play**: tummy time, outdoor, messy, music, pretend and more, with a daily goal from WHO guidance (30 min tummy time for babies, 3 hours of activity for 1–4s), ideas for their age and tips for parents who find play hard
+- **Books**: a library of their books with emoji/colour covers, favourites and read counts, a reading log and a daily story streak
+- **Screen time**: a TV timer and manual entries against a daily goal (WHO: none under 2, up to 1 hour for 2–4s, or your own goal to cut down gradually). Going over shows ideas for what to do instead and tips for switching off; if the telly is still on past the goal, a notification suggests a change
+
 **Made-up bottles**
 - A "Made bottle" home button starts a countdown for a bottle you've just made: ready to use (default 2 hours) or in the fridge (default 24 hours), both changeable in Settings → Customise
 - A card on Today shows how long each bottle has left, turns amber in the last 15 minutes, and red once it's no longer good. Notifications 15 minutes before and when it expires
