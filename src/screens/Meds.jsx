@@ -7,6 +7,7 @@ import { Card, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, Segmented,
 import { Icon } from '../ui/icons.jsx';
 import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus } from '../lib/meds.js';
 
+const cap = (x) => String(x || '').replace(/^\p{L}/u, (c) => c.toUpperCase());
 const MED_COLORS = ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fda4af', '#5eead4', '#fdba74'];
 const GAP_PRESETS = [1, 2, 3, 4, 6, 8, 12, 24];
 
@@ -197,7 +198,7 @@ function DoseForm({ medId, initial, close }) {
         <div class="med-rules">
           <span><Icon name="clock" size={16} /> min {fmtDur(med.minGapH * HOUR)} apart</span>
           {med.max24 ? <span>max {med.max24} / 24h</span> : null}
-          {med.ingredient && <span>contains {med.ingredient}</span>}
+          {med.ingredient && <span>contains {cap(med.ingredient)}</span>}
           {med.photo && <span class="muted">tap the photo to check it's the right bottle</span>}
         </div>
       </div>
@@ -303,6 +304,8 @@ function MedEditor({ med, close }) {
   const [newTime, setNewTime] = useState('08:00');
   const save = () => {
     if (!m.name.trim()) { toast('Give it a name', 'warn'); return; }
+    const nm = m.name.trim();
+    m.name = nm === nm.toLowerCase() ? nm.replace(/(^|\s)(\p{L})/gu, (x, sp, c) => sp + c.toUpperCase()) : nm.replace(/^\p{L}/u, (c) => c.toUpperCase());
     if (!(m.minGapH > 0)) { toast('Set the time between doses', 'warn'); return; }
     const item = { ...m, id: m.id || uid(), unit: m.form === 'pill' && !['tablet', 'capsule', 'chewable', 'sachet'].includes(m.unit) ? 'tablet' : m.unit, since: m.kind === 'required' ? m.since || Date.now() : null, minGapH: +m.minGapH, max24: +m.max24 || 0, stock: { ...m.stock, size: +m.stock.size || 0, remaining: Math.max(0, +m.stock.remaining || 0), lowAt: +m.stock.lowAt || 0, expiryDays: +m.stock.expiryDays || 0 } };
     if (item.stock.track && !item.stock.openedAt) item.stock.openedAt = Date.now();
@@ -333,7 +336,7 @@ function MedEditor({ med, close }) {
   return (
     <div class="form">
       <PhotoPicker value={m.photo} onChange={(v) => set({ photo: v })} />
-      <Field label="Name"><input class="input" value={m.name} onInput={(e) => set({ name: e.currentTarget.value })} placeholder="e.g. Infant paracetamol" /></Field>
+      <Field label="Name"><input class="input" value={m.name} onInput={(e) => set({ name: e.currentTarget.value })} placeholder="e.g. Infant Paracetamol" /></Field>
       <Field label="Active ingredient" hint="Medicines with the same ingredient are checked together for double dosing."><input class="input" value={m.ingredient} onInput={(e) => set({ ingredient: e.currentTarget.value })} placeholder="e.g. paracetamol" /></Field>
       <Field label="How is it taken?">
         <div class="kind-pick">
@@ -502,7 +505,7 @@ export function Meds() {
   const doses = s.doses;
   return (
     <>
-      <div class="info-banner pop-in"><Icon name="alert" size={18} /> Double-dose protection is on for {s.baby.name || 'baby'}: you'll be warned if a dose is too soon, over the 24h max, or shares an ingredient with another medicine.</div>
+      <p class="muted small shield-line"><Icon name="shield" size={15} /> Double-dose protection is on for {s.baby.name || 'baby'}</p>
       <LowStockBanner />
       {meds.map((m, i) => <MedCard key={m.id} med={m} delay={i * 60} />)}
       <Btn kind="ghost" class="full" onClick={() => openMedEditor()}><Icon name="plus" size={18} /> Add medicine</Btn>

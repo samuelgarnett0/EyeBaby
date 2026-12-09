@@ -772,3 +772,72 @@ textarea.input { resize: none; }
 .ladder-dots span.on { background: #86efac; border-color: #86efac; animation: popIn 400ms var(--spring) both; }
 .ladder-dots small { margin-left: 4px; opacity: .7; }
 .ladder-log .list-row { padding: 8px 0; }
+
+/* ---------------- moving background (v1.5) ---------------- */
+/* Longer, wandering paths so the glow visibly drifts, plus a slow colour sway and a gently turning aurora layer. */
+.ambient::after { content: ''; position: absolute; inset: -30%; pointer-events: none; opacity: .32; mix-blend-mode: screen;
+  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, var(--b1) 40deg, transparent 100deg, var(--b2) 170deg, transparent 230deg, var(--b3) 300deg, transparent 360deg);
+  filter: blur(60px); animation: auroraSpin 90s linear infinite; }
+:root[data-theme='light'] .ambient::after { opacity: .2; mix-blend-mode: multiply; }
+:root[data-bganim='on'] .ambient { animation: hueSway 40s ease-in-out infinite alternate; }
+:root[data-bganim='on'] .b1 { animation: wander1 34s ease-in-out infinite alternate; }
+:root[data-bganim='on'] .b2 { animation: wander2 41s ease-in-out infinite alternate; }
+:root[data-bganim='on'] .b3 { animation: wander3 47s ease-in-out infinite alternate; }
+:root[data-bganim='on'] .b4 { animation: wander4 38s ease-in-out infinite alternate; }
+@keyframes wander1 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(24vw, 10vh) scale(1.2); } 66% { transform: translate(8vw, 30vh) scale(.9); } 100% { transform: translate(30vw, 18vh) scale(1.1); } }
+@keyframes wander2 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-26vw, 14vh) scale(.85); } 66% { transform: translate(-10vw, 32vh) scale(1.15); } 100% { transform: translate(-30vw, 6vh) scale(1); } }
+@keyframes wander3 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(22vw, -14vh) scale(1.25); } 66% { transform: translate(34vw, -28vh) scale(.95); } 100% { transform: translate(6vw, -22vh) scale(1.1); } }
+@keyframes wander4 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-20vw, -18vh) scale(.9); } 66% { transform: translate(-32vw, -6vh) scale(1.2); } 100% { transform: translate(-12vw, -30vh) scale(1); } }
+@keyframes hueSway { from { filter: hue-rotate(-12deg) saturate(1); } to { filter: hue-rotate(14deg) saturate(1.15); } }
+@keyframes auroraSpin { to { transform: rotate(360deg); } }
+:root[data-bganim='off'] .blob, :root[data-bganim='off'] .ambient, :root[data-bganim='off'] .ambient::after { animation: none !important; }
+:root[data-hidden='1'] .blob, :root[data-hidden='1'] .ambient, :root[data-hidden='1'] .ambient::after { animation-play-state: paused !important; }
+/* The background is very slow, so keep it moving even with the phone's "reduce motion" on – it has its own off switch. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-bganim='on'] .b1 { animation: wander1 34s ease-in-out infinite alternate !important; }
+  :root[data-bganim='on'] .b2 { animation: wander2 41s ease-in-out infinite alternate !important; }
+  :root[data-bganim='on'] .b3 { animation: wander3 47s ease-in-out infinite alternate !important; }
+  :root[data-bganim='on'] .b4 { animation: wander4 38s ease-in-out infinite alternate !important; }
+}
+
+/* ---------------- More page & dock editor ---------------- */
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.more-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px; border-radius: 22px; text-align: left; min-height: 112px; transition: transform 380ms var(--spring); }
+.more-tile:active { transform: scale(.94); }
+.more-emoji { font-size: 30px; margin-bottom: 2px; }
+.more-tile b { font-size: 16px; }
+.more-tile small { font-size: 12px; opacity: .7; line-height: 1.3; }
+.more-pin { position: absolute; top: 10px; right: 12px; font-style: normal; font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; opacity: .55; }
+.dock-preview { display: flex; justify-content: space-around; padding: 10px 6px; border-radius: 26px; }
+.dock-preview span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 700; }
+.dock-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.dock-row .mini-btn:disabled { opacity: .3; }
+.jump-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.jump { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; text-align: left; font-size: 22px; }
+.jump b { font-size: 14px; display: block; }
+.jump small { font-size: 11.5px; opacity: .7; }
+
+/* ---------------- parent check-in ---------------- */
+.checkin { gap: 12px; }
+.checkin-head { display: flex; flex-direction: column; gap: 2px; }
+.checkin-head b { font-size: 17px; }
+.mood-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mood { aspect-ratio: 1; border-radius: 18px; font-size: 30px; display: grid; place-items: center; background: var(--chip-bg); border: 1.5px solid transparent; transition: transform 380ms var(--spring); }
+.mood:active { transform: scale(.85); }
+.mood.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); transform: scale(1.1); }
+.mood.on span { display: inline-block; animation: wiggle 600ms var(--spring); }
+.checkin-more { display: flex; flex-direction: column; gap: 8px; }
+.field-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; opacity: .65; margin-top: 4px; }
+.checkin-mini { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; }
+.checkin-emoji { font-size: 34px; }
+.mood-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.mood-week span { display: flex; flex-direction: column; align-items: center; font-size: 18px; opacity: .4; }
+.mood-week span.on { opacity: 1; }
+.mood-week small { font-size: 10px; opacity: .7; font-weight: 700; }
+.support { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: color-mix(in srgb, var(--accent2) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent2) 40%, transparent); }
+.support p { font-size: 13.5px; }
+.support-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.support-links .btn { padding: 8px 12px; font-size: 13px; text-decoration: none; }
+.today-footer { text-align: center; padding: 18px 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tf-heart { font-size: 26px; animation: tummyFloat 3s ease-in-out infinite; }
+.shield-line { display: flex; align-items: center; gap: 6px; margin: -4px 2px 0; }

@@ -25,12 +25,12 @@ export const DEFAULT_MILK_COLOURS = [
 
 export const DEFAULT_MEDS = [
   {
-    id: 'med-paracetamol', name: 'Infant paracetamol', ingredient: 'paracetamol',
+    id: 'med-paracetamol', name: 'Infant Paracetamol', ingredient: 'paracetamol',
     dose: '', unit: 'ml', minGapH: 4, max24: 4, color: '#7dd3fc',
     notes: 'Template – check the dose for your baby’s age/weight on the label or with your pharmacist.',
   },
   {
-    id: 'med-ibuprofen', name: 'Infant ibuprofen', ingredient: 'ibuprofen',
+    id: 'med-ibuprofen', name: 'Infant Ibuprofen', ingredient: 'ibuprofen',
     dose: '', unit: 'ml', minGapH: 6, max24: 3, color: '#f9a8d4',
     notes: 'Template – check the dose for your baby’s age/weight on the label or with your pharmacist.',
   },
@@ -41,15 +41,24 @@ export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5f
 
 // Keys that belong to a single child. Everything else (settings, custom lists,
 // medicine cabinet) is shared between children.
-export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'timers'];
+export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers'];
 
 export const emptyChild = (baby = {}) => ({
   baby: { id: uid(), name: '', birth: '', sex: '', emoji: '👶', color: CHILD_COLORS[0], ...baby },
   feeds: [], sleeps: [], nappies: [], sick: [], growth: [], doses: [], illnesses: [], readings: [], milestones: [], allergies: [], ladder: null,
+  quick: quickDefaultFor(baby.birth),
   timers: { breast: null, sleep: null, pump: null },
 });
 
 export const QUICK_DEFAULT = ['breast', 'bottle', 'nappy', 'sleep', 'pump', 'meds', 'temp', 'milestone'];
+
+/** Sensible home buttons for a child's age (each child keeps their own after that). */
+export function quickDefaultFor(birth) {
+  const months = birth ? (Date.now() - new Date(birth + 'T12:00:00').getTime()) / (30.4375 * 864e5) : null;
+  if (months != null && months >= 12) return ['bottle', 'solids', 'nappy', 'sleep', 'meds', 'temp', 'milestone', 'word'];
+  if (months != null && months >= 6) return ['breast', 'bottle', 'solids', 'nappy', 'sleep', 'meds', 'temp', 'milestone'];
+  return QUICK_DEFAULT.slice();
+}
 
 export const defaultState = () => ({
   version: 2,
@@ -58,10 +67,12 @@ export const defaultState = () => ({
   profiles: {},   // inactive children: id -> per-child data
   childOrder: [],
   quick: QUICK_DEFAULT.slice(),
+  parentChecks: [],  // wellbeing check-ins for the parent (shared, not per child)
   settings: {
     units: 'ml', temp: 'C', clock: '24', theme: 'system', glow: 'aurora',
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
     haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
+    parentName: '', wellbeing: true, bgAnim: true, dock: ['feed', 'sleep', 'health'],
   },
   custom: {
     symptoms: DEFAULT_SYMPTOMS.slice(),
@@ -113,6 +124,11 @@ function normalise(parsed) {
   if (!st.baby.id) st.baby.id = uid();
   // Before v1.4 the theme defaulted to dark: move everyone to "System" unless they picked one since.
   if (!st.settings.themeChosen) st.settings.theme = 'system';
+  // v1.5: home buttons are per child – give older profiles a copy of the shared set.
+  Object.values(st.profiles).forEach((p) => { if (!Array.isArray(p.quick)) p.quick = p.baby?.birth ? quickDefaultFor(p.baby.birth) : st.quick.slice(); });
+  // v1.5: capitalised default medicine names
+  st.meds = (st.meds || []).map((m) => (/^infant (paracetamol|ibuprofen)$/.test(m.name) ? { ...m, name: m.name.replace(/ (\w)/, (x, c) => ` ${c.toUpperCase()}`) } : m));
+  st.parentChecks = Array.isArray(st.parentChecks) ? st.parentChecks : [];
   // v1 entries could be saved without ids – give every record one.
   for (const k of ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'meds']) {
     st[k] = (st[k] || []).map((x) => (x.id ? x : { ...x, id: uid() }));

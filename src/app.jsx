@@ -12,14 +12,17 @@ import { HealthScreen } from './screens/Health.jsx';
 import { MilestonesScreen } from './screens/Milestones.jsx';
 import { NappyScreen } from './screens/Nappy.jsx';
 import { Onboarding } from './screens/Settings.jsx';
+import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
+import { setNavigator } from './lib/nav.js';
 
-const TABS = [
-  { id: 'today', label: 'Today', icon: 'today', C: TodayScreen },
-  { id: 'feed', label: 'Feed', icon: 'feed', C: FeedScreen },
-  { id: 'sleep', label: 'Sleep', icon: 'sleep', C: SleepScreen },
-  { id: 'nappy', label: 'Nappy', icon: 'nappy', C: NappyScreen },
-  { id: 'health', label: 'Health', icon: 'health', C: HealthScreen },
-  { id: 'milestones', label: 'Moments', icon: 'star', C: MilestonesScreen },
+const SCREENS = {
+  today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, more: MoreScreen,
+};
+const tabsFor = (dock) => [
+  { id: 'today', label: 'Today', icon: 'today' },
+  ...dock.map((id) => PAGES.find((p) => p.id === id)),
+  { id: 'more', label: 'More', icon: 'more' },
 ];
 
 function Glow() {
@@ -31,25 +34,27 @@ function Glow() {
   );
 }
 
-function TabBar({ tab, setTab }) {
+function TabBar({ tab, setTab, tabs }) {
   const ref = useRef();
   const [ind, setInd] = useState(null);
   const [squish, setSquish] = useState(0);
   useLayoutEffect(() => {
     const measure = () => {
-      const i = TABS.findIndex((t) => t.id === tab);
+      let i = tabs.findIndex((t) => t.id === tab);
+      if (i < 0) i = tabs.length - 1;
       const el = ref.current?.querySelectorAll('.tab')[i];
       if (el) setInd({ x: el.offsetLeft, w: el.offsetWidth });
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [tab]);
+  }, [tab, tabs.map((t) => t.id).join()]);
+  const active = tabs.some((t) => t.id === tab) ? tab : 'more';
   return (
     <nav class="tabbar glass-strong" ref={ref}>
       {ind && <span class="tab-ind" key={squish} style={{ transform: `translateX(${ind.x}px)`, width: `${ind.w}px` }} />}
-      {TABS.map((t) => (
-        <button key={t.id} class={`tab ${tab === t.id ? 'on' : ''}`} onClick={() => { if (t.id !== tab) { haptic('light'); setSquish((n) => n + 1); setTab(t.id); } else document.querySelector('.scroller')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+      {tabs.map((t) => (
+        <button key={t.id} class={`tab ${active === t.id ? 'on' : ''}`} onClick={() => { if (t.id !== tab) { haptic('light'); setSquish((n) => n + 1); setTab(t.id); } else document.querySelector('.scroller')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>
           <Icon name={t.icon} size={23} />
           <span>{t.label}</span>
         </button>
@@ -62,11 +67,21 @@ export function App() {
   const settings = useStore((s) => s.settings);
   const onboarded = useStore((s) => s.onboarded);
   const childId = useStore((s) => s.baby.id);
+  const dock = useStore((s) => dockIds(s).join());
+  const tabs = tabsFor(dock ? dock.split(',') : []);
   const [tab, setTab] = useState('today');
+  const fromMore = useRef(false);
+  const tabRef = useRef(tab); tabRef.current = tab;
   const [prev, setPrev] = useState(null);
   const scroller = useRef();
 
-  useEffect(() => { applyTheme(settings); }, [settings.glow, settings.theme, settings.glass, settings.glowIntensity]);
+  useEffect(() => { applyTheme(settings); }, [settings.glow, settings.theme, settings.glass, settings.glowIntensity, settings.bgAnim]);
+  // Pause the moving background while the app is in the background (saves battery).
+  useEffect(() => {
+    const v = () => { document.documentElement.dataset.hidden = document.hidden ? '1' : '0'; };
+    document.addEventListener('visibilitychange', v); v();
+    return () => document.removeEventListener('visibilitychange', v);
+  }, []);
   // Follow the phone's day/night setting live when the theme is "System".
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: light)');
@@ -78,35 +93,39 @@ export function App() {
   }, []);
   useEffect(() => { applyMotion(settings.motion); }, [settings.motion]);
 
+  const order = ['today', ...PAGES.map((p) => p.id), 'more'];
   const go = (id) => {
-    const from = TABS.findIndex((t) => t.id === tab), to = TABS.findIndex((t) => t.id === id);
+    if (!SCREENS[id]) return;
+    fromMore.current = tabRef.current === 'more' && !tabs.some((t) => t.id === id);
+    const from = order.indexOf(tabRef.current), to = order.indexOf(id);
     setPrev(to > from ? 'right' : 'left');
     setTab(id);
     scroller.current?.scrollTo({ top: 0 });
   };
 
-  // Android back button: close sheet → go to Today → exit
-  const tabRef = useRef(tab); tabRef.current = tab;
+  // Android back button: close sheet → back to More (if opened from there) → Today → exit
+  setNavigator(go);
   useEffect(() => {
     if (!isNative) return;
     const h = CapApp.addListener('backButton', () => {
       if (hasOpenSheet()) closeSheet();
+      else if (fromMore.current) go('more');
       else if (tabRef.current !== 'today') go('today');
       else CapApp.exitApp();
     });
     return () => { h.then((x) => x.remove()); };
   }, []);
 
-  const Active = TABS.find((t) => t.id === tab).C;
+  const Active = SCREENS[tab] || TodayScreen;
   return (
     <>
       <Glow />
       {!onboarded ? <Onboarding /> : (
         <>
           <main class="scroller" ref={scroller}>
-            <div class={`page slide-${prev || 'none'}`} key={`${tab}-${childId}`}><Active /></div>
+            <div class={`page slide-${prev || 'none'}`} key={`${tab}-${childId}`}><Active go={go} /></div>
           </main>
-          <TabBar tab={tab} setTab={go} />
+          <TabBar tab={tab} setTab={go} tabs={tabs} />
         </>
       )}
       <SheetHost />

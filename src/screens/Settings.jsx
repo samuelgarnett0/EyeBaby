@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
-  useStore, setState, updateSettings, childList, updateCustom, resetAll, loadDemoData, uid,
+  useStore, setState, updateSettings, childList, updateCustom, resetAll, loadDemoData, uid, quickDefaultFor,
 } from '../lib/store.js';
 import { GLOWS } from '../lib/themes.js';
 import { haptic } from '../lib/native.js';
@@ -10,6 +10,7 @@ import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
 import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
+import { openDockEditor } from './More.jsx';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
@@ -84,7 +85,9 @@ function Settings({ close }) {
   return (
     <div class="form settings">
       <Card>
-        <SectionTitle>Children</SectionTitle>
+        <SectionTitle>You & your children</SectionTitle>
+        <Field label="Your name"><input class="input" value={st.parentName} placeholder="So EyeBaby can say hello" onInput={(e) => set({ parentName: e.currentTarget.value })} /></Field>
+        <Toggle label="Daily check-in for you" sub="A quick 'how are you doing?' on the Today screen" value={st.wellbeing} onChange={(v) => set({ wellbeing: v })} />
         <Btn kind="secondary" onClick={openChildren}>👨‍👩‍👧 Manage children ({childList(s).length})</Btn>
         <Field label="Name (active child)"><input class="input" value={s.baby.name} onInput={(e) => setState((x) => ({ baby: { ...x.baby, name: e.currentTarget.value } }))} /></Field>
         <Field label="Birthday" hint={s.baby.birth ? `${fmtAge(s.baby.birth)} old – used for age-based sleep guides and fever advice` : 'Used for age-based sleep guides and fever advice'}>
@@ -101,6 +104,8 @@ function Settings({ close }) {
         <Field label="Theme"><Segmented options={[{ value: 'system', label: 'System', icon: '📱' }, { value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v, themeChosen: true })} /></Field>
         <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
+        <Toggle label="Moving background" sub="The glow slowly drifts. Turn off to save battery" value={st.bgAnim} onChange={(v) => set({ bgAnim: v })} />
+        <Btn kind="secondary" onClick={openDockEditor}>🧭 Customise the bottom bar</Btn>
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
         <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
       </Card>
@@ -155,17 +160,18 @@ function Settings({ close }) {
         </div>
       </Card>
       <p class="muted small center disclaimer">EyeBaby estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
-      <p class="muted small center">EyeBaby v1.4</p>
+      <p class="muted small center">EyeBaby v1.5</p>
     </div>
   );
 }
 
 export function Onboarding() {
   const [name, setName] = useState('');
+  const [parent, setParent] = useState('');
   const [birth, setBirth] = useState('');
   const [step, setStep] = useState(0);
   const finish = (demo) => {
-    setState((x) => ({ onboarded: true, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth } }));
+    setState((x) => ({ onboarded: true, settings: { ...x.settings, parentName: parent.trim() }, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth }, quick: quickDefaultFor(birth || x.baby.birth) }));
     if (demo) loadDemoData();
     haptic('success');
   };
@@ -177,6 +183,7 @@ export function Onboarding() {
             <div class="onboard-logo float">👶</div>
             <h1>Welcome to EyeBaby</h1>
             <p class="muted">Feeds, sleep, medicine safety, health and milestones – with smart estimates learned from your own week.</p>
+            <Field label="Your name"><input class="input" value={parent} onInput={(e) => setParent(e.currentTarget.value)} placeholder="e.g. Sam" /></Field>
             <Field label="Baby's name"><input class="input" value={name} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Luna" /></Field>
             <Field label="Birthday"><input class="input" type="date" max={todayIso()} value={birth} onInput={(e) => setBirth(e.currentTarget.value)} /></Field>
             <Btn class="full" onClick={() => setStep(1)}>Next</Btn>

@@ -1,11 +1,10 @@
-import { AllergyPanel } from './Allergy.jsx';
+import { navigate } from '../lib/nav.js';
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
 import { useStore, upsert, remove, updateCustom } from '../lib/store.js';
 import { tempAdvice, SEVERITY } from '../lib/stats.js';
 import { Meds } from './Meds.jsx';
 import { SickPanel } from './Sick.jsx';
-import { GrowthPanel } from './Growth.jsx';
 import {
   fmtTime, fmtDur, fmtDateTime, fmtDay, toLocalInput, fromLocalInput, until, ago, fmtTemp, toDisplayTemp, fromDisplayTemp, tempUnit,
 } from '../lib/format.js';
@@ -212,8 +211,12 @@ export function HealthScreen() {
     <div class="screen">
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
-      <Segmented small options={[{ value: 'meds', label: 'Meds' }, { value: 'allergy', label: 'Allergy' }, { value: 'sick', label: 'Sick' }, { value: 'ill', label: 'Illness' }, { value: 'growth', label: 'Growth' }]} value={tab} onChange={go} />
-      <div class="tab-body" key={tab}>{tab === 'meds' ? <Meds /> : tab === 'allergy' ? <AllergyPanel /> : tab === 'sick' ? <SickPanel /> : tab === 'growth' ? <GrowthPanel /> : <Illness />}</div>
+      <Segmented options={[{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }]} value={['meds', 'sick', 'ill'].includes(tab) ? tab : 'meds'} onChange={go} />
+      <div class="tab-body" key={tab}>{tab === 'sick' ? <SickPanel /> : tab === 'ill' ? <Illness /> : <Meds />}</div>
+      <div class="jump-row">
+        <button type="button" class="jump glass" onClick={() => navigate('allergy')}><span>🛡️</span><span class="row-main"><b>Allergies</b><small>& milk ladder</small></span><Icon name="chevron" size={16} /></button>
+        <button type="button" class="jump glass" onClick={() => navigate('growth')}><span>📏</span><span class="row-main"><b>Growth</b><small>weight & centiles</small></span><Icon name="chevron" size={16} /></button>
+      </div>
     </div>
   );
 }

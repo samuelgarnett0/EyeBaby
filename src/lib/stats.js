@@ -378,7 +378,7 @@ export function doseWarnings(med, meds, doses, t, ignoreId = null) {
     } else {
       warnings.push({
         level: 'danger',
-        title: same ? 'Too soon for another dose' : `Contains ${med.ingredient} too`,
+        title: same ? 'Too soon for another dose' : `Contains ${String(med.ingredient).replace(/^\w/, (c) => c.toUpperCase())} too`,
         text: `${otherMed?.name || 'A dose'} was given at ${new Date(d.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Minimum gap is ${fmtDur(gap)} – the window opens at ${new Date(d.t + gap).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`,
       });
     }

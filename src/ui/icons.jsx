@@ -1,5 +1,8 @@
 // Small hand-drawn stroke icon set.
 const P = {
+  more: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  ruler: 'M4 16 16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2',
+  shield: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6zM9 12l2 2 4-4',
   today: 'M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z',
   feed: 'M9 3h6M10 3v3.2L7.6 9.4A3 3 0 0 0 7 11.2V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.8a3 3 0 0 0-.6-1.8L14 6.2V3M7 13h10',
   sleep: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5zM15 4h4l-4 4h4',

@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { useStore, getState, setState, childList, QUICK_DEFAULT, updateSettings } from '../lib/store.js';
+import { useStore, getState, setState, childList, quickDefaultFor, updateSettings } from '../lib/store.js';
 import { predictFeeds, predictSleep, medStatus, nappyStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtClock, fmtAge, fmtVol, ago, until, DAY } from '../lib/format.js';
 import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet, toast } from '../ui/kit.jsx';
@@ -19,6 +19,7 @@ import { openSettings } from './Settings.jsx';
 import { openSick, sickAlerts, SickAlert, SICK_COLOURS, SICK_AMOUNTS } from './Sick.jsx';
 import { openGrowth, growthDue } from './Growth.jsx';
 import { openLadderLog } from './Allergy.jsx';
+import { CheckInCard, TodayFooter, parentName } from './Wellbeing.jsx';
 import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
@@ -105,7 +106,7 @@ function HomeActions() {
       <div class="section-title qa-head">
         <h3>Quick log</h3>
         <div class="row gap">
-          {editing && <button type="button" class="link small" onClick={() => { setState({ quick: QUICK_DEFAULT.slice() }); toast('Reset to default'); }}>Reset</button>}
+          {editing && <button type="button" class="link small" onClick={() => { setState((x) => ({ quick: quickDefaultFor(x.baby.birth) })); toast('Reset to default'); }}>Reset</button>}
           <button type="button" class={`edit-pill ${editing ? 'on' : ''}`} onClick={() => { haptic('light'); setEditing(!editing); }}>
             {editing ? 'Done' : <><Icon name="edit" size={14} /> Edit</>}
           </button>
@@ -325,7 +326,7 @@ export function TodayScreen() {
     <div class="screen">
       <header class="screen-head hero">
         <div>
-          <div class="muted">{greeting()}</div>
+          <div class="muted">{greeting()}{parentName(useStore()) ? `, ${parentName(useStore())}` : ''} 👋</div>
           <button type="button" class="name-btn" onClick={openChildren}>
             <h1 class="baby-name">{baby.name || 'Little one'} <span class="wave">{baby.emoji || '👋'}</span></h1>
             <Icon name="chevron" size={18} class="name-chev" />
@@ -345,11 +346,13 @@ export function TodayScreen() {
       <HealthAlerts />
       <LowStockBanner />
       <HomeActions />
+      <CheckInCard />
       <TummyCard />
       <SleepTimerCard />
       <UpNext />
       <TodaySummary />
       <Recent />
+      <TodayFooter />
     </div>
   );
 }

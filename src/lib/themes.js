@@ -25,6 +25,7 @@ export function applyTheme(settings) {
   const theme = resolveTheme(settings.theme);
   root.dataset.theme = theme;
   root.dataset.glass = settings.glass;
+  root.dataset.bganim = settings.bgAnim === false ? 'off' : 'on';
   const st = root.style;
   g.blobs.forEach((c, i) => st.setProperty(`--b${i + 1}`, c));
   st.setProperty('--accent', g.accent);

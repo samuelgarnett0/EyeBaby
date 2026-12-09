@@ -68,6 +68,13 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Spring physics animations in three styles: Bouncy, Smooth or Calm. Sheets can be dragged down to dismiss, and buttons give haptic feedback
 - Units: ml/oz, °C/°F, 12h/24h clock
 
+**Personal & tidy** (v1.5)
+- Your name on the welcome screen and greeting, a daily "how are you doing?" check-in for you (mood, sleep, self-care), a 7-day mood strip, and gentle support links if you've had a few low days. A little sign-off at the bottom of Today. The check-in can be turned off
+- Each child has their own home buttons, with sensible defaults for their age (no breastfeeding buttons for a toddler)
+- Customisable bottom bar: Today and More are fixed, pick up to 4 pages in between. Everything else lives in More (Nappy, Allergy, Growth, Moments, Children, Export, Settings)
+- Health is simpler (Medicine, Sick, Illness) with links to Allergies and Growth
+- The background glow slowly drifts and shifts colour; turn it off in Settings → Look & feel
+
 **Allergies & milk ladder** (v1.4)
 - Record allergies (milk, egg, peanut… or anything else): immediate or delayed, severity up to anaphylaxis, symptoms, and what to do if they react. Severe allergies show their plan at the top of the page
 - Meals warn you when a food contains something they're allergic to
