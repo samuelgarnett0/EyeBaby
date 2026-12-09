@@ -1,9 +1,19 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.14.0-alpha';
+export const VERSION = '0.14.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.14.1', date: '2026-12-09', title: 'Signs, languages & every button', was: null,
+    items: [
+      'The + on Quick log now offers every button, including Play, Story, Bath, Present and TV when those trackers are switched off. They\'re under "Optional extras", and adding one switches its tracker on. Hidden ways of feeding are offered there too.',
+      'Words & signs (Milestones): log a sign as well as a word, with Makaton, BSL, baby sign, ASL, ISL, Auslan, Signalong or your own. Words can be in any language, and languages you use come first next time.',
+      'The vocabulary counter splits words by language and sign system, and you can filter to see each one. Each word shows its language or signing.',
+      'New milestone category, Languages & signing: first sign, signs "milk" / "more" / "all done", understands a second language, first word in another language, mixes languages and more.',
+      'New sign button for Quick log, and "New sign" in the Milestone picker.',
+    ],
+  },
   {
     v: '0.14.0', date: '2026-12-09', title: 'Your home screen, your way', was: null,
     items: [

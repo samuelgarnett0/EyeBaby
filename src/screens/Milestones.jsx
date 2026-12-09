@@ -13,7 +13,14 @@ export const CATEGORIES = [
   { id: 'feeding', label: 'Feeding', icon: '🥄', color: '#fdba74' },
   { id: 'teeth', label: 'Teeth', icon: '🦷', color: '#7dd3fc' },
   { id: 'firsts', label: 'Firsts', icon: '⭐', color: '#f9a8d4' },
+  { id: 'lang', label: 'Languages & signing', icon: '🤟', color: '#5eead4' },
 ];
+
+// Sign systems and languages offered on words. Anything else can be typed.
+export const SIGN_SYSTEMS = ['Makaton', 'BSL', 'Baby sign', 'ASL', 'ISL', 'Auslan', 'Signalong'];
+export const LANGUAGES = ['English', 'Welsh', 'Spanish', 'French', 'Polish', 'Urdu', 'Punjabi', 'Arabic', 'Bengali', 'Gujarati', 'Portuguese', 'Romanian', 'Italian', 'German', 'Mandarin', 'Irish', 'Gaelic', 'Hindi', 'Tamil', 'Turkish'];
+export const isSign = (w) => w.mode === 'sign';
+export const wordGroup = (w) => (isSign(w) ? w.signSys || 'Sign' : w.lang || 'English');
 
 // Suggested milestones in rough typical order (ages are only a loose guide).
 export const PRESETS = {
@@ -22,14 +29,36 @@ export const PRESETS = {
   words: ['Cooing', 'Babbling', 'Responds to name', 'First word', 'Says mama', 'Says dada', 'Two-word phrase', 'First sentence'],
   feeding: ['First solids', 'Holds own bottle', 'Drinks from a cup', 'Finger foods', 'Uses a spoon'],
   teeth: ['First tooth', 'Top teeth', 'First molar', 'First brushing'],
+  lang: ['First sign', 'Signs "milk"', 'Signs "more"', 'Signs "all done"', 'Signs "please"', 'Signs "mummy" / "daddy"', 'Understands signs', 'Understands a second language', 'First word in another language', 'Answers in another language', 'Uses two languages', 'Mixes languages in a sentence', 'Sings a song in another language', 'Counts in another language'],
   firsts: ['First bath', 'Slept through the night', 'First haircut', 'First holiday', 'First swim', 'First birthday', 'First snow'],
 };
 
 export function openMilestone(initial, preset) {
   openSheet(({ close }) => <MilestoneForm initial={initial} preset={preset} close={close} />, { title: initial ? 'Edit milestone' : 'New milestone 🎉' });
 }
-export function openWord(initial) {
-  openSheet(({ close }) => <WordForm initial={initial} close={close} />, { title: initial ? 'Edit word' : 'New word 🗣️' });
+export function openWord(initial, preset = {}) {
+  const sign = (initial || preset).mode === 'sign';
+  openSheet(({ close }) => <WordForm initial={initial} preset={preset} close={close} />, { title: initial ? (sign ? 'Edit sign' : 'Edit word') : sign ? 'New sign 🤟' : 'New word 🗣️' });
+}
+
+// Languages / sign systems this child already uses, most used first, so they're one tap away.
+function usedGroups(all, key, fallback) {
+  const n = {};
+  all.filter((m) => m.cat === 'vocab' && m[key]).forEach((m) => { n[m[key]] = (n[m[key]] || 0) + 1; });
+  return [...Object.keys(n).sort((a, b) => n[b] - n[a]), ...fallback.filter((x) => !n[x])];
+}
+
+function PickOrType({ options, value, onChange, placeholder }) {
+  const [typing, setTyping] = useState(() => !!value && !options.includes(value));
+  return (
+    <>
+      <div class="chips">
+        {options.slice(0, 10).map((o) => <button key={o} type="button" class={`chip ${value === o && !typing ? 'on' : ''}`} onClick={() => { setTyping(false); onChange(o); }}>{o}</button>)}
+        <button type="button" class={`chip ${typing ? 'on' : ''}`} onClick={() => { setTyping(true); onChange(''); }}>Other…</button>
+      </div>
+      {typing && <input class="input" value={value} placeholder={placeholder} onInput={(e) => onChange(e.currentTarget.value)} />}
+    </>
+  );
 }
 
 function celebrate() {
@@ -82,21 +111,39 @@ function MilestoneForm({ initial, preset, close }) {
 // Remembered while adding a batch of old words, so "Not sure" stays on for the next one.
 let lastUnsure = false;
 
-function WordForm({ initial, close }) {
-  const [w, setW] = useState(() => initial || { cat: 'vocab', title: 'New word', word: '', meaning: '', date: lastUnsure ? '' : todayIso(), note: '' });
+let lastLang = 'English';
+let lastSign = 'Makaton';
+
+function WordForm({ initial, preset, close }) {
+  const all = useStore((s) => s.milestones);
+  const [w, setW] = useState(() => initial || { cat: 'vocab', title: 'New word', word: '', meaning: '', date: lastUnsure ? '' : todayIso(), note: '', mode: preset.mode || 'spoken', lang: lastLang, signSys: lastSign });
+  const sign = isSign(w);
   const unsure = !w.date;
   const set = (p) => setW((x) => ({ ...x, ...p }));
   const save = () => {
-    if (!w.word.trim()) { toast('Type the word', 'warn'); return; }
-    upsert('milestones', { ...w, title: 'New word' }, null);
-    if (!initial) { lastUnsure = unsure; celebrate(); }
-    toast(`"${w.word}" added 🗣️`); close();
+    if (!w.word.trim()) { toast(sign ? 'What does the sign mean?' : 'Type the word', 'warn'); return; }
+    const item = { ...w, title: sign ? 'New sign' : 'New word', mode: sign ? 'sign' : 'spoken', lang: sign ? '' : (w.lang || 'English').trim(), signSys: sign ? (w.signSys || 'Sign').trim() : '' };
+    upsert('milestones', item, null);
+    if (!initial) { lastUnsure = unsure; if (sign) lastSign = item.signSys; else lastLang = item.lang; celebrate(); }
+    toast(sign ? `🤟 "${w.word}" sign added` : `"${w.word}" added 🗣️`); close();
   };
   return (
     <div class="form">
-      <Field label="Word"><input class="input big-input" value={w.word} onInput={(e) => set({ word: e.currentTarget.value })} placeholder='e.g. "ba" for ball' /></Field>
-      <Field label="Means" hint="Babies' words often sound different – note what they mean."><input class="input" value={w.meaning || ''} onInput={(e) => set({ meaning: e.currentTarget.value })} placeholder="e.g. ball" /></Field>
-      <Field label="Date first said" hint={unsure ? "No problem – it's saved without a date and still counts towards the vocabulary." : null}>
+      <Segmented options={[{ value: 'spoken', label: 'Said it', icon: '🗣️' }, { value: 'sign', label: 'Signed it', icon: '🤟' }]} value={sign ? 'sign' : 'spoken'} onChange={(v) => set({ mode: v })} />
+      {sign ? (
+        <>
+          <Field label="Sign for…"><input class="input big-input" value={w.word} onInput={(e) => set({ word: e.currentTarget.value })} placeholder="e.g. milk" /></Field>
+          <Field label="Which signing?" hint="Makaton uses signs and symbols alongside speech; BSL is British Sign Language."><PickOrType options={usedGroups(all, 'signSys', SIGN_SYSTEMS)} value={w.signSys} onChange={(v) => set({ signSys: v })} placeholder="e.g. Signed English" /></Field>
+          <Field label="How they do it (optional)"><input class="input" value={w.meaning || ''} onInput={(e) => set({ meaning: e.currentTarget.value })} placeholder="e.g. squeezes hand open and shut" /></Field>
+        </>
+      ) : (
+        <>
+          <Field label="Word"><input class="input big-input" value={w.word} onInput={(e) => set({ word: e.currentTarget.value })} placeholder='e.g. "ba" for ball' /></Field>
+          <Field label="Means" hint="Babies' words often sound different – note what they mean."><input class="input" value={w.meaning || ''} onInput={(e) => set({ meaning: e.currentTarget.value })} placeholder="e.g. ball" /></Field>
+          <Field label="Language"><PickOrType options={usedGroups(all, 'lang', LANGUAGES)} value={w.lang || 'English'} onChange={(v) => set({ lang: v })} placeholder="e.g. Yoruba" /></Field>
+        </>
+      )}
+      <Field label={sign ? 'Date first signed' : 'Date first said'} hint={unsure ? "No problem – it's saved without a date and still counts towards the vocabulary." : null}>
         <div class="row gap">
           {unsure
             ? <div class="input grow date-unsure">🤷 Not sure</div>
@@ -106,7 +153,7 @@ function WordForm({ initial, close }) {
       </Field>
       <Field label="Notes"><input class="input" value={w.note} onInput={(e) => set({ note: e.currentTarget.value })} /></Field>
       <div class="row gap sticky-actions">
-        {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this word?', () => { remove('milestones', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
+        {initial && <Btn kind="ghost" onClick={() => confirmDelete(sign ? 'Delete this sign?' : 'Delete this word?', () => { remove('milestones', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
         <Btn class="grow" onClick={save}>Save</Btn>
       </div>
     </div>
@@ -135,7 +182,14 @@ function Timeline({ items, birth }) {
   );
 }
 
-function Words({ words, birth }) {
+function Words({ words: allWords, birth }) {
+  const [group, setGroup] = useState('all');
+  const counts = {};
+  allWords.forEach((w) => { const g = wordGroup(w); counts[g] = (counts[g] || 0) + 1; });
+  const groups = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  const signs = allWords.filter(isSign).length;
+  const g = group === 'all' || counts[group] ? group : 'all';
+  const words = g === 'all' ? allWords : allWords.filter((w) => wordGroup(w) === g);
   // dated words oldest-first, then the ones whose date nobody remembers
   const sorted = words.slice().sort((a, b) => (!a.date) - (!b.date) || (a.date || '').localeCompare(b.date || ''));
   const dated = sorted.filter((w) => w.date);
@@ -149,10 +203,19 @@ function Words({ words, birth }) {
     <>
       <Card class="vocab glow-card">
         <div class="vocab-count bounce-in">{words.length}</div>
-        <div class="muted">word{words.length === 1 ? '' : 's'} in {''}vocabulary</div>
+        <div class="muted">{g === 'all' ? (signs ? 'words & signs' : `word${words.length === 1 ? '' : 's'} in vocabulary`) : `${g} ${allWords.find((w) => wordGroup(w) === g && isSign(w)) ? 'sign' : 'word'}${words.length === 1 ? '' : 's'}`}</div>
+        {groups.length > 1 && g === 'all' && <div class="lang-split">{groups.map((x) => <span key={x} class="lang-pill">{allWords.find((w) => wordGroup(w) === x && isSign(w)) ? '🤟' : '🗣️'} {x} <b>{counts[x]}</b></span>)}</div>}
         {dated[0] && <div class="hint-pill">{dated.length < sorted.length ? 'Earliest dated word' : 'First word'}: <b>“{dated[0].word}”</b> on {fmtDate(dated[0].date)}{birth ? ` (${fmtAge(birth, new Date(dated[0].date + 'T12:00:00').getTime())})` : ''}</div>}
-        <Btn onClick={() => openWord()}><Icon name="plus" size={18} /> Add a word</Btn>
+        <div class="row gap">
+          <Btn class="grow" onClick={() => openWord()}><Icon name="plus" size={18} /> Word</Btn>
+          <Btn class="grow" kind="secondary" onClick={() => openWord(null, { mode: 'sign' })}>🤟 Sign</Btn>
+        </div>
       </Card>
+      {groups.length > 1 && (
+        <div class="chips lang-filter">
+          {['all', ...groups].map((x) => <button key={x} type="button" class={`chip ${g === x ? 'on' : ''}`} onClick={() => { haptic('light'); setGroup(x); }}>{x === 'all' ? `All ${allWords.length}` : `${x} ${counts[x]}`}</button>)}
+        </div>
+      )}
       {growth.length > 1 && (
         <Card delay={60}>
           <SectionTitle>Vocabulary growth</SectionTitle>
@@ -170,12 +233,13 @@ function Words({ words, birth }) {
       <div class="word-cloud">
         {sorted.slice().reverse().map((w, i) => (
           <button type="button" key={w.id} class="word-chip glass pop-in" style={{ '--d': `${Math.min(i, 20) * 30}ms` }} onClick={() => openWord(w)}>
-            <b>{w.word}</b>{w.meaning && w.meaning.toLowerCase() !== w.word.toLowerCase() ? <span class="muted"> = {w.meaning}</span> : null}
+            <b>{isSign(w) ? '🤟 ' : ''}{w.word}</b>{!isSign(w) && w.meaning && w.meaning.toLowerCase() !== w.word.toLowerCase() ? <span class="muted"> = {w.meaning}</span> : null}
+            {(isSign(w) || (w.lang && w.lang !== 'English')) && <span class="word-lang">{wordGroup(w)}</span>}
             <small>{w.date ? fmtDate(w.date) : 'Date not sure'}</small>
           </button>
         ))}
       </div>
-      {!words.length && <Empty icon="🗣️" text="Log every new word – everycoo will count the vocabulary and chart how it grows." />}
+      {!words.length && <Empty icon="🗣️" text="Log every new word or sign – in any language, Makaton, BSL or baby sign – and everycoo will count them and chart how they grow." />}
     </>
   );
 }
@@ -198,7 +262,7 @@ export function MilestonesScreen() {
         <ChildChip />
         <button class="fab-small" onClick={() => (tab === 'words' ? openWord() : openMilestone())} aria-label="Add"><Icon name="plus" /></button>
       </header>
-      <Segmented options={[{ value: 'timeline', label: 'Milestones', icon: '⭐' }, { value: 'words', label: 'Words', icon: '🗣️' }]} value={tab} onChange={setTab} />
+      <Segmented options={[{ value: 'timeline', label: 'Milestones', icon: '⭐' }, { value: 'words', label: 'Words & signs', icon: '🗣️' }]} value={tab} onChange={setTab} />
       <div class="tab-body" key={tab}>
         {tab === 'timeline' ? (
           <>

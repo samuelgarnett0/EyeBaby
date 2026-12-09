@@ -548,7 +548,7 @@ textarea.input { resize: none; }
 .qg-add { border: 2px dashed var(--glass-border); background: transparent; width: 100%; height: 100%; color: var(--muted); }
 .quick-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .quick-photo { width: 28px; height: 28px; border-radius: 9px; object-fit: cover; display: block; }
-.add-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-bottom: 8px; }
+.add-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-bottom: 8px; }
 
 /* medicine extras */
 .sub-card { padding: 14px; gap: 12px; background: var(--chip-bg); }
@@ -1246,3 +1246,11 @@ html[data-boardedit='1'] .screen > .screen-head:first-child::before { opacity: 0
 .sound-timer { align-items: center; flex-wrap: wrap; }
 .sound-timer .chip { padding: 6px 11px; }
 .sound-mini { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 22px; }
+
+/* quick add extras, signs & languages */
+.grid2 .big-choice.wide { grid-column: 1 / -1; }
+.add-grid .quick { position: relative; }
+.quick-new { position: absolute; top: 6px; right: 7px; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--chip-bg); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.lang-split { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lang-pill { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--chip-bg); border: 1px solid var(--glass-border); }
+.word-lang { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }

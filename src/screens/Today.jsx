@@ -25,10 +25,10 @@ import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
 import { feedStats } from '../lib/stats.js';
-import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath } from './Activities.jsx';
+import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath, setFeature } from './Activities.jsx';
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
-import { feedMethods } from '../lib/feedMethods.js';
+import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
 import { SoundMini, useSound } from './SleepSounds.jsx';
 import { toggleSound, soundState } from '../lib/sounds.js';
@@ -61,7 +61,7 @@ function BreastLive() {
 }
 
 // Every action that can live on the home grid. Medicines get one tile each.
-export function quickCatalog(st = getState()) {
+export function quickCatalog(st = getState(), { all = false } = {}) {
   const asleep = st.sleeps.some((x) => !x.end);
   const cat = {
     breast: { icon: '🤱', label: 'Breast', run: () => openFeed('breast') },
@@ -76,6 +76,7 @@ export function quickCatalog(st = getState()) {
     dirty: { icon: '💩', label: 'Dirty nappy', run: () => openNappy('dirty') },
     meds: { icon: '💊', label: 'Medicine', run: () => openDose() },
     temp: { icon: '🌡️', label: 'Temp', run: () => openReading() },
+    sign: { icon: '🤟', label: 'New sign', run: () => openWord(null, { mode: 'sign' }) },
     milestone: { icon: '⭐', label: 'Milestone', run: () => openSheet(({ close }) => <MilestonePicker close={close} />, { title: 'Something new?' }) },
     word: { icon: '🗣️', label: 'New word', run: () => openWord() },
     sick: { icon: '🤮', label: 'Sick', run: () => openSick() },
@@ -85,34 +86,63 @@ export function quickCatalog(st = getState()) {
     sounds: { icon: soundState().id ? '🔇' : '🎶', label: soundState().id ? 'Stop sounds' : 'Sleep sounds', run: () => toggleSound() },
   };
   const fm = feedMethods(st);
-  if (!fm.breast) delete cat.breast;
-  if (!fm.bottle) { delete cat.bottle; delete cat.madebottle; }
-  if (!fm.pump) delete cat.pump;
-  if (!fm.solids) delete cat.solids;
-  if (featureOn(st, 'play')) cat.play = { icon: '🧸', label: 'Play', run: () => openPlay() };
-  if (featureOn(st, 'books')) cat.book = { icon: '📖', label: 'Story', run: () => openRead() };
-  if (featureOn(st, 'baths')) cat.bath = { icon: '🛁', label: 'Bath', run: () => quickBath() };
-  if (featureOn(st, 'occasions')) cat.present = { icon: '🎁', label: 'Present', run: () => quickPresent() };
-  if (featureOn(st, 'tv')) cat.tv = { icon: st.timers?.tv ? '⏹️' : '📺', label: st.timers?.tv ? 'TV off' : 'TV on', run: () => toggleTv() };
+  // With { all: true } (the "Add to home" sheet) switched-off extras are offered too; adding one switches it on.
+  const off = (k, extra) => { if (all) cat[k] = { ...cat[k], ...extra }; else delete cat[k]; };
+  if (!fm.breast) off('breast', { method: 'breast' });
+  if (!fm.bottle) { off('bottle', { method: 'bottle' }); off('madebottle', { method: 'bottle' }); }
+  if (!fm.pump) off('pump', { method: 'pump' });
+  if (!fm.solids) off('solids', { method: 'solids' });
+  const extra = {
+    play: ['play', { icon: '🧸', label: 'Play', run: () => openPlay() }],
+    book: ['books', { icon: '📖', label: 'Story', run: () => openRead() }],
+    bath: ['baths', { icon: '🛁', label: 'Bath', run: () => quickBath() }],
+    present: ['occasions', { icon: '🎁', label: 'Present', run: () => quickPresent() }],
+    tv: ['tv', { icon: st.timers?.tv ? '⏹️' : '📺', label: st.timers?.tv ? 'TV off' : 'TV on', run: () => toggleTv() }],
+  };
+  Object.entries(extra).forEach(([k, [feature, item]]) => {
+    if (featureOn(st, feature)) cat[k] = item;
+    else if (all) cat[k] = { ...item, feature };
+  });
   medsForChild(st).forEach((m) => {
     cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
   });
   return cat;
 }
 
+const FEATURE_NAME = { play: 'Play tracker', books: 'Books tracker', baths: 'Baths tracker', occasions: 'Occasions & presents', tv: 'Screen-time tracker' };
+
 function AddQuickSheet({ close }) {
   const st = useStore();
-  const cat = quickCatalog(st);
+  const cat = quickCatalog(st, { all: true });
   const hidden = Object.keys(cat).filter((k) => !st.quick.includes(k));
   if (!hidden.length) return <p class="muted center">Everything is already on your home screen ✨</p>;
+  const add = (k) => {
+    haptic('success');
+    const it = cat[k];
+    if (it.feature) setFeature(it.feature, true);
+    if (it.method) setFeedMethod(it.method, true);
+    setState((s) => ({ quick: s.quick.includes(k) ? s.quick : [...s.quick, k] }));
+    if (it.feature) toast(`${FEATURE_NAME[it.feature]} switched on`);
+    if (hidden.length === 1) close();
+  };
+  const tile = (k, i) => (
+    <button key={k} type="button" class="quick glass pop-in" style={{ '--d': `${i * 30}ms` }} onClick={() => add(k)}>
+      <span class="quick-ico">{cat[k].icon}</span><span class="quick-label">{cat[k].label}</span>
+      {(cat[k].feature || cat[k].method) && <span class="quick-new">off</span>}
+    </button>
+  );
+  const main = hidden.filter((k) => !cat[k].feature && !cat[k].method);
+  const extras = hidden.filter((k) => cat[k].feature || cat[k].method);
   return (
-    <div class="add-grid">
-      {hidden.map((k, i) => (
-        <button key={k} type="button" class="quick glass pop-in" style={{ '--d': `${i * 30}ms` }}
-          onClick={() => { haptic('success'); setState((s) => ({ quick: [...s.quick, k] })); if (hidden.length === 1) close(); }}>
-          <span class="quick-ico">{cat[k].icon}</span><span class="quick-label">{cat[k].label}</span>
-        </button>
-      ))}
+    <div class="form">
+      {main.length > 0 && <div class="add-grid">{main.map(tile)}</div>}
+      {extras.length > 0 && (
+        <>
+          <SectionTitle>Optional extras</SectionTitle>
+          <p class="muted small">Not switched on yet – adding one turns it on (you can switch it off again in Settings).</p>
+          <div class="add-grid">{extras.map((k, i) => tile(k, i + main.length))}</div>
+        </>
+      )}
     </div>
   );
 }
@@ -165,6 +195,7 @@ function MilestonePicker({ close }) {
     <div class="grid2">
       <button class="big-choice glass pressable" onClick={() => { close(); setTimeout(() => openMilestone(), 200); }}><span>⭐</span>Milestone</button>
       <button class="big-choice glass pressable" onClick={() => { close(); setTimeout(() => openWord(), 200); }}><span>🗣️</span>New word</button>
+      <button class="big-choice glass pressable wide" onClick={() => { close(); setTimeout(() => openWord(null, { mode: 'sign' }), 200); }}><span>🤟</span>New sign (Makaton, BSL…)</button>
     </div>
   );
 }

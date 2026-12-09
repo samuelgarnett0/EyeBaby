@@ -66,9 +66,9 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 - Age-aware temperature advice (e.g. under 3 months and 38 °C or higher)
 
 **Milestones** (separate tab)
-- Movement, social, talking, feeding, teeth and "firsts" categories, with suggested milestones (crawling, first steps, …)
+- Movement, social, talking, feeding, teeth, "firsts" and languages & signing categories, with suggested milestones (crawling, first steps, …)
 - A timeline that shows baby's age at each milestone, with confetti when you add one 🎉
-- **Words**: log each word and what it means; it shows the vocabulary count, the first word and a growth chart
+- **Words & signs**: log each word (in any language) or sign (Makaton, BSL, baby sign and more) and what it means; it shows the vocabulary count split by language and signing, the first word and a growth chart
 
 **Home screen**
 - Hold any quick-log button and drag it to reorder, with springy animations
