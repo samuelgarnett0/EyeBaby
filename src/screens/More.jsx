@@ -13,7 +13,7 @@ import { updatesSupported } from '../lib/updater.js';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { isPro, PRO_PRICE } from '../lib/pro.js';
-import { openSettings } from './Settings.jsx';
+import { openSettings, TrackersHero } from './Settings.jsx';
 import { openExport } from './Export.jsx';
 import { GrowthPanel } from './Growth.jsx';
 import { AllergyPanel } from './Allergy.jsx';
@@ -85,11 +85,7 @@ export function MoreScreen({ go }) {
         </button>
       </Card>
 
-      <h3 class="more-head">Trackers</h3>
-      <Card class="more-list">
-        {visiblePages(s).filter((p) => !p.extra).map((p) => <Row key={p.id} ico={p.emoji} title={p.label} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
-        <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
-      </Card>
+      <TrackersHero />
 
       <h3 class="more-head">For little ones</h3>
       <Card class="more-list">
@@ -105,6 +101,7 @@ export function MoreScreen({ go }) {
 
       <h3 class="more-head">App</h3>
       <Card class="more-list">
+        <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
         <Row ico="⚙️" title="Settings" sub="Look & feel, units, reminders, trackers" onClick={openSettings} />
         {!pro && <Row ico="⭐" title="EveryCoo Pro" sub={`Pay once, ${PRO_PRICE}. All future Pro updates included`} onClick={() => openPro()} />}
         <Row ico="✨" title="What's new" sub="Changelog for this alpha" onClick={openChangelog} />

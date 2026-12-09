@@ -1346,7 +1346,7 @@ html[data-boardedit='1'] .top-bar { transform: translateY(-110%); pointer-events
 .more-profile { padding: 6px; }
 .row-title.big { font-size: 19px; font-weight: 800; }
 .more-foot { margin-top: 14px; opacity: .6; }
-.more-list::before, .more-profile::before { opacity: .3; } /* a softer sheen so the first row stays crisp */
+.more-list::before, .more-profile::before, .tracker-card::before, .settings-hero::before { opacity: .3; } /* a softer sheen so the first row stays crisp */
 
 /* ---------------- Pro ---------------- */
 .pro-pill { display: inline-flex; align-items: center; flex: none; font-size: 9.5px; font-weight: 900; letter-spacing: .08em; line-height: 1;
@@ -1385,7 +1385,10 @@ html[data-boardedit='1'] .top-bar { transform: translateY(-110%); pointer-events
 .trackers-page .more-head { margin-top: 8px; }
 .tc-head { width: 100%; text-align: left; }
 .tc-head:disabled { opacity: 1; cursor: default; }
-.tc-more { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 800; color: var(--muted); flex: none; }
+.tc-more { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 6px 12px; border-radius: 99px; background: var(--chip-bg); border: 1px solid var(--glass-border); }
+.tc-more.on { color: var(--text); }
+.tc-head .tag { margin-left: 8px; vertical-align: 2px; }
+.more-screen .settings-hero { margin-bottom: 4px; }
 .tc-more .rot { transform: rotate(90deg); }
 .tc-body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; border-top: 1px solid rgba(127,127,127,.14); }
 .avatar-groups { display: flex; flex-direction: column; gap: 12px; }

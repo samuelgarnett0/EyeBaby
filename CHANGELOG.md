@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.19.1-alpha · One place for trackers
+_2026-12-09_
+
+- More no longer has a Trackers heading with a long list. There's one big Trackers button at the top instead, the same one as in Settings.
+- Trackers shows every tracker as a card. Tap a card to open that tracker, or tap its Settings button to change how it works. Activities and Occasions show here too when they're switched on.
+- "Customise the bottom bar" has moved to the App section of More.
+
 ## 0.19.0-alpha · Stories with EveryCoo
 _2026-12-09_
 

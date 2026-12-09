@@ -13,13 +13,14 @@ import { openChangelog } from './Changelog.jsx';
 import { VERSION } from '../lib/changelog.js';
 import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
-import { openDockEditor, Row } from './More.jsx';
+import { openDockEditor, Row, dockIds } from './More.jsx';
+import { navigate } from '../lib/nav.js';
 import { ProRow } from '../ui/pro.jsx';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
-import { FeaturePicker, FEATURES, featureOn } from './Activities.jsx';
+import { FeaturePicker, FEATURES, featureOn, anyFeature } from './Activities.jsx';
 import { WidgetSettings } from './WidgetSettings.jsx';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { updatesSupported } from '../lib/updater.js';
@@ -88,6 +89,18 @@ function MilkColourEditor() {
   );
 }
 
+/** The big Trackers button at the top of More and Settings. */
+export function TrackersHero() {
+  const s = useStore();
+  const extras = FEATURES.filter((f) => featureOn(s, f.id));
+  return (
+    <button type="button" class="settings-hero glass" onClick={() => { haptic('light'); openTrackers(); }}>
+      <span class="sh-top"><span class="sh-ico">🧩</span><span class="sh-text"><b>Trackers</b><small>Open any tracker or change its settings: feeding, sleep, nappies, health, growth{extras.length ? ` and ${extras.length} extra${extras.length === 1 ? '' : 's'}` : ' and the extras'}</small></span><Icon name="chevron" size={20} /></span>
+      <span class="sh-emojis">{['🍼', '💤', '🧷', '💊', '📏', '🛡️', '⭐', ...extras.map((f) => f.emoji)].map((e) => <i key={e}>{e}</i>)}</span>
+    </button>
+  );
+}
+
 const sub = (title, Comp) => () => openSheet(({ close }) => <Comp close={close} />, { title });
 
 function Settings({ close }) {
@@ -97,10 +110,7 @@ function Settings({ close }) {
   const units = `${st.units === 'oz' ? 'fl oz' : 'ml'} · °${st.temp} · ${st.clock === '12' ? '12' : '24'} hour`;
   return (
     <div class="form settings">
-      <button type="button" class="settings-hero glass" onClick={() => { haptic('light'); openTrackers(); }}>
-        <span class="sh-top"><span class="sh-ico">🧩</span><span class="sh-text"><b>Trackers</b><small>What EveryCoo tracks and how: feeding, sleep, nappies, health, growth{extras.length ? ` and ${extras.length} extra${extras.length === 1 ? '' : 's'}` : ' and the extras'}</small></span><Icon name="chevron" size={20} /></span>
-        <span class="sh-emojis">{['🍼', '💤', '🧷', '💊', '📏', '🛡️', '⭐', ...extras.map((f) => f.emoji)].map((e) => <i key={e}>{e}</i>)}</span>
-      </button>
+      <TrackersHero />
 
       <Card class="more-list">
         <Row ico="👨‍👩‍👧" title="You & your children" sub={`${childList(s).length} child${childList(s).length === 1 ? '' : 'ren'} · your name · daily check-in`} onClick={sub('You & your children', YouSettings)} />
@@ -234,16 +244,24 @@ export function openTrackers() {
   openSheet(() => <TrackerSettings />, { title: 'Trackers' });
 }
 
-function TrackerCard({ emoji, title, sub, children }) {
+function TrackerCard({ emoji, title, sub, page, children }) {
   const [open, setOpen] = useState(false);
+  const s = useStore();
   const has = !!children;
+  const inBar = page && dockIds(s).includes(page);
+  const go = () => { haptic('light'); closeAllSheets(); setTimeout(() => navigate(page), 200); };
   return (
     <Card class={`tracker-card ${open ? 'open' : ''}`}>
-      <button type="button" class="tc-head" disabled={!has} onClick={() => { haptic('light'); setOpen(!open); }}>
+      <button type="button" class="tc-head" onClick={page ? go : () => has && setOpen(!open)}>
         <span class="tc-ico">{emoji}</span>
-        <div><b>{title}</b>{sub && <div class="muted small">{sub}</div>}</div>
-        {has ? <span class="tc-more">Settings <Icon name="chevron" size={16} class={open ? 'rot' : ''} /></span> : <span class="tag">always on</span>}
+        <div><b>{title}</b>{inBar && <span class="tag">in bar</span>}{sub && <div class="muted small">{sub}</div>}</div>
+        {page && <Icon name="chevron" size={18} />}
       </button>
+      {has && (
+        <button type="button" class={`tc-more ${open ? 'on' : ''}`} onClick={() => { haptic('light'); setOpen(!open); }}>
+          ⚙️ {open ? 'Hide settings' : 'Settings'} <Icon name="chevron" size={14} class={open ? 'rot' : ''} />
+        </button>
+      )}
       {open && <div class="tc-body pop-in">{children}</div>}
     </Card>
   );
@@ -255,7 +273,7 @@ function TrackerSettings() {
   const set = updateSettings;
   return (
     <div class="form trackers-page">
-      <TrackerCard emoji="🍼" title="Feeding" sub="Breast, bottle, pumping and solids">
+      <TrackerCard emoji="🍼" title="Feeding" page="feed" sub="Breast, bottle, pumping and solids">
         <FeedMethodsCard bare />
         <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
         <Field label={`Quick bottle amounts (${st.units})`}>
@@ -280,16 +298,16 @@ function TrackerSettings() {
         <Toggle label="Predicted feed reminders" sub="Notify 5 min before the estimated next feed" value={st.feedReminders} onChange={(v) => set({ feedReminders: v })} />
       </TrackerCard>
 
-      <TrackerCard emoji="💤" title="Sleep" sub="Naps, nights, sweet spots and sleep sounds">
+      <TrackerCard emoji="💤" title="Sleep" page="sleep" sub="Naps, nights, sweet spots and sleep sounds">
         <div class="grid2">
           <Field label="Night starts"><Stepper value={st.nightStart} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightStart: +v })} /></Field>
           <Field label="Night ends"><Stepper value={st.nightEnd} step={1} min={0} max={23} unit=":00" onChange={(v) => set({ nightEnd: +v })} /></Field>
         </div>
       </TrackerCard>
 
-      <TrackerCard emoji="🧷" title="Nappies" sub="Wet and dirty, with colours and textures" />
+      <TrackerCard emoji="🧷" title="Nappies" page="nappy" sub="Wet and dirty, with colours and textures" />
 
-      <TrackerCard emoji="💊" title="Health" sub="Medicines, temperatures, symptoms, illness and appointments">
+      <TrackerCard emoji="💊" title="Health" page="health" sub="Medicines, temperatures, symptoms, illness and appointments">
         <Field label="Medicines">
           <div class="chips">
             {s.meds.filter((m) => !m.deleted).map((m) => <button type="button" class="chip on" key={m.id} onClick={() => openMedEditor(m)}><i class="dot-col" style={{ background: m.color }} />{m.name}</button>)}
@@ -308,14 +326,16 @@ function TrackerSettings() {
         <Field label="Symptoms"><ListEditor items={s.custom.symptoms} placeholder="Add symptom" onChange={(v) => updateCustom({ symptoms: v })} /></Field>
       </TrackerCard>
 
-      <TrackerCard emoji="📏" title="Growth" sub="Weight, height and head size">
+      <TrackerCard emoji="📏" title="Growth" page="growth" sub="Weight, height and head size">
         <Toggle label="Weight & height reminders" sub={st.growthReminderDays ? `Every ${st.growthReminderDays} days – change in Health → Growth` : 'Off'} value={!!st.growthReminderDays} onChange={(v) => { set({ growthReminderDays: v ? 30 : 0 }); scheduleGrowthReminder(); }} />
       </TrackerCard>
 
-      <TrackerCard emoji="🛡️" title="Allergies" sub="Reactions, allergens and the milk ladder" />
-      <TrackerCard emoji="⭐" title="Moments" sub="Milestones, first words, signs and languages" />
+      <TrackerCard emoji="🛡️" title="Allergies" page="allergy" sub="Reactions, allergens and the milk ladder" />
+      <TrackerCard emoji="⭐" title="Moments" page="milestones" sub="Milestones, first words, signs and languages" />
 
       <h3 class="more-head">Extras</h3>
+      {anyFeature(s) && <TrackerCard emoji="🧸" title="Activities" sub="Play, books, screen time and baths" page="activities" />}
+      {featureOn(s, 'occasions') && <TrackerCard emoji="🎁" title="Occasions" sub="Birthdays, Christmas, Easter and presents" page="occasions" />}
       <p class="muted small">Switch on the ones you'd like. Each adds a Quick log button and a tab on the Activities page.</p>
       <FeaturePicker />
     </div>

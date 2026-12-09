@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.19.0-alpha';
+export const VERSION = '0.19.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.19.1', date: '2026-12-09', title: 'One place for trackers', was: null,
+    items: [
+      'More no longer has a Trackers heading with a long list. There\'s one big Trackers button at the top instead, the same one as in Settings.',
+      'Trackers shows every tracker as a card. Tap a card to open that tracker, or tap its Settings button to change how it works. Activities and Occasions show here too when they\'re switched on.',
+      '"Customise the bottom bar" has moved to the App section of More.',
+    ],
+  },
   {
     v: '0.19.0', date: '2026-12-09', title: 'Stories with EveryCoo', was: null,
     items: [
