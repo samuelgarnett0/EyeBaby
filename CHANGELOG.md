@@ -2,6 +2,12 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.14.3-alpha · Family sharing is live
+_2026-12-09_
+
+- Family sharing is switched on. In More → Family sharing, one phone taps Start sharing and sends the family code, and the other taps "I have a family code". Logs, medicines and occasions then appear on both phones within seconds.
+- Each phone keeps its own settings, home-screen layout and theme.
+
 ## 0.14.2-alpha · Smoother card moving
 _2026-12-09_
 

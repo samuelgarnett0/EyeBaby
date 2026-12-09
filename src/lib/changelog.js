@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.14.2-alpha';
+export const VERSION = '0.14.3-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.14.3', date: '2026-12-09', title: 'Family sharing is live', was: null,
+    items: [
+      'Family sharing is switched on. In More → Family sharing, one phone taps Start sharing and sends the family code, and the other taps "I have a family code". Logs, medicines and occasions then appear on both phones within seconds.',
+      'Each phone keeps its own settings, home-screen layout and theme.',
+    ],
+  },
   {
     v: '0.14.2', date: '2026-12-09', title: 'Smoother card moving', was: null,
     items: [
