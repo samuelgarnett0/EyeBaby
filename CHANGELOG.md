@@ -2,6 +2,14 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.14.2-alpha · Smoother card moving
+_2026-12-09_
+
+- Rebuilt dragging home-screen cards so it's smooth: the card stays glued to your finger, the others glide out of the way, and there's no more flickering or cards jumping back and forth.
+- Drag a card to the top or bottom of the screen and the page scrolls with you, so cards can go anywhere in one move.
+- Picking a card up is quicker (a shorter hold), and the wobble is lighter on the phone.
+- The hide button is now a bigger eye in each card's top-right corner. Card size is a glass S · M · L switch in the bottom-right corner.
+
 ## 0.14.1-alpha · Signs, languages & every button
 _2026-12-09_
 

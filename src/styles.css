@@ -1113,33 +1113,41 @@ textarea.input { resize: none; }
 .cb-card { position: relative; min-width: 0; -webkit-touch-callout: none; }
 .cb-card > .cb-body { display: flex; flex-direction: column; gap: 14px; }
 .cb-card:not(.editing):has(> .cb-body:empty) { display: none; }
-.cb-card.editing { animation: cbJiggle 280ms ease-in-out infinite alternate; animation-delay: var(--j); user-select: none; -webkit-user-select: none; }
+.cb-card.editing { animation: cbJiggle 260ms ease-in-out infinite alternate; animation-delay: var(--j); user-select: none; -webkit-user-select: none; will-change: rotate; }
 .cb-card.editing:nth-child(even) { animation-direction: alternate-reverse; }
-@keyframes cbJiggle { from { rotate: -0.55deg; } to { rotate: 0.55deg; } }
-.cb-card.lifted { z-index: 30; animation: none; }
-.cb-card.lifted > .cb-body, .cb-card.lifted > .cb-ph { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45)); }
-.card-board.dragging .cb-card:not(.lifted) { opacity: 0.8; }
+@keyframes cbJiggle { from { rotate: -0.5deg; } to { rotate: 0.5deg; } }
+/* while editing, cards skip the live background blur: jiggling glass re-blurs every frame and flickers */
+.card-board.editing .cb-body .glass, .card-board.editing .cb-body .glass-strong, .card-board.editing .cb-body .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.card-board.dragging .cb-card { animation: none; rotate: 0deg; }
+.cb-card.lifted { z-index: 30; animation: none; will-change: transform; }
+.cb-card.lifted > .cb-body, .cb-card.lifted > .cb-ph { filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.4)); }
+.card-board.dragging .cb-card:not(.lifted) { opacity: 0.86; }
 .cb-card.cb-hidden > .cb-body, .cb-card.cb-hidden > .cb-ph { opacity: 0.38; filter: grayscale(1) saturate(0); }
-.cb-ph { display: none; align-items: center; gap: 10px; padding: 16px; border-radius: 24px; border: 2px dashed var(--glass-border); background: var(--chip-bg); }
+.cb-ph { display: none; align-items: center; gap: 10px; padding: 16px 60px 16px 16px; border-radius: 24px; border: 2px dashed var(--glass-border); background: var(--chip-bg); }
 .cb-ph span { font-size: 24px; }
 .cb-ph b { white-space: nowrap; }
 .cb-ph small { color: var(--muted); font-size: 12px; margin-left: auto; text-align: right; }
 .cb-card.editing > .cb-body:empty + .cb-ph { display: flex; }
 .cb-overlay { position: absolute; inset: -4px; z-index: 6; border-radius: 26px; touch-action: pan-y; cursor: grab;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
-.cb-card.lifted .cb-overlay { cursor: grabbing; box-shadow: inset 0 0 0 2px var(--accent), 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent); }
-.cb-tools { position: absolute; top: -11px; left: 10px; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 3px; border-radius: 99px; max-width: calc(100% - 20px);
-  background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.cb-name { font-weight: 800; font-size: 12.5px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cb-eye, .cb-lock { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #140d26; transition: transform 400ms var(--spring); }
-.cb-eye:active { transform: scale(0.85); }
-.cb-eye.off { background: #ff6b8a; color: #fff; }
-.cb-lock { background: var(--chip-bg); font-size: 13px; }
-.cb-sizes { display: flex; gap: 3px; flex: none; }
-.cb-sizes button { width: 28px; height: 28px; border-radius: 50%; font-weight: 900; font-size: 12px; background: var(--chip-bg); color: var(--muted); transition: transform 400ms var(--spring); }
-.cb-sizes button.on { background: var(--text); color: var(--bg); }
-.cb-sizes button:active { transform: scale(0.85); }
+  box-shadow: inset 0 0 0 1.5px var(--glass-border); }
+.cb-card.lifted .cb-overlay { cursor: grabbing; box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* edit controls: eye top-right, size switch bottom-right */
+:root { --tools-bg: linear-gradient(150deg, rgba(58, 44, 96, 0.9), rgba(26, 18, 46, 0.86)); --tools-hi: rgba(255, 255, 255, 0.22); }
+:root[data-theme='light'] { --tools-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(240, 236, 252, 0.9)); --tools-hi: rgba(255, 255, 255, 1); }
+.cb-eye, .cb-lock { position: absolute; top: -10px; right: -8px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: var(--tools-bg); color: var(--text); border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 1px var(--tools-hi), 0 8px 20px rgba(0, 0, 0, 0.3); transition: transform 380ms var(--spring), background 200ms, color 200ms; }
+.cb-eye svg { width: 22px; height: 22px; }
+.cb-eye:active { transform: scale(0.86); }
+.cb-eye.off { background: linear-gradient(150deg, #ff8aa5, #f2557a); color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+.cb-lock { font-size: 16px; width: 36px; height: 36px; top: -8px; right: -6px; opacity: 0.85; }
+.cb-sizes { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: grid; grid-template-columns: repeat(3, 34px); height: 36px; padding: 3px; border-radius: 99px;
+  background: var(--tools-bg); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 1px var(--tools-hi), 0 8px 20px rgba(0, 0, 0, 0.28); }
+.cb-sizes button { position: relative; z-index: 1; border-radius: 99px; font-weight: 900; font-size: 12.5px; color: var(--muted); transition: color 250ms; }
+.cb-sizes button.on { color: #140d26; }
+.cb-thumb { position: absolute; top: 3px; left: 3px; width: 34px; height: 28px; border-radius: 99px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.5); transform: translateX(calc(var(--i) * 34px)); transition: transform 420ms var(--spring); }
 .cb-bar { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 40; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 22px; margin-bottom: 4px; }
 .cb-bar .grow { display: flex; flex-direction: column; min-width: 0; }
 .cb-bar small { color: var(--muted); font-size: 11.5px; }

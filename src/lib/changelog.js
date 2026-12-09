@@ -1,9 +1,18 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.14.1-alpha';
+export const VERSION = '0.14.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.14.2', date: '2026-12-09', title: 'Smoother card moving', was: null,
+    items: [
+      'Rebuilt dragging home-screen cards so it\'s smooth: the card stays glued to your finger, the others glide out of the way, and there\'s no more flickering or cards jumping back and forth.',
+      'Drag a card to the top or bottom of the screen and the page scrolls with you, so cards can go anywhere in one move.',
+      'Picking a card up is quicker (a shorter hold), and the wobble is lighter on the phone.',
+      'The hide button is now a bigger eye in each card\'s top-right corner. Card size is a glass S · M · L switch in the bottom-right corner.',
+    ],
+  },
   {
     v: '0.14.1', date: '2026-12-09', title: 'Signs, languages & every button', was: null,
     items: [

@@ -8,7 +8,7 @@ It tracks feeds, sleep, medicine, illness and milestones, and estimates what com
 ## Features
 
 **Home screen**
-- Hold any card to edit: cards wobble, drag to reorder, 👁 to hide (hidden cards stay greyed out while editing), and S / M / L for compact, normal or big versions
+- Hold any card to edit: cards wobble, drag to reorder (the page scrolls when you drag to the edge), the 👁 in the top-right hides a card (hidden cards stay greyed out while editing), and the S / M / L switch in the bottom-right picks a compact, normal or big version
 - Two columns on tablets and unfolded foldables (longer cards on the right); Feed, Sleep and Nappies show history beside the main content
 - The header hides while scrolling down and comes back as soon as you scroll up
 
