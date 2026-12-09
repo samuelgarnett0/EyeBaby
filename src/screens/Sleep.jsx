@@ -6,6 +6,8 @@ import { predictSleep, lastNDays } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtElapsed, fmtDay, toLocalInput, fromLocalInput, until, isNight, HOUR } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, Field, useNow, openSheet, toast, confirmDelete, DayRibbon } from '../ui/kit.jsx';
+import { ProLockCard } from '../ui/pro.jsx';
+import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { groupByDay } from './Feed.jsx';
 import { SleepSoundsCard } from './SleepSounds.jsx';
@@ -177,7 +179,7 @@ export function SleepScreen() {
       <div class="tab-body" key={cur}>
         {cur === 'insights' && (
           <>
-            <SleepPredict sleeps={sleeps} birth={birth} />
+            {isPro() ? <SleepPredict sleeps={sleeps} birth={birth} /> : <ProLockCard feature="Sleep predictions" emoji="🔮" text="Nap sweet spots from their wake windows, likely wake-up and bedtime." />}
             <Card delay={80}>
               <SectionTitle>7-day averages</SectionTitle>
               <div class="stats-grid">
@@ -192,13 +194,14 @@ export function SleepScreen() {
                 <Stat label="age guide" value={fmtDur(st.ageWakeWindow)} sub="wake window" />
               </div>
             </Card>
-            <Card delay={130}>
+            {isPro() && <Card delay={130}>
               <SectionTitle>Sleep per day <span class="legend inline"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />naps</span></span></SectionTitle>
               <Bars data={st.series.map((d) => ({ label: d.label, values: [d.nightMs, d.napMs] }))} colors={['var(--c1)', 'var(--c2)']} format={(v) => fmtDur(v, { short: true })} />
-            </Card>
+            </Card>}
           </>
         )}
-        {cur === 'week' && (
+        {cur === 'week' && !isPro() && <ProLockCard feature="The week view" emoji="🗓️" text="Seven days of sleep and feeds side by side, so patterns jump out." />}
+        {cur === 'week' && isPro() && (
           <Card>
             <SectionTitle>Last 7 days <span class="legend inline"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />nap</span><span><i style={{ background: 'var(--c3)' }} />feed</span></span></SectionTitle>
             <WeekRibbons sleeps={sleeps} feeds={feeds} />

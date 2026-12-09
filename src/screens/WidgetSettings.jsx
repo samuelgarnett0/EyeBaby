@@ -3,7 +3,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { useStore, updateSettings } from '../lib/store.js';
 import { isNative, haptic } from '../lib/native.js';
 import { widgetIds, widgetData, widgetCount } from '../lib/widget.js';
-import { Card, SectionTitle, Segmented, Toggle, Field, toast } from '../ui/kit.jsx';
+import { Card, SectionTitle, Segmented, Toggle, Field, toast, Btn } from '../ui/kit.jsx';
+import { ProPill, openPro } from '../ui/pro.jsx';
+import { isPro } from '../lib/pro.js';
 import { quickCatalog } from './Today.jsx';
 
 function Preview({ data, large }) {
@@ -32,6 +34,7 @@ export function WidgetSettings() {
   useEffect(() => { widgetCount().then(setCount); }, []);
   const match = st.widgetMatchQuick !== false;
   const own = widgetIds(s, cat);
+  const pro = isPro(s);
   const toggle = (k) => {
     haptic('light');
     const cur = own.slice();
@@ -43,7 +46,7 @@ export function WidgetSettings() {
   };
   return (
     <Card>
-      <SectionTitle>Home-screen widgets</SectionTitle>
+      <SectionTitle>Home-screen widgets {!pro && <ProPill />}</SectionTitle>
       <p class="muted small">
         A small widget with 4 buttons and a big one with 8. They use your glow, light/dark theme and glow strength.
         {isNative ? ' To add one: press and hold your home screen → Widgets → everycoo.' : ' Available in the Android app.'}
@@ -53,6 +56,7 @@ export function WidgetSettings() {
         <Preview data={data} />
         <Preview data={data} large />
       </div>
+      {!pro ? <Btn class="full" onClick={() => openPro('Home-screen widgets')}>Unlock widgets with Pro</Btn> : <>
       <Field label="See-through">
         <Segmented options={[{ value: 'clear', label: 'Clear' }, { value: 'glass', label: 'Glassy' }, { value: 'solid', label: 'Solid' }]} value={st.widgetAlpha || 'glass'} onChange={(v) => updateSettings({ widgetAlpha: v })} />
       </Field>
@@ -68,6 +72,7 @@ export function WidgetSettings() {
           </div>
         </Field>
       )}
+      </>}
     </Card>
   );
 }

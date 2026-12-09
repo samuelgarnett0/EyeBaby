@@ -11,6 +11,8 @@ import { ChildChip, openChildren, Avatar } from './Children.jsx';
 import { fmtAge } from '../lib/format.js';
 import { updatesSupported } from '../lib/updater.js';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
+import { ProPill, proGate, openPro } from '../ui/pro.jsx';
+import { isPro, PRO_PRICE } from '../lib/pro.js';
 import { openSettings } from './Settings.jsx';
 import { openExport } from './Export.jsx';
 import { GrowthPanel } from './Growth.jsx';
@@ -34,7 +36,7 @@ export const MAX_DOCK = 4;
 export const DOCK_DEFAULT = ['feed', 'sleep', 'health'];
 
 export function dockIds(s) {
-  const d = (s.settings.dock || DOCK_DEFAULT).filter((id) => visiblePages(s).some((p) => p.id === id));
+  const d = ((isPro(s) && s.settings.dock) || DOCK_DEFAULT).filter((id) => visiblePages(s).some((p) => p.id === id));
   return d.slice(0, MAX_DOCK);
 }
 
@@ -50,12 +52,13 @@ export const GrowthScreen = () => <Page title="Growth"><GrowthPanel /></Page>;
 export const AllergyScreen = () => <Page title="Allergies"><AllergyPanel /></Page>;
 
 /** One settings-style row: icon, title, subtitle, optional tag, chevron. */
-function Row({ ico, title, sub, tag, onClick }) {
+function Row({ ico, title, sub, tag, pro, onClick }) {
   return (
     <button type="button" class="list-row" onClick={() => { haptic('light'); onClick(); }}>
       <span class="row-ico">{ico}</span>
       <span class="row-main"><span class="row-title">{title}</span>{sub && <span class="row-sub">{sub}</span>}</span>
       {tag && <span class="tag">{tag}</span>}
+      {pro && <ProPill />}
       <Icon name="chevron" size={18} />
     </button>
   );
@@ -66,6 +69,7 @@ export function MoreScreen({ go }) {
   const baby = s.baby;
   const dock = dockIds(s);
   const kids = childList(s);
+  const pro = isPro(s);
   return (
     <div class="screen more-screen">
       <header class="screen-head"><h1>More</h1></header>
@@ -83,7 +87,7 @@ export function MoreScreen({ go }) {
       <h3 class="more-head">Trackers</h3>
       <Card class="more-list">
         {visiblePages(s).map((p) => <Row key={p.id} ico={p.emoji} title={p.label} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
-        <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} onClick={openDockEditor} />
+        <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
       </Card>
 
       <h3 class="more-head">Help & sharing</h3>
@@ -96,6 +100,7 @@ export function MoreScreen({ go }) {
       <h3 class="more-head">App</h3>
       <Card class="more-list">
         <Row ico="⚙️" title="Settings" sub="Look & feel, units, reminders, trackers" onClick={openSettings} />
+        {!pro && <Row ico="⭐" title="everycoo Pro" sub={`Pay once, ${PRO_PRICE}. All future Pro updates included`} onClick={() => openPro()} />}
         <Row ico="✨" title="What's new" sub="Changelog for this alpha" onClick={openChangelog} />
         {updatesSupported() && <Row ico="⬇️" title="Check for updates" sub={`You're on ${VERSION}`} onClick={() => { toast('Checking…'); checkNow(true); }} />}
       </Card>

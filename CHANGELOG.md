@@ -2,6 +2,16 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.18.0-alpha · Getting ready for Pro
+_2026-12-09_
+
+- Nothing changes in this app: everything stays unlocked here. The split only shows in the "everycoo store" preview app.
+- In the store preview, Pro features show a small black PRO pill. Tapping one explains Pro: pay once (£9.99), keep it forever, all future Pro updates included at no extra cost.
+- Pro covers: more than one child; customising (Today board layout, editing Quick log, the bottom bar, colours, moving background); sleep predictions, charts, the week view and centile charts; PDF reports; home-screen widgets; all sleep sounds; and the extra trackers.
+- Always free: all logging, medicine safety checks and reminders, temperatures and the symptom helper, the feeding guide, partner file swap, backups, spreadsheet export and Huckleberry import.
+- New and free: Export → Quick summary shares the last 24 hours (feeds, nappies, sleep, medicines given) as a text message.
+- The store preview has a "Preview only: unlock Pro without paying" link so you can try both sides. Real payments come with the Play Store release.
+
 ## 0.17.2-alpha · Play Store preview build
 _2026-12-09_
 

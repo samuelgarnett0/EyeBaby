@@ -3,8 +3,10 @@ import { useStore, getState, setState, childList, exportJSON, importJSON, addChi
 import { buildMedical, buildCarer, buildFull, buildCsv, toPdf, childData } from '../lib/reports.js';
 import { mapHuckleberry, knownMed } from '../lib/huckleberry.js';
 import { allFoods, findFood, newFoodId } from '../lib/foods.js';
-import { shareOrDownload, haptic } from '../lib/native.js';
-import { todayIso } from '../lib/format.js';
+import { shareOrDownload, shareText, haptic } from '../lib/native.js';
+import { isPro } from '../lib/pro.js';
+import { ProPill, openPro } from '../ui/pro.jsx';
+import { todayIso, fmtTime, fmtVol, fmtDur } from '../lib/format.js';
 import { Card, Btn, Chips, Field, Toggle, openSheet, toast } from '../ui/kit.jsx';
 import { Avatar } from './Children.jsx';
 import { scheduleMedTimes } from './Meds.jsx';
@@ -33,6 +35,35 @@ function ChildPick({ value, onChange }) {
   );
 }
 
+/** Plain-text summary of the last 24 hours – free, for a quick message to a partner or childminder. */
+function summaryText(kid) {
+  const d = childData(kid);
+  const now = Date.now(), from = now - 864e5;
+  const hm = (t) => fmtTime(t);
+  const lines = [`${d.baby.name || 'Baby'} – last 24 hours (to ${hm(now)})`];
+  const feeds = (d.feeds || []).filter((f) => f.start >= from).sort((a, b) => a.start - b.start);
+  const milk = feeds.filter((f) => f.type === 'bottle' || f.type === 'breast');
+  if (milk.length) {
+    const ml = milk.reduce((a, f) => a + (f.type === 'bottle' ? +f.amount || 0 : 0), 0);
+    lines.push('', `🍼 Feeds: ${milk.length}${ml ? ` · ${fmtVol(ml)} from bottles` : ''} · last at ${hm(milk[milk.length - 1].start)}`);
+    lines.push(...milk.map((f) => `  ${hm(f.start)} ${f.type === 'bottle' ? `bottle ${f.amount ? fmtVol(f.amount) : ''}` : `breast ${fmtDur(((f.durL || 0) + (f.durR || 0)) * 1000)}`}`));
+  }
+  const solids = feeds.filter((f) => f.type === 'solids');
+  if (solids.length) lines.push('', `🥄 Solids: ${solids.length}`);
+  const nap = (d.nappies || []).filter((n) => n.t >= from);
+  if (nap.length) lines.push('', `🧷 Nappies: ${nap.length} (${nap.filter((n) => n.kind !== 'dirty').length} wet, ${nap.filter((n) => n.kind !== 'wet').length} dirty) · last at ${hm(Math.max(...nap.map((n) => n.t)))}`);
+  const sl = (d.sleeps || []).filter((x) => (x.end || now) > from);
+  if (sl.length) {
+    const ms = sl.reduce((a, x) => a + Math.min(x.end || now, now) - Math.max(x.start, from), 0);
+    lines.push('', `💤 Sleep: ${fmtDur(ms)} over ${sl.length} sleep${sl.length === 1 ? '' : 's'}${sl.some((x) => !x.end) ? ' (asleep now)' : ''}`);
+  }
+  const doses = (d.doses || []).filter((x) => x.t >= from).sort((a, b) => a.t - b.t);
+  if (doses.length) { lines.push('', '💊 Medicines:'); lines.push(...doses.map((x) => `  ${hm(x.t)} ${x.medName || 'Medicine'}${x.dose ? ` ${x.dose}${x.unit ? ` ${x.unit}` : ''}` : ''}`)); }
+  if (lines.length === 1) lines.push('', 'Nothing logged yet.');
+  lines.push('', 'Sent from everycoo');
+  return lines.join('\n');
+}
+
 function ExportSheet({ close }) {
   const s = useStore();
   const [kid, setKid] = useState(s.baby.id);
@@ -48,21 +79,27 @@ function ExportSheet({ close }) {
     try { await fn(); haptic('success'); } catch (e) { console.error(e); toast(`Export failed: ${e.message}`, 'warn'); }
     setBusy(null);
   };
-  const pdf = (key, build, file, title) => run(key, async () => {
+  const pro = isPro(s);
+  const pdf = (key, build, file, title) => (!pro ? openPro('PDF reports') : run(key, async () => {
     const blob = await toPdf(await build(), baby);
     await shareOrDownload(`${file}-${name}-${todayIso()}.pdf`, blob, title);
-  });
+  }));
 
   return (
     <div class="form export-sheet">
       <ChildPick value={kid} onChange={setKid} />
 
       <Card class="export-card">
+        <div class="export-head"><span class="export-ico">💬</span><div><b>Quick summary</b><div class="muted small">The last 24 hours as a text message: feeds, nappies, sleep and medicines given. Handy for your partner or a childminder.</div></div></div>
+        <Btn class="full" onClick={() => shareText(summaryText(kid), 'Summary')}>Share as text</Btn>
+      </Card>
+
+      <Card class="export-card">
         <div class="export-head"><span class="export-ico">🩺</span><div><b>For a health professional</b><div class="muted small">GP, health visitor, midwife or hospital. Growth centiles & charts, feeding, sleep, nappies, medicines given, temperatures, symptoms, sickness, allergens.</div></div></div>
         <Field label="Covering the last">
           <Chips options={[{ value: 7, label: '7 days' }, { value: 30, label: '30 days' }, { value: 90, label: '3 months' }, { value: 3650, label: 'Everything' }]} value={days} onChange={(v) => v && setDays(v)} />
         </Field>
-        <Btn class="full" onClick={() => pdf('med', () => buildMedical(kid, { days }), 'health-summary', 'Health summary')} disabled={!!busy}>{busy === 'med' ? 'Making PDF…' : 'Create health summary PDF'}</Btn>
+        <Btn class="full" onClick={() => pdf('med', () => buildMedical(kid, { days }), 'health-summary', 'Health summary')} disabled={!!busy}>{busy === 'med' ? 'Making PDF…' : <>Create health summary PDF{!pro && <> <ProPill /></>}</>}</Btn>
       </Card>
 
       <Card class="export-card">
@@ -70,13 +107,13 @@ function ExportSheet({ close }) {
         <Field label="Anything else carers should know? (optional)">
           <textarea class="input" rows="3" placeholder="Comforters, how they like to be settled, words for things…" value={extra} onInput={(e) => setExtra(e.currentTarget.value)} />
         </Field>
-        <Btn class="full" onClick={() => pdf('carer', () => buildCarer(kid, { extra }), 'all-about-me', 'All about me')} disabled={!!busy}>{busy === 'carer' ? 'Making PDF…' : 'Create carer handover PDF'}</Btn>
+        <Btn class="full" onClick={() => pdf('carer', () => buildCarer(kid, { extra }), 'all-about-me', 'All about me')} disabled={!!busy}>{busy === 'carer' ? 'Making PDF…' : <>Create carer handover PDF{!pro && <> <ProPill /></>}</>}</Btn>
       </Card>
 
       <Card class="export-card">
         <div class="export-head"><span class="export-ico">📚</span><div><b>Everything</b><div class="muted small">A full record of every entry, or a spreadsheet you can open in Excel / Google Sheets.</div></div></div>
         <div class="grid2">
-          <Btn kind="secondary" onClick={() => pdf('full', () => buildFull(kid), 'full-record', 'Full record')} disabled={!!busy}>{busy === 'full' ? 'Making…' : 'Full record PDF'}</Btn>
+          <Btn kind="secondary" onClick={() => pdf('full', () => buildFull(kid), 'full-record', 'Full record')} disabled={!!busy}>{busy === 'full' ? 'Making…' : <>Full record PDF{!pro && <> <ProPill /></>}</>}</Btn>
           <Btn kind="secondary" onClick={() => run('csv', () => shareOrDownload(`everycoo-${name}-${todayIso()}.csv`, buildCsv(kid), 'Spreadsheet'))} disabled={!!busy}>Spreadsheet (CSV)</Btn>
         </div>
       </Card>

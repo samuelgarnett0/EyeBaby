@@ -1347,3 +1347,21 @@ html[data-boardedit='1'] .top-bar { transform: translateY(-110%); pointer-events
 .row-title.big { font-size: 19px; font-weight: 800; }
 .more-foot { margin-top: 14px; opacity: .6; }
 .more-list::before, .more-profile::before { opacity: .3; } /* a softer sheen so the first row stays crisp */
+
+/* ---------------- Pro ---------------- */
+.pro-pill { display: inline-flex; align-items: center; flex: none; font-size: 9.5px; font-weight: 900; letter-spacing: .08em; line-height: 1;
+  padding: 3px 6px; border-radius: 99px; background: #111; color: #fff; vertical-align: middle; }
+.pro-pill.big { font-size: 13px; padding: 6px 12px; }
+.pro-pill.corner { position: absolute; top: 8px; right: 8px; }
+.pro-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 4px 6px 2px; }
+.pro-hero h2 { margin: 4px 0 0; font-size: 21px; }
+.pro-hero p { margin: 0; }
+.pro-list { display: flex; flex-direction: column; gap: 10px; }
+.pro-row { display: flex; align-items: center; gap: 12px; }
+.pro-sub { font-size: 13px; color: var(--muted); line-height: 1.3; }
+.pro-test { opacity: .7; }
+.pro-locked { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 16px; background: var(--chip-bg); }
+.pro-locked .row-main { flex: 1; }
+.pro-lock-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 22px 16px; }
+.pro-lock-card .big-emoji { font-size: 34px; }
+.pro-sheet > .link { display: block; width: 100%; text-align: center; padding: 6px 0; }

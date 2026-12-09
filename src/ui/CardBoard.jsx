@@ -50,7 +50,7 @@ class CardBody extends Component {
 const EDGE = 110;           // px from the top/bottom of the screen where dragging scrolls the page
 const MAX_SPEED = 22;       // px per frame
 
-export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen' }) {
+export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen', locked }) {
   const wide = useWide();
   const L = resolveLayout(cards, layout);
   const [live, setLive] = useState(L);
@@ -168,6 +168,7 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
     const p = pending.current;
     const el = p && els.current[p.id];
     if (!el) return;
+    if (!editRef.current && locked) { suppress.current = true; cleanup(); locked(); return; }   // free: explain Pro instead
     const rect = el.getBoundingClientRect();
     suppress.current = true;
     if (!editRef.current) setEditing(true);

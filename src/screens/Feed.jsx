@@ -6,6 +6,8 @@ import { useWide } from '../ui/CardBoard.jsx';
 import { feedStats, predictFeeds, pumpStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtVol, toDisplayVol, volUnit, until, fmtDay, MIN } from '../lib/format.js';
 import { Card, Segmented, Stat, SectionTitle, Bars, Empty, Btn, useNow, toast } from '../ui/kit.jsx';
+import { ProLockCard } from '../ui/pro.jsx';
+import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { haptic } from '../lib/native.js';
 import { openFeed, feedSummary } from './feedForms.jsx';
@@ -163,6 +165,7 @@ function Overview({ feeds, onSeeAll }) {
           </div>
         )}
       </Card>
+      {!isPro() ? <ProLockCard feature="Trends & charts" emoji="📈" text="Day-by-day charts of milk and feeds, so you can spot patterns." /> : <>
       <Card delay={120}>
         <SectionTitle>Bottle milk per day</SectionTitle>
         <Bars data={st.series.map((d) => ({ label: d.label, values: [d.bottleMl] }))} colors={['var(--accent)']} format={(v) => toDisplayVol(v)} />
@@ -171,6 +174,7 @@ function Overview({ feeds, onSeeAll }) {
         <SectionTitle>Feeds per day</SectionTitle>
         <Bars data={st.series.map((d) => ({ label: d.label, values: [d.feeds] }))} colors={['var(--accent2)']} />
       </Card>
+      </>}
     </>
   );
 }

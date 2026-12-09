@@ -9,6 +9,8 @@ import {
   openSheet, toast, confirmDelete, useNow,
 } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { ProPill, openPro } from '../ui/pro.jsx';
+import { useIsPro, isPro } from '../lib/pro.js';
 import { ChildChip } from './Children.jsx';
 import { TimeRow } from './feedForms.jsx';
 import { groupByDay } from './Feed.jsx';
@@ -25,7 +27,7 @@ export const FEATURES = [
   { id: 'baths', label: 'Baths', emoji: '🛁', quick: 'bath', desc: 'Bath times and hair washes, with a one-tap log' },
   { id: 'occasions', label: 'Occasions', emoji: '🎁', quick: 'present', page: true, desc: 'Birthdays, Christmas & Easter: reminders and present lists' },
 ];
-export const featureOn = (s, id) => !!s.settings.features?.[id];
+export const featureOn = (s, id) => !!s.settings.features?.[id] && isPro(s);
 export const anyFeature = (s) => FEATURES.some((f) => !f.page && featureOn(s, f.id));
 
 /** Switch a tracker on or off. Switching on also puts its button on the home grid. */
@@ -765,13 +767,14 @@ export function ActivitiesScreen() {
 /** Settings / onboarding picker. */
 export function FeaturePicker({ compact }) {
   const features = useStore((s) => s.settings.features || {});
+  const pro = useIsPro();
   return (
     <div class={`feature-pick ${compact ? 'compact' : ''}`}>
       {FEATURES.map((f) => (
-        <button type="button" key={f.id} class={`feature-chip glass ${features[f.id] ? 'on' : ''}`} onClick={() => { haptic('light'); setFeature(f.id, !features[f.id]); }}>
+        <button type="button" key={f.id} class={`feature-chip glass ${features[f.id] ? 'on' : ''}`} onClick={() => { if (!pro && !features[f.id]) { openPro('Extra trackers'); return; } haptic('light'); setFeature(f.id, !features[f.id]); }}>
           <span class="feature-emoji">{f.emoji}</span>
           <span class="feature-text"><b>{f.label}</b>{!compact && <small>{f.desc}</small>}</span>
-          <span class="feature-tick">{features[f.id] ? '✓' : '＋'}</span>
+          {!pro && !features[f.id] ? <ProPill /> : <span class="feature-tick">{features[f.id] ? '✓' : '＋'}</span>}
         </button>
       ))}
     </div>

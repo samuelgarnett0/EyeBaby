@@ -6,6 +6,8 @@ import { nappyStats } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtDay, toLocalInput, fromLocalInput, ago, until, ageMonths } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, Segmented, Chips, Field, Btn, Toggle, Stat, SectionTitle, Bars, Empty, openSheet, toast, confirmDelete, useNow } from '../ui/kit.jsx';
+import { ProLockCard } from '../ui/pro.jsx';
+import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { groupByDay } from './Feed.jsx';
 
@@ -172,10 +174,11 @@ function Insights({ nappies }) {
           </div>
         )}
       </Card>
+      {!isPro() ? <ProLockCard feature="Trends & charts" emoji="📈" text="A day-by-day chart of wet and dirty nappies." /> :
       <Card delay={120}>
         <SectionTitle>Nappies per day <span class="legend inline"><span><i style={{ background: 'var(--c2)' }} />wet</span><span><i style={{ background: '#c08a3e' }} />dirty</span><span><i style={{ background: 'var(--c3)' }} />both</span></span></SectionTitle>
         <Bars data={st.series.map((d) => ({ label: d.label, values: [d.wet, d.dirty, d.mixed] }))} colors={['var(--c2)', '#c08a3e', 'var(--c3)']} />
-      </Card>
+      </Card>}
     </>
   );
 }

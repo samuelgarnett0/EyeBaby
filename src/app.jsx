@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { App as CapApp } from '@capacitor/app';
 import { useStore, getState } from './lib/store.js';
 import { applyTheme } from './lib/themes.js';
+import { lookSettings } from './lib/pro.js';
 import { applyMotion, haptic, isNative } from './lib/native.js';
 import { SheetHost, closeSheet, hasOpenSheet } from './ui/kit.jsx';
 import { Icon } from './ui/icons.jsx';
@@ -82,7 +83,7 @@ export function App() {
   const [prev, setPrev] = useState(null);
   const scroller = useRef();
 
-  useEffect(() => { applyTheme(settings); }, [settings.glow, settings.theme, settings.glass, settings.glowIntensity, settings.bgAnim]);
+  useEffect(() => { applyTheme(lookSettings(settings)); }, [settings.glow, settings.theme, settings.glass, settings.glowIntensity, settings.bgAnim, settings.pro]);
   // Pause the moving background while the app is in the background (saves battery).
   useEffect(() => {
     const v = () => { document.documentElement.dataset.hidden = document.hidden ? '1' : '0'; };
@@ -139,7 +140,7 @@ export function App() {
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: light)');
     if (!mq) return undefined;
-    const on = () => applyTheme(getState().settings);
+    const on = () => applyTheme(lookSettings(getState().settings));
     mq.addEventListener?.('change', on);
     document.addEventListener('visibilitychange', on);
     return () => { mq.removeEventListener?.('change', on); document.removeEventListener('visibilitychange', on); };

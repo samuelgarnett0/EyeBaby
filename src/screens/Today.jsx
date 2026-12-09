@@ -11,6 +11,8 @@ import { requiredStatus, fmtDoseAmt } from '../lib/meds.js';
 import { switchChild } from '../lib/store.js';
 import { openChildren, Avatar } from './Children.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { ProPill, proGate, openPro } from '../ui/pro.jsx';
+import { useIsPro, isPro } from '../lib/pro.js';
 import { openFeed, feedSummary } from './feedForms.jsx';
 import { SleepTimerCard, startSleep, wakeUp, openSleepForm } from './Sleep.jsx';
 import { openDose, openReading } from './Health.jsx';
@@ -152,6 +154,7 @@ function HomeActions({ size = 'normal' }) {
   const st = useStore();
   useSound(); // keeps the Sleep sounds tile's label in step
   const [editing, setEditing] = useState(false);
+  const pro = useIsPro();
   const cat = quickCatalog(st);
   const order = st.quick.filter((k) => cat[k]);
   return (
@@ -160,8 +163,8 @@ function HomeActions({ size = 'normal' }) {
         <h3>Quick log</h3>
         <div class="row gap">
           {editing && <button type="button" class="link small" onClick={() => { setState((x) => ({ quick: quickDefaultFor(x.baby.birth) })); toast('Reset to default'); }}>Reset</button>}
-          <button type="button" class={`edit-pill ${editing ? 'on' : ''}`} onClick={() => { haptic('light'); setEditing(!editing); }}>
-            {editing ? 'Done' : <><Icon name="edit" size={14} /> Edit</>}
+          <button type="button" class={`edit-pill ${editing ? 'on' : ''}`} onClick={proGate('Editing Quick log', () => { haptic('light'); setEditing(!editing); })}>
+            {editing ? 'Done' : <><Icon name="edit" size={14} /> Edit{!pro && <> <ProPill /></>}</>}
           </button>
         </div>
       </div>
@@ -172,6 +175,7 @@ function HomeActions({ size = 'normal' }) {
         onReorder={(o) => setState({ quick: [...o, ...st.quick.filter((k) => !o.includes(k))] })}
         onRemove={(k) => setState((s) => ({ quick: s.quick.filter((x) => x !== k) }))}
         onAdd={() => openSheet(({ close }) => <AddQuickSheet close={close} />, { title: 'Add to home' })}
+        locked={pro ? null : () => openPro('Rearranging Quick log')}
       />
       {editing && <p class="muted small center pop-in">Drag to reorder · tap − to remove · + to add more</p>}
     </div>
@@ -216,9 +220,9 @@ function UpNext({ size = 'normal' }) {
   const lockedMeds = medsForChild(st0).filter((m) => m.kind !== 'required').map((m) => ({ m, st: medStatus(m, meds, doses, now) })).filter((x) => x.st.last && x.st.last.t > now - DAY);
   const items = [];
   if (pf) items.push({ icon: '🍼', title: 'Next feed', time: pf.dueAt, sub: pf.next?.amount ? `≈ ${fmtVol(pf.next.amount)}` : pf.next?.duration ? `≈ ${fmtDur(pf.next.duration)}` : '', warn: pf.overdue });
-  if (!ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
-  if (!ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
-  if (ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
+  if (isPro(st0) && !ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
+  if (isPro(st0) && !ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
+  if (isPro(st0) && ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
   if (ns.nextChange) items.push({ icon: '🧷', title: 'Nappy check', time: ns.nextChange, sub: `usually every ${fmtDur(ns.avgGap)}`, warn: ns.nextChange < now - 30 * 60e3, onClick: () => openNappy('wet') });
   lockedMeds.forEach(({ m, st }) => items.push({ icon: '💊', title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'can be given if needed' : st.limitHit ? '24h limit reached' : 'next dose allowed (if needed)', ok: st.safeNow, onClick: () => openDose(m.id) }));
   items.sort((a, b) => a.time - b.time);
@@ -456,6 +460,7 @@ export function TodayScreen() {
   const s = useStore();
   const layout = s.settings.homeLayout || {};
   const [editing, setEditing] = useState(false);
+  const pro = useIsPro();
   const cards = HOME_CARDS.map((c) => ({ ...c, render: RENDER[c.id] }));
   const pname = parentName(s);
   return (
@@ -472,7 +477,7 @@ export function TodayScreen() {
           </div>
         </div>
       </header>
-      <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing}
+      <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing} locked={pro ? null : () => openPro('Arranging the Today screen')}
         onChange={(l) => updateSettings({ homeLayout: l })} />
       {!editing && !s.settings.homeLayout && <p class="muted small center board-hint">Hold any card to move, resize or hide it</p>}
       <CheckInPopup />

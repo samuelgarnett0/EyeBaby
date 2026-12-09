@@ -4,6 +4,8 @@ import { CENTILES, MEASURES, valueAtZ, centileOf, fmtCentile, growthFlags } from
 import { fmtDate, fmtDay, fmtAge, ageMonths, toLocalInput, fromLocalInput, DAY } from '../lib/format.js';
 import { haptic, scheduleReminder } from '../lib/native.js';
 import { Card, Segmented, Field, Btn, Stepper, SectionTitle, Empty, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
+import { ProLockCard } from '../ui/pro.jsx';
+import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { openChildEditor } from './Children.jsx';
 
@@ -139,7 +141,7 @@ export function GrowthPanel() {
             {c && <div class="centile-badge bounce-in"><b>{fmtCentile(c.pct)}</b><span>centile</span></div>}
           </div>
         ) : <p class="muted">No {MEASURES[measure].label.toLowerCase()} yet.</p>}
-        {baby.birth && <CentileChart measure={measure} sex={baby.sex} birth={baby.birth} entries={growth} />}
+        {baby.birth && (isPro() ? <CentileChart measure={measure} sex={baby.sex} birth={baby.birth} entries={growth} /> : <ProLockCard feature="Centile charts" emoji="📊" text="See their weight, height and head size on the WHO/UK-WHO centile curves." />)}
         <p class="muted small">Shaded bands: 25th–75th, 9th–91st, 2nd–98th centiles. Most babies follow roughly one line; crossing two lines is worth discussing with your health visitor.</p>
       </Card>
       {flags.map((f) => <div class="alert info pop-in" key={f}><Icon name="alert" size={20} /><div><p>{f}</p></div></div>)}

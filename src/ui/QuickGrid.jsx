@@ -6,7 +6,7 @@ import { haptic } from '../lib/native.js';
 const HOLD_MS = 380;
 const EDIT_HOLD_MS = 90;
 
-export function QuickGrid({ order, actions, editing, onReorder, onRemove, onAdd, onLongPressEdit }) {
+export function QuickGrid({ order, actions, editing, onReorder, onRemove, onAdd, onLongPressEdit, locked }) {
   const grid = useRef();
   const els = useRef({});
   const layout = useRef({});      // last known layout offset of each tile
@@ -53,6 +53,7 @@ export function QuickGrid({ order, actions, editing, onReorder, onRemove, onAdd,
   const activate = () => {
     const p = pending.current;
     if (!p) return;
+    if (!editing && locked) { pending.current = null; suppressClick.current = true; locked(); return; }
     const el = els.current[p.key];
     const slots = liveRef.current.map((k) => ({ x: els.current[k].offsetLeft, y: els.current[k].offsetTop }));
     const w = el.offsetWidth, h = el.offsetHeight;

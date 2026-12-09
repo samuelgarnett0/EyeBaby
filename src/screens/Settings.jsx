@@ -14,6 +14,8 @@ import { VERSION } from '../lib/changelog.js';
 import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
 import { openDockEditor } from './More.jsx';
+import { ProRow } from '../ui/pro.jsx';
+import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
@@ -88,6 +90,7 @@ function MilkColourEditor() {
 
 function Settings({ close }) {
   const s = useStore();
+  const pro = useIsPro();
   const st = s.settings;
   const set = updateSettings;
   return (
@@ -105,15 +108,22 @@ function Settings({ close }) {
 
       <Card>
         <SectionTitle>Look & feel</SectionTitle>
-        <Field label="Ambient glow"><GlowPicker /></Field>
-        <Field label={`Glow intensity · ${Math.round(st.glowIntensity * 100)}%`}>
-          <input type="range" class="range" min="0.2" max="1.4" step="0.05" value={st.glowIntensity} onInput={(e) => set({ glowIntensity: +e.currentTarget.value })} />
-        </Field>
+        {pro ? <>
+          <Field label="Ambient glow"><GlowPicker /></Field>
+          <Field label={`Glow intensity · ${Math.round(st.glowIntensity * 100)}%`}>
+            <input type="range" class="range" min="0.2" max="1.4" step="0.05" value={st.glowIntensity} onInput={(e) => set({ glowIntensity: +e.currentTarget.value })} />
+          </Field>
+        </> : <ProRow ico="🎨" title="Colours & glow" sub="Pick the app's colours and how strong the glow is" feature="Colours & glow" />}
         <Field label="Theme"><Segmented options={[{ value: 'system', label: 'System', icon: '📱' }, { value: 'dark', label: 'Dark', icon: '🌙' }, { value: 'light', label: 'Light', icon: '☀️' }]} value={st.theme} onChange={(v) => set({ theme: v, themeChosen: true })} /></Field>
         <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
-        <Toggle label="Moving background" sub="The glow slowly drifts. Turn off to save battery" value={st.bgAnim} onChange={(v) => set({ bgAnim: v })} />
-        <Btn kind="secondary" onClick={openDockEditor}>🧭 Customise the bottom bar</Btn>
+        {pro ? <>
+          <Toggle label="Moving background" sub="The glow slowly drifts. Turn off to save battery" value={st.bgAnim} onChange={(v) => set({ bgAnim: v })} />
+          <Btn kind="secondary" onClick={openDockEditor}>🧭 Customise the bottom bar</Btn>
+        </> : <>
+          <ProRow ico="🌊" title="Moving background" sub="The glow slowly drifts behind everything" />
+          <ProRow ico="🧭" title="Customise the bottom bar" sub="Pick the pages that sit one tap away" />
+        </>}
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
         <Toggle label="Tummy / hunger bar" sub="Learns how much they usually eat and shows how full they are" value={st.hunger} onChange={(v) => set({ hunger: v })} />
       </Card>
@@ -233,9 +243,14 @@ export function Onboarding() {
           </>
         ) : (
           <>
-            <h1>Pick your glow ✨</h1>
-            <p class="muted">You can change it any time in settings.</p>
-            <GlowPicker />
+            {isPro() ? <>
+              <h1>Pick your glow ✨</h1>
+              <p class="muted">You can change it any time in settings.</p>
+              <GlowPicker />
+            </> : <>
+              <h1>You're all set ✨</h1>
+              <p class="muted">Logging, medicine safety checks and partner file swap are all free. Colours, widgets, insights and more come with <b>everycoo Pro</b>, a one-off {PRO_PRICE}, whenever you'd like it.</p>
+            </>}
             <Btn class="full" onClick={() => finish(false)}>Start tracking</Btn>
             <Btn class="full" kind="ghost" onClick={() => finish(true)}>Explore with a demo week</Btn>
           </>

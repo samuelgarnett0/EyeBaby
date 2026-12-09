@@ -1,3 +1,4 @@
+import { isPro, FREE_SOUNDS } from './pro.js';
 // Sleep sounds, generated live with Web Audio – no downloads, no files, loop forever.
 // White / pink / brown noise, rain, waves, shushing, heartbeat, fan and "womb".
 
@@ -193,7 +194,9 @@ export function stopSound(fadeSecs = 1.2) {
 }
 
 export function toggleSound(id) {
-  if (state.id === id) stopSound(); else playSound(id || state.last || 'white');
+  if (state.id === id) { stopSound(); return; }
+  const want = id || state.last || 'white';
+  playSound(isPro() || FREE_SOUNDS.includes(want) ? want : 'white');   // free: the last-played Pro sound falls back to white noise
 }
 
 export function setVolume(v) {

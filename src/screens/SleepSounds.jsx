@@ -1,5 +1,7 @@
 // Sleep sounds player (Sleep tab) and a little "now playing" pill for the home screen.
 import { useEffect, useState } from 'preact/hooks';
+import { ProPill, openPro } from '../ui/pro.jsx';
+import { useIsPro, FREE_SOUNDS } from '../lib/pro.js';
 import { SOUNDS, TIMERS, soundState, onSound, toggleSound, stopSound, setVolume, setSoundTimer } from '../lib/sounds.js';
 import { Card, SectionTitle, useNow } from '../ui/kit.jsx';
 import { haptic } from '../lib/native.js';
@@ -17,6 +19,7 @@ export function SleepSoundsCard() {
   const s = useSound();
   const now = useNow(1000);
   const [open, setOpen] = useState(!!s.id);
+  const pro = useIsPro();
   const playing = SOUNDS.find((x) => x.id === s.id);
   return (
     <Card class={`sounds-card ${s.id ? 'glow-card' : ''}`}>
@@ -26,7 +29,8 @@ export function SleepSoundsCard() {
       <div class={`sound-grid ${open ? 'open' : ''}`}>
         {(open ? SOUNDS : SOUNDS.filter((x) => ['white', 'shush', 'rain', 'heart'].includes(x.id) || x.id === s.id || x.id === s.last).slice(0, 4)).map((x, i) => (
           <button key={x.id} type="button" class={`sound glass pop-in ${s.id === x.id ? 'on' : ''}`} style={{ '--d': `${i * 30}ms` }}
-            onClick={() => { haptic('light'); toggleSound(x.id); }} aria-pressed={s.id === x.id}>
+            onClick={() => { if (!pro && !FREE_SOUNDS.includes(x.id)) { openPro('All sleep sounds'); return; } haptic('light'); toggleSound(x.id); }} aria-pressed={s.id === x.id}>
+            {!pro && !FREE_SOUNDS.includes(x.id) && <ProPill class="corner" />}
             <span class="sound-ico">{x.icon}</span>
             <b>{x.label}</b>
             {open && <small>{x.sub}</small>}

@@ -4,6 +4,8 @@ import { fmtAge, todayIso } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Btn, Field, Segmented, openSheet, closeAllSheets, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { ProPill, proGate } from '../ui/pro.jsx';
+import { isPro } from '../lib/pro.js';
 
 export function Avatar({ child, size = 40, ring }) {
   return (
@@ -53,7 +55,7 @@ function ChildSwitcher({ close }) {
           </div>
         ))}
       </div>
-      <Btn kind="secondary" class="full" onClick={() => openChildEditor(null)}><Icon name="plus" size={18} /> Add a child</Btn>
+      <Btn kind="secondary" class="full" onClick={kids.length >= 1 ? proGate('More than one child', () => openChildEditor(null)) : () => openChildEditor(null)}><Icon name="plus" size={18} /> Add a child{kids.length >= 1 && !isPro() && <> <ProPill /></>}</Btn>
       <p class="muted small center">Each child has their own feeds, sleep, nappies, health and milestones. Medicines are shared – but double-dose checks are per child.</p>
     </div>
   );

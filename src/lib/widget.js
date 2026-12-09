@@ -9,6 +9,8 @@ import { GLOWS, resolveTheme } from './themes.js';
 import { fmtTime } from './format.js';
 import { navigate } from './nav.js';
 import { closeAllSheets } from '../ui/kit.jsx';
+import { isPro } from './pro.js';
+import { openPro } from '../ui/pro.jsx';
 
 const Bridge = isNative ? registerPlugin('WidgetBridge') : null;
 
@@ -47,7 +49,10 @@ function push(getCatalog) {
   if (!Bridge) return;
   const s = getState();
   if (!s.onboarded) return;
-  const json = JSON.stringify(widgetData(s, getCatalog(s)));
+  let data = widgetData(s, getCatalog(s));
+  // Free: the widget becomes a single "Get Pro" button that explains Pro in the app.
+  if (!isPro(s)) data = { ...data, actions: [{ id: 'pro', emoji: '⭐', label: 'Get Pro' }], title: 'Widgets are part of Pro', sub: 'Tap to see what Pro includes' };
+  const json = JSON.stringify(data);
   if (json === last) return;
   last = json;
   Bridge.update({ data: json }).catch((e) => console.warn('widget update failed', e));
@@ -59,6 +64,7 @@ function handle(url, getCatalog) {
   const id = decodeURIComponent(m[2]);
   closeAllSheets();
   navigate('today');
+  if (m[1] === 'quick' && (id === 'pro' || !isPro())) { setTimeout(() => openPro('Home-screen widgets'), 380); return; }
   if (m[1] === 'quick') setTimeout(() => getCatalog(getState())[id]?.run(), 380);
 }
 
