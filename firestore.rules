@@ -1,0 +1,23 @@
+rules_version = '2';
+// everycoo family sync. A family's code is its document id and acts as the key: a phone that
+// knows the code (and is signed in, even anonymously) can read and write that family's records.
+// Families can't be listed or searched, so a code can't be discovered.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function familyExists(code) {
+      return exists(/databases/$(database)/documents/families/$(code));
+    }
+    match /families/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('COO-[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}');
+      allow update, delete, list: if false;
+      match /records/{record} {
+        allow read: if request.auth != null && familyExists(code);
+        allow create, update: if request.auth != null && familyExists(code)
+          && request.resource.data.keys().hasOnly(['coll', 'child', 'rid', 'j', 'deleted', 'updatedAt', 'by'])
+          && (request.resource.data.j == null || request.resource.data.j.size() < 900000);
+        allow delete: if false;
+      }
+    }
+  }
+}

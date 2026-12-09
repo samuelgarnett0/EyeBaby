@@ -928,3 +928,16 @@ textarea.input { resize: none; }
 .cl-ver.new { background: var(--accent); color: #0b0716; border-color: transparent; }
 .cl-release ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; line-height: 1.45; }
 .version-link { display: block; width: 100%; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------------- family sharing (0.12) ---------------- */
+.family-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; }
+.family-hero > span { font-size: 34px; }
+.family-code { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 800; letter-spacing: .06em; text-align: center; padding: 14px; border-radius: 16px;
+  background: var(--chip-bg); border: 1px dashed var(--glass-border); user-select: all; -webkit-user-select: all; }
+.family-input { font-family: ui-monospace, Menlo, monospace; letter-spacing: .06em; text-align: center; font-size: 18px; }
+.family-status { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--chip-bg); }
+.family-status .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+.family-status.synced .dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.family-status.syncing .dot, .family-status.connecting .dot { background: #7dd3fc; animation: tummyFloat 1.2s ease-in-out infinite; }
+.family-status.offline .dot { background: var(--warn); }
+.family-status.error .dot { background: var(--danger); }

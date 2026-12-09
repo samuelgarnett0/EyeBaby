@@ -104,6 +104,15 @@ function blobToBase64(blob) {
 }
 
 /** Save a file and open the share sheet. `data` may be a string or a Blob. */
+/** Share plain text (e.g. a family code) through the phone's share sheet, or copy it. */
+export async function shareText(text, title = 'Share') {
+  try {
+    if (isNative) { const { Share } = await import('@capacitor/share'); await Share.share({ title, text, dialogTitle: title }); return true; }
+    if (navigator.share) { await navigator.share({ title, text }); return true; }
+  } catch (e) { if (/cancel|abort/i.test(String(e?.message || e))) return false; }
+  try { await navigator.clipboard.writeText(text); return 'copied'; } catch { return false; }
+}
+
 export async function shareOrDownload(filename, data, title) {
   const ext = filename.split('.').pop();
   const type = MIME[ext] || 'application/octet-stream';
