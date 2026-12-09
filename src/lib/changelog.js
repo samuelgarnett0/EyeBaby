@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'everycoo';
-export const VERSION = '0.16.1-alpha';
+export const VERSION = '0.16.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.16.2', date: '2026-12-09', title: 'Tidier top & feed form', was: null,
+    items: [
+      'Ways of feeding you\'ve hidden no longer show in the Breast / Bottle / Pump / Solids bar when logging a feed. If you only use one, the bar disappears.',
+      'The bar that slides in when you scroll back up is taller and glassy, with a soft tinted gradient that matches the rest of the app in light and dark.',
+      'Removed the children\'s faces from the top right of Today. Tapping the name already switches children, so they were doubling up.',
+    ],
+  },
   {
     v: '0.16.1', date: '2026-12-09', title: 'Your first in-app update', was: null,
     items: [

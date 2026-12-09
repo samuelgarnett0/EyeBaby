@@ -2,6 +2,13 @@
 
 everycoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.16.2-alpha · Tidier top & feed form
+_2026-12-09_
+
+- Ways of feeding you've hidden no longer show in the Breast / Bottle / Pump / Solids bar when logging a feed. If you only use one, the bar disappears.
+- The bar that slides in when you scroll back up is taller and glassy, with a soft tinted gradient that matches the rest of the app in light and dark.
+- Removed the children's faces from the top right of Today. Tapping the name already switches children, so they were doubling up.
+
 ## 0.16.1-alpha · Your first in-app update
 _2026-12-09_
 

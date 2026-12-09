@@ -5,6 +5,7 @@ import {
 } from '../lib/format.js';
 import { predictFeeds } from '../lib/stats.js';
 import { haptic, scheduleReminder } from '../lib/native.js';
+import { feedMethods } from '../lib/feedMethods.js';
 import { Segmented, Chips, Field, Stepper, Btn, Toggle, toast, useNow, confirmDelete, openSheet } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { SolidsFields, solidsItems } from './Solids.jsx';
@@ -178,7 +179,12 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
 
   return (
     <div class="form">
-      {!initial && <Segmented options={FEED_TYPES} value={type} onChange={setType} />}
+      {!initial && (() => {
+        // only the ways of feeding this child uses (plus whichever this form was opened for)
+        const on = feedMethods(getState());
+        const opts = FEED_TYPES.filter((t) => on[t.value] !== false || t.value === type);
+        return opts.length > 1 ? <Segmented options={opts} value={type} onChange={setType} /> : null;
+      })()}
 
       {type === 'breast' && (
         manual ? (

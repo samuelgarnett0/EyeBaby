@@ -443,7 +443,6 @@ const RENDER = {
 export function TodayScreen() {
   const baby = useStore((s) => s.baby);
   const s = useStore();
-  const kids = childList(s);
   const layout = s.settings.homeLayout || {};
   const [editing, setEditing] = useState(false);
   const cards = HOME_CARDS.map((c) => ({ ...c, render: RENDER[c.id] }));
@@ -462,10 +461,6 @@ export function TodayScreen() {
           </div>
         </div>
         <div class="head-actions">
-          <button class="kid-stack" onClick={openChildren} aria-label="Children">
-            {kids.slice(0, 3).map((k) => <Avatar key={k.id} child={k} size={34} ring={k.id === baby.id} />)}
-            {kids.length < 2 && <span class="kid-add">＋</span>}
-          </button>
           <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
         </div>
       </header>

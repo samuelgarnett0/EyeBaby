@@ -190,7 +190,7 @@ function TopBar({ onTop }) {
     <div class="top-bar" aria-hidden="false">
       <div class="top-bar-in">
         <button type="button" class="tb-kid" onClick={openChildren}>
-          <Avatar child={baby} size={30} />
+          <Avatar child={baby} size={36} ring />
           <span class="tb-name">{baby.name || 'Little one'}</span>
           {baby.birth && <span class="age-pill">{fmtAge(baby.birth)}</span>}
         </button>
