@@ -14,6 +14,7 @@ import {
   Card, Segmented, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, LineChart, useNow, openSheet, toast, confirmDelete,
 } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { AppointmentsPanel } from './Appointments.jsx';
 
 export { openDose, openMedEditor, MedCard } from './Meds.jsx';
 
@@ -213,8 +214,8 @@ export function HealthScreen() {
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
       <SymptomHelperCard />
-      <Segmented options={[{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }]} value={['meds', 'sick', 'ill'].includes(tab) ? tab : 'meds'} onChange={go} />
-      <div class="tab-body" key={tab}>{tab === 'sick' ? <SickPanel /> : tab === 'ill' ? <Illness /> : <Meds />}</div>
+      <Segmented options={[{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'appts', label: 'Appts', icon: '🩺' }]} value={['meds', 'sick', 'ill', 'appts'].includes(tab) ? tab : 'meds'} onChange={go} />
+      <div class="tab-body" key={tab}>{tab === 'sick' ? <SickPanel /> : tab === 'ill' ? <Illness /> : tab === 'appts' ? <AppointmentsPanel /> : <Meds />}</div>
       <div class="jump-row">
         <button type="button" class="jump glass" onClick={() => navigate('allergy')}><span>🛡️</span><span class="row-main"><b>Allergies</b><small>& milk ladder</small></span><Icon name="chevron" size={16} /></button>
         <button type="button" class="jump glass" onClick={() => navigate('growth')}><span>📏</span><span class="row-main"><b>Growth</b><small>weight & centiles</small></span><Icon name="chevron" size={16} /></button>

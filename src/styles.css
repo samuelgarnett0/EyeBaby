@@ -1217,3 +1217,9 @@ html[data-boardedit='1'] .screen > .screen-head:first-child::before { opacity: 0
 .feed-one:active { transform: scale(0.97); }
 .feed-one-ico { font-size: 30px; }
 .feed-one b { font-size: 16px; }
+
+/* appointments */
+.appt-when { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.appt-when small { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.appt-qs ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.toggle-chip { align-self: flex-start; }

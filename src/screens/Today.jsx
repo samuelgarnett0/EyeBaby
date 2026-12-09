@@ -29,6 +29,7 @@ import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, qui
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods } from '../lib/feedMethods.js';
+import { UpcomingApptCard, openAppt } from './Appointments.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -78,6 +79,7 @@ export function quickCatalog(st = getState()) {
     sick: { icon: '🤮', label: 'Sick', run: () => openSick() },
     growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
+    appt: { icon: '🩺', label: 'Appointment', run: () => openAppt() },
   };
   const fm = feedMethods(st);
   if (!fm.breast) delete cat.breast;
@@ -372,7 +374,7 @@ function Alerts() {
 }
 
 function Coming({ size }) {
-  return <UpcomingOccasionCard size={size} />;
+  return <><UpcomingApptCard size={size} /><UpcomingOccasionCard size={size} /></>;
 }
 
 // Everything that can live on the home screen, in its default order.

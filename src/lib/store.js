@@ -41,12 +41,12 @@ export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5f
 
 // Keys that belong to a single child. Everything else (settings, custom lists,
 // medicine cabinet) is shared between children.
-export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers', 'tv', 'play', 'books', 'reads', 'baths', 'checks'];
+export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts'];
 
 export const emptyChild = (baby = {}) => ({
   baby: { id: uid(), name: '', birth: '', sex: '', emoji: '👶', color: CHILD_COLORS[0], ...baby },
   feeds: [], sleeps: [], nappies: [], sick: [], growth: [], doses: [], illnesses: [], readings: [], milestones: [], allergies: [], ladder: null,
-  tv: [], play: [], books: [], reads: [], baths: [], checks: [],
+  tv: [], play: [], books: [], reads: [], baths: [], checks: [], appts: [],
   quick: quickDefaultFor(baby.birth),
   timers: { breast: null, sleep: null, pump: null, bottles: [] },
 });
@@ -105,6 +105,7 @@ export const defaultState = () => ({
   reads: [],      // times a book was read { bookId, t }
   baths: [],      // { t, hair, bubbles, note }
   checks: [],     // symptom-helper results { t, cat, urgency, conds, answers }
+  appts: [],      // appointments { t, kind, title, with, place, notes, remind[], done, outcome }
   occasions: [],  // shared: other people's birthdays & custom events { name, kind, date MM-DD or ISO, year, emoji }
   presents: [],   // shared: { occ, year, dir: give|got, title, who, childId, status, price, thanked, egg }
   timers: { breast: null, sleep: null, pump: null, bottles: [], tv: null },
@@ -156,7 +157,7 @@ function normalise(parsed) {
   // v1 entries could be saved without ids – give every record one.
   st.settings.features = { ...base.settings.features, ...(st.settings.features || {}) };
   for (const k of ['occasions', 'presents']) if (!Array.isArray(st[k])) st[k] = [];
-  for (const k of ['tv', 'play', 'books', 'reads', 'baths', 'checks']) {
+  for (const k of ['tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts']) {
     if (!Array.isArray(st[k])) st[k] = [];
     Object.values(st.profiles).forEach((p) => { if (!Array.isArray(p[k])) p[k] = []; });
   }
