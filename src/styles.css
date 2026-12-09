@@ -774,12 +774,8 @@ textarea.input { resize: none; }
 .ladder-log .list-row { padding: 8px 0; }
 
 /* ---------------- moving background (v1.5) ---------------- */
-/* Longer, wandering paths so the glow visibly drifts, plus a slow colour sway and a gently turning aurora layer. */
-.ambient::after { content: ''; position: absolute; inset: -30%; pointer-events: none; opacity: .32; mix-blend-mode: screen;
-  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, var(--b1) 40deg, transparent 100deg, var(--b2) 170deg, transparent 230deg, var(--b3) 300deg, transparent 360deg);
-  filter: blur(60px); animation: auroraSpin 90s linear infinite; }
-:root[data-theme='light'] .ambient::after { opacity: .2; mix-blend-mode: multiply; }
-:root[data-bganim='on'] .ambient { animation: hueSway 40s ease-in-out infinite alternate; }
+/* Transform-only drift: cheap for the GPU. (The v1.5 colour sway and blurred aurora layer forced every
+   frosted panel to re-blur each frame, which made sheets lag and flicker on Android.) */
 :root[data-bganim='on'] .b1 { animation: wander1 34s ease-in-out infinite alternate; }
 :root[data-bganim='on'] .b2 { animation: wander2 41s ease-in-out infinite alternate; }
 :root[data-bganim='on'] .b3 { animation: wander3 47s ease-in-out infinite alternate; }
@@ -788,10 +784,18 @@ textarea.input { resize: none; }
 @keyframes wander2 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-26vw, 14vh) scale(.85); } 66% { transform: translate(-10vw, 32vh) scale(1.15); } 100% { transform: translate(-30vw, 6vh) scale(1); } }
 @keyframes wander3 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(22vw, -14vh) scale(1.25); } 66% { transform: translate(34vw, -28vh) scale(.95); } 100% { transform: translate(6vw, -22vh) scale(1.1); } }
 @keyframes wander4 { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-20vw, -18vh) scale(.9); } 66% { transform: translate(-32vw, -6vh) scale(1.2); } 100% { transform: translate(-12vw, -30vh) scale(1); } }
-@keyframes hueSway { from { filter: hue-rotate(-12deg) saturate(1); } to { filter: hue-rotate(14deg) saturate(1.15); } }
-@keyframes auroraSpin { to { transform: rotate(360deg); } }
-:root[data-bganim='off'] .blob, :root[data-bganim='off'] .ambient, :root[data-bganim='off'] .ambient::after { animation: none !important; }
-:root[data-hidden='1'] .blob, :root[data-hidden='1'] .ambient, :root[data-hidden='1'] .ambient::after { animation-play-state: paused !important; }
+:root[data-bganim='off'] .blob { animation: none !important; }
+/* Freeze the background while hidden, while a sheet is open and while scrolling, so the glass doesn't redraw. */
+:root[data-hidden='1'] .blob, :root[data-sheet='1'] .blob, :root[data-scrolling='1'] .blob { animation-play-state: paused !important; }
+.ambient { contain: strict; }
+/* Sheets: no stacked live blurs. A near-solid panel scrolls smoothly and nothing inside it vanishes. */
+.sheet-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5, 2, 14, 0.6); }
+.sheet.glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--bg) 92%, #6b4bd6 8%), var(--bg)); }
+.sheet .glass, .sheet .glass-strong, .sheet .checkin-pop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.sheet .glass { background: var(--chip-bg); }
+.sheet-body { -webkit-overflow-scrolling: touch; contain: content; }
+.sheet .pop-in { animation: none; }
 /* The background is very slow, so keep it moving even with the phone's "reduce motion" on – it has its own off switch. */
 @media (prefers-reduced-motion: reduce) {
   :root[data-bganim='on'] .b1 { animation: wander1 34s ease-in-out infinite alternate !important; }
@@ -838,7 +842,17 @@ textarea.input { resize: none; }
 .support p { font-size: 13.5px; }
 .support-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .support-links .btn { padding: 8px 12px; font-size: 13px; text-decoration: none; }
-.today-footer { text-align: center; padding: 18px 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.today-footer { text-align: center; margin: 6px 0 4px; padding: 18px 16px 16px; border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tf-msg { font-weight: 800; font-size: 16px; color: var(--text); }
+.tf-sub { font-size: 13.5px; color: var(--text); opacity: .78; }
+.tf-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.tf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  color: var(--text); background: color-mix(in srgb, #f5c84b 20%, var(--chip-bg)); border: 1px solid color-mix(in srgb, #f5c84b 55%, transparent);
+  transition: transform 300ms var(--spring); }
+.tf-pill:active { transform: scale(.95); }
+.tf-pill.soft { background: var(--chip-bg); border-color: var(--glass-border); }
+.tf-e { font-size: 17px; line-height: 1; }
+.tf-edit { margin-left: 2px; padding: 2px 9px; border-radius: 999px; font-size: 12px; background: color-mix(in srgb, var(--text) 14%, transparent); }
 .tf-heart { font-size: 26px; animation: tummyFloat 3s ease-in-out infinite; }
 .shield-line { display: flex; align-items: center; gap: 6px; margin: -4px 2px 0; }
 

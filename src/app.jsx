@@ -82,6 +82,18 @@ export function App() {
     document.addEventListener('visibilitychange', v); v();
     return () => document.removeEventListener('visibilitychange', v);
   }, []);
+  // Freeze the background while scrolling (any scroller, sheets included) so the glass doesn't re-blur every frame.
+  useEffect(() => {
+    let t;
+    const root = document.documentElement;
+    const on = () => {
+      if (root.dataset.scrolling !== '1') root.dataset.scrolling = '1';
+      clearTimeout(t);
+      t = setTimeout(() => { root.dataset.scrolling = '0'; }, 250);
+    };
+    document.addEventListener('scroll', on, { capture: true, passive: true });
+    return () => { clearTimeout(t); document.removeEventListener('scroll', on, { capture: true }); };
+  }, []);
   // Follow the phone's day/night setting live when the theme is "System".
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: light)');

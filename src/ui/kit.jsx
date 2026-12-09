@@ -42,6 +42,8 @@ function useUiBus() {
 
 export function SheetHost() {
   useUiBus();
+  // Lets CSS freeze the moving background while a sheet is up.
+  document.documentElement.dataset.sheet = sheets.length ? '1' : '0';
   return (
     <>
       {sheets.map((s, i) => (

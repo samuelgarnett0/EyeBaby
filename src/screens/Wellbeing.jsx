@@ -188,14 +188,25 @@ export function TodayFooter() {
   const baby = s.baby.name;
   const msg = ENCOURAGE[new Date().getDate() % ENCOURAGE.length];
   const checked = todaysCheck(s);
+  const mood = checked && MOODS[checked.mood - 1];
   return (
-    <div class="today-footer">
+    <div class="today-footer glass">
       <div class="tf-heart">💛</div>
-      <p><b>{name ? `${msg.replace(/\.$/, '')}, ${name}.` : msg}</b></p>
-      <p class="muted small">Looking after {baby || 'your little one'} starts with looking after you.</p>
-      {s.settings.wellbeing && <button type="button" class="link small" onClick={openCheckIn}>{checked ? `Today: ${MOODS[checked.mood - 1].e} · change` : 'How are you today?'}</button>}
-      {s.settings.wellbeing && needsSupport(s) && <button type="button" class="link small muted" onClick={openSupport}>Support for you, whenever you want it</button>}
-      {!name && <button type="button" class="link small" onClick={openNameSheet}>Add your name</button>}
+      <p class="tf-msg">{name ? `${msg.replace(/\.$/, '')}, ${name}.` : msg}</p>
+      <p class="tf-sub">Looking after {baby || 'your little one'} starts with looking after you.</p>
+      <div class="tf-pills">
+        {s.settings.wellbeing && (
+          <button type="button" class="tf-pill" onClick={openCheckIn}>
+            {mood ? <><span class="tf-e">{mood.e}</span> Today: {mood.label} <span class="tf-edit">Change</span></> : <><span class="tf-e">💬</span> How are you today?</>}
+          </button>
+        )}
+        {s.settings.wellbeing && needsSupport(s) && (
+          <button type="button" class="tf-pill soft" onClick={openSupport}><span class="tf-e">🤝</span> Support for you</button>
+        )}
+        {!name && (
+          <button type="button" class="tf-pill" onClick={openNameSheet}><span class="tf-e">✏️</span> Add your name</button>
+        )}
+      </div>
     </div>
   );
 }
