@@ -98,6 +98,27 @@ export function App() {
     document.addEventListener('scroll', on, { capture: true, passive: true });
     return () => { clearTimeout(t); document.removeEventListener('scroll', on, { capture: true }); };
   }, []);
+  // Header hides while scrolling down and slides back in as soon as you scroll up.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return undefined;
+    const root = document.documentElement;
+    let last = el.scrollTop, acc = 0, raf = 0;
+    const set = (k, v) => { if (root.dataset[k] !== v) root.dataset[k] = v; };
+    const tick = () => {
+      raf = 0;
+      const y = el.scrollTop;
+      const dy = y - last; last = y;
+      acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
+      set('scrolled', y > 12 ? '1' : '0');
+      if (y < 60) set('headhide', '0');
+      else if (acc > 24) set('headhide', '1');
+      else if (acc < -10) set('headhide', '0');
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    el.addEventListener('scroll', on, { passive: true });
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); set('headhide', '0'); set('scrolled', '0'); };
+  }, [onboarded]);
   // Follow the phone's day/night setting live when the theme is "System".
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: light)');

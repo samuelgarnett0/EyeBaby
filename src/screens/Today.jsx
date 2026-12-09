@@ -27,6 +27,7 @@ import { allFoods } from '../lib/foods.js';
 import { feedStats } from '../lib/stats.js';
 import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath } from './Activities.jsx';
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
+import { CardBoard } from '../ui/CardBoard.jsx';
 
 function greeting() {
   const h = new Date().getHours();
@@ -105,13 +106,13 @@ function AddQuickSheet({ close }) {
   );
 }
 
-function HomeActions() {
+function HomeActions({ size = 'normal' }) {
   const st = useStore();
   const [editing, setEditing] = useState(false);
   const cat = quickCatalog(st);
   const order = st.quick.filter((k) => cat[k]);
   return (
-    <div class="home-actions">
+    <div class={`home-actions qa-${size}`}>
       <div class="section-title qa-head">
         <h3>Quick log</h3>
         <div class="row gap">
@@ -156,7 +157,7 @@ function MilestonePicker({ close }) {
   );
 }
 
-function UpNext() {
+function UpNext({ size = 'normal' }) {
   const feeds = useStore((s) => s.feeds);
   const sleeps = useStore((s) => s.sleeps);
   const birth = useStore((s) => s.baby.birth);
@@ -178,10 +179,11 @@ function UpNext() {
   lockedMeds.forEach(({ m, st }) => items.push({ icon: '💊', title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'can be given if needed' : st.limitHit ? '24h limit reached' : 'next dose allowed (if needed)', ok: st.safeNow, onClick: () => openDose(m.id) }));
   items.sort((a, b) => a.time - b.time);
   if (!items.length) return null;
+  const shown = size === 'compact' ? items.slice(0, 2) : items;
   return (
-    <Card class="upnext" delay={80}>
-      <SectionTitle>Up next <span class="muted small">smart estimates</span></SectionTitle>
-      {items.map((it, i) => (
+    <Card class={`upnext up-${size}`} delay={80}>
+      <SectionTitle>Up next <span class="muted small">{size === 'compact' && items.length > 2 ? `+${items.length - 2} more` : 'smart estimates'}</span></SectionTitle>
+      {shown.map((it, i) => (
         <div class="next-row pop-in" key={it.title} style={{ '--d': `${100 + i * 50}ms` }} onClick={it.onClick}>
           <span class="row-ico">{it.icon}</span>
           <span class="row-main"><span class="row-title">{it.title}</span><span class="row-sub">{it.sub}</span></span>
@@ -195,7 +197,7 @@ function UpNext() {
   );
 }
 
-function TodaySummary() {
+function TodaySummary({ size = 'normal' }) {
   const feeds = useStore((s) => s.feeds);
   const sleeps = useStore((s) => s.sleeps);
   useNow(60e3);
@@ -210,7 +212,7 @@ function TodaySummary() {
   const nappies = useStore((s) => s.nappies);
   const ns = nappyStats(nappies);
   return (
-    <Card delay={140}>
+    <Card delay={140} class={`sum-${size}`}>
       <SectionTitle>Today</SectionTitle>
       <div class="stats-grid">
         <Stat label="feeds" value={milk.length} sub={lastFeed ? `last ${ago(lastFeed.start)}` : ''} />
@@ -219,29 +221,31 @@ function TodaySummary() {
         <Stat label="wet / dirty" value={`${ns.todayWet} / ${ns.todayDirty}`} sub={ns.last ? `changed ${ago(ns.last.t)}` : ''} />
         {pumped > 0 && <Stat label="pumped" value={fmtVol(pumped)} />}
       </div>
+      {size !== 'compact' && <>
       <DayRibbon dayStart={start}
         blocks={sleeps.filter((s) => (s.end || Date.now()) > start).map((s) => ({ start: Math.max(s.start, start), end: s.end || Date.now(), kind: s.kind }))}
         ticks={today.filter((f) => f.type !== 'pump').map((f) => ({ t: f.start, kind: 'feed' }))} />
       <div class="wr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      </>}
     </Card>
   );
 }
 
-function Recent() {
+function Recent({ size = 'normal' }) {
   const feeds = useStore((s) => s.feeds);
   const sleeps = useStore((s) => s.sleeps);
   const doses = useStore((s) => s.doses);
   const meds = useStore((s) => s.meds);
   const events = [
-    ...feeds.slice(0, 10).map((f) => { const s = feedSummary(f); return { t: f.start, icon: s.icon, title: s.title, sub: s.detail, open: () => openFeed(f.type, f) }; }),
-    ...sleeps.slice(0, 6).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
-    ...useStore((s) => s.nappies).slice(0, 6).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
+    ...feeds.slice(0, 18).map((f) => { const s = feedSummary(f); return { t: f.start, icon: s.icon, title: s.title, sub: s.detail, open: () => openFeed(f.type, f) }; }),
+    ...sleeps.slice(0, 10).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
+    ...useStore((s) => s.nappies).slice(0, 10).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
     ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x) })),
     ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)) }; }),
-  ].sort((a, b) => b.t - a.t).slice(0, 8);
+  ].sort((a, b) => b.t - a.t).slice(0, size === 'compact' ? 4 : size === 'big' ? 16 : 8);
   if (!events.length) return null;
   return (
-    <Card class="list-card" delay={200}>
+    <Card class={`list-card rec-${size}`} delay={200}>
       <SectionTitle>Recent</SectionTitle>
       {events.map((e, i) => (
         <button type="button" class="list-row pop-in" key={i} style={{ '--d': `${220 + i * 35}ms` }} onClick={e.open}>
@@ -315,7 +319,7 @@ function RequiredMeds() {
   );
 }
 
-function TummyCard() {
+function TummyCard({ size = 'normal' }) {
   const s = useStore();
   useNow(60e3);
   if (!s.settings.hunger) return null;
@@ -327,7 +331,7 @@ function TummyCard() {
   const soon = t.level > 0.08;
   const unit = (v, type) => (type === 'breast' ? `${Math.round(v)} min` : fmtVol(v));
   return (
-    <Card class="tummy-card" delay={60}>
+    <Card class={`tummy-card tum-${size}`} delay={60}>
       <div class="tummy-head">
         <span class="tummy-ico">{t.level > 1.05 ? '🤰' : t.level > 0.6 ? '😋' : t.level > 0.25 ? '🙂' : t.level > 0.08 ? '🤔' : '😩'}</span>
         <div class="row-main">
@@ -336,30 +340,80 @@ function TummyCard() {
         </div>
         <b class="tummy-pct">{pct}%</b>
       </div>
-      <FullnessBar ratio={t.level} small />
-      <div class="muted small">
+      <FullnessBar ratio={t.level} small={size !== 'big'} />
+      {size !== 'compact' && <div class="muted small">
         {t.sitting
           ? `This feed so far: ${unit(t.sitting.total, t.sitting.type)} over ${t.sitting.n} goes${t.sitting.ratio ? ` (${Math.round(t.sitting.ratio * 100)}% of usual)` : ''}. `
           : ''}
         Fills with each feed and slowly empties towards the next one (usually every {fmtDur(t.gap)}).
-      </div>
+      </div>}
     </Card>
   );
 }
 
+function Alerts() {
+  return (
+    <>
+      <BreastLive />
+      <MadeBottlesCard />
+      <TvLiveCard />
+      <RequiredMeds />
+      <HealthAlerts />
+      <LowStockBanner />
+      <TrackersIntro />
+    </>
+  );
+}
+
+function Coming({ size }) {
+  return <UpcomingOccasionCard size={size} />;
+}
+
+// Everything that can live on the home screen, in its default order.
+// `tall` cards sit in the right-hand column on tablets and unfolded foldables.
+export const HOME_CARDS = [
+  { id: 'alerts', label: 'Alerts & live timers', icon: '🔔', hideable: false, sizes: false, empty: 'Live feeds, due medicines and warnings appear here' },
+  { id: 'quick', label: 'Quick log', icon: '⚡' },
+  { id: 'coming', label: 'Coming up', icon: '📅', empty: 'Birthdays, occasions and appointments in the next two weeks' },
+  { id: 'tummy', label: 'Tummy', icon: '😋', empty: 'Turn on the tummy gauge in Settings → Feeding' },
+  { id: 'sleep', label: 'Sleep timer', icon: '💤' },
+  { id: 'upnext', label: 'Up next', icon: '⏭️', tall: true, empty: 'Estimates appear after a few logs' },
+  { id: 'summary', label: 'Today so far', icon: '📊', tall: true },
+  { id: 'recent', label: 'Recent', icon: '🕘', tall: true, empty: 'Your latest logs appear here' },
+  { id: 'footer', label: 'Check-in & encouragement', icon: '💛', sizes: false },
+];
+const RENDER = {
+  alerts: () => <Alerts />,
+  quick: (size) => <HomeActions size={size} />,
+  coming: (size) => <Coming size={size} />,
+  tummy: (size) => <TummyCard size={size} />,
+  sleep: (size) => <div class={`sleepcard-${size}`}><SleepTimerCard /></div>,
+  upnext: (size) => <UpNext size={size} />,
+  summary: (size) => <TodaySummary size={size} />,
+  recent: (size) => <Recent size={size} />,
+  footer: () => <TodayFooter />,
+};
+
 export function TodayScreen() {
   const baby = useStore((s) => s.baby);
-  const kids = childList(useStore());
+  const s = useStore();
+  const kids = childList(s);
+  const layout = s.settings.homeLayout || {};
+  const [editing, setEditing] = useState(false);
+  const cards = HOME_CARDS.map((c) => ({ ...c, render: RENDER[c.id] }));
+  const pname = parentName(s);
   return (
     <div class="screen">
       <header class="screen-head hero">
-        <div>
-          <div class="muted">{greeting()}{parentName(useStore()) ? `, ${parentName(useStore())}` : ''} 👋</div>
-          <button type="button" class="name-btn" onClick={openChildren}>
-            <h1 class="baby-name">{baby.name || 'Little one'} <span class="wave">{baby.emoji || '👋'}</span></h1>
-            <Icon name="chevron" size={18} class="name-chev" />
-          </button>
-          {baby.birth && <div class="age-pill">{fmtAge(baby.birth)} old</div>}
+        <div class="hero-main">
+          <div class="muted hero-greet">{greeting()}{pname ? `, ${pname}` : ''} 👋</div>
+          <div class="hero-name-row">
+            <button type="button" class="name-btn" onClick={openChildren}>
+              <h1 class="baby-name">{baby.name || 'Little one'} <span class="wave">{baby.emoji || '👋'}</span></h1>
+              <Icon name="chevron" size={18} class="name-chev" />
+            </button>
+            {baby.birth && <div class="age-pill">{fmtAge(baby.birth)}</div>}
+          </div>
         </div>
         <div class="head-actions">
           <button class="kid-stack" onClick={openChildren} aria-label="Children">
@@ -369,23 +423,10 @@ export function TodayScreen() {
           <button class="icon-btn glass" onClick={openSettings} aria-label="Settings"><Icon name="gear" /></button>
         </div>
       </header>
-      <BreastLive />
-      <MadeBottlesCard />
-      <TvLiveCard />
-      <RequiredMeds />
-      <HealthAlerts />
-      <LowStockBanner />
-      <HomeActions />
-      <TrackersIntro />
-      <UpcomingOccasionCard />
-      <TummyCard />
-      <SleepTimerCard />
-      <UpNext />
-      <TodaySummary />
-      <Recent />
-      <TodayFooter />
+      <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing}
+        onChange={(l) => updateSettings({ homeLayout: l })} />
+      {!editing && !s.settings.homeLayout && <p class="muted small center board-hint">Hold any card to move, resize or hide it</p>}
       <CheckInPopup />
     </div>
   );
 }
-
