@@ -30,6 +30,14 @@ import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { updatesSupported } from '../lib/updater.js';
 import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 
+const CARD_STYLES = [
+  { value: 'liquid', label: 'Liquid glass' },
+  { value: 'frosted', label: 'Frosted glass' },
+  { value: 'soft', label: 'Soft' },
+  { value: 'raised', label: 'Raised' },
+  { value: 'solid', label: 'Solid' },
+];
+
 export function openSettings() {
   openSheet(({ close }) => <Settings close={close} />, { title: 'Settings' });
 }
@@ -212,7 +220,16 @@ function LookSettings() {
         </> : <ProRow ico="🎨" title="Colours & glow" sub="Pick the app's colours and how strong the glow is" feature="Colours & glow" />}
       </Card>
       <Card>
-        <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
+        <Field label="Card style">
+          <div class="card-styles">
+            {CARD_STYLES.map((c) => (
+              <button key={c.value} type="button" class={`glass cs ${(st.cards || 'liquid') === c.value ? 'on' : ''}`} data-cards={c.value} onClick={() => { haptic('light'); set({ cards: c.value }); }}>
+                <span class="cs-bar" /><span class="cs-bar short" /><b>{c.label}</b>
+              </button>
+            ))}
+          </div>
+        </Field>
+        {['liquid', 'frosted'].includes(st.cards || 'liquid') && <Field label="Blur" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Full' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>}
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
         <Field label="Two-column scrolling" hint="On tablets and unfolded phones. Each side: swipe one column and only that side moves. Classic: the whole page scrolls together.">
           <Segmented options={[{ value: 'split', label: 'Each side' }, { value: 'classic', label: 'Classic' }]} value={st.colScroll === 'classic' ? 'classic' : 'split'} onChange={(v) => set({ colScroll: v })} />

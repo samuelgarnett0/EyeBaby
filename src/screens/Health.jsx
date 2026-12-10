@@ -17,6 +17,8 @@ import { Icon } from '../ui/icons.jsx';
 import { AppointmentsPanel } from './Appointments.jsx';
 import { RowTime } from '../ui/who.jsx';
 import { VaccinesPanel } from './Vaccines.jsx';
+import { AllergyPanel } from './Allergy.jsx';
+import { openGroupTab } from './Groups.jsx';
 
 export { openDose, openMedEditor, MedCard } from './Meds.jsx';
 
@@ -220,12 +222,13 @@ function Illness() {
   );
 }
 
-const HEALTH_TABS = [{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'vax', label: 'Vaccines', icon: '💉' }, { value: 'appts', label: 'Appointments', icon: '🩺' }];
+const HEALTH_TABS = [{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'vax', label: 'Vaccines', icon: '💉' }, { value: 'appts', label: 'Appointments', icon: '🩺' }, { value: 'allergy', label: 'Allergies', icon: '🛡️' }];
 
 /** The Health tabs in this user's order (any tab missing from a saved order goes at the end). */
 export function healthTabs(s) {
   const saved = (s.settings.healthTabOrder || []).map((v) => HEALTH_TABS.find((t) => t.value === v)).filter(Boolean);
-  return [...saved, ...HEALTH_TABS.filter((t) => !saved.includes(t))];
+  const hid = (t) => t.value === 'allergy' && (s.settings.hiddenPages || []).includes('allergy');
+  return [...saved, ...HEALTH_TABS.filter((t) => !saved.includes(t))].filter((t) => !hid(t));
 }
 
 export function openHealthOrder() {
@@ -279,10 +282,9 @@ export function HealthScreen() {
         ))}
         <button type="button" class="chip tab-order" aria-label="Change the order of these tabs" onClick={() => { haptic('light'); openHealthOrder(); }}>⇅</button>
       </div>
-      <div class="tab-body" key={cur}>{cur === 'sick' ? <SickPanel /> : cur === 'ill' ? <Illness /> : cur === 'appts' ? <AppointmentsPanel /> : cur === 'vax' ? <VaccinesPanel /> : <Meds />}</div>
+      <div class="tab-body" key={cur}>{cur === 'sick' ? <SickPanel /> : cur === 'ill' ? <Illness /> : cur === 'appts' ? <AppointmentsPanel /> : cur === 'vax' ? <VaccinesPanel /> : cur === 'allergy' ? <AllergyPanel /> : <Meds />}</div>
       <div class="jump-row">
-        <button type="button" class="jump glass" onClick={() => navigate('allergy')}><span>🛡️</span><span class="row-main"><b>Allergies</b><small>& milk ladder</small></span><Icon name="chevron" size={16} /></button>
-        <button type="button" class="jump glass" onClick={() => navigate('growth')}><span>📏</span><span class="row-main"><b>Growth</b><small>weight & centiles</small></span><Icon name="chevron" size={16} /></button>
+        <button type="button" class="jump glass" onClick={() => openGroupTab('growing', 'growth')}><span>📏</span><span class="row-main"><b>Growth</b><small>weight & centiles</small></span><Icon name="chevron" size={16} /></button>
       </div>
     </div>
   );

@@ -28,10 +28,11 @@ import { ActivitiesScreen, PlayScreen, BooksScreen, TvScreen, BathsScreen } from
 import { OccasionsScreen } from './screens/Occasions.jsx';
 import { SchoolScreen } from './screens/School.jsx';
 import { scheduleOccasionReminders } from './lib/occasions.js';
+import { GrowingScreen, FamilyLifeScreen } from './screens/Groups.jsx';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, play: PlayScreen, books: BooksScreen, tv: TvScreen, baths: BathsScreen, stories: StoriesScreen, progress: DevelopmentScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, play: PlayScreen, books: BooksScreen, tv: TvScreen, baths: BathsScreen, stories: StoriesScreen, progress: DevelopmentScreen, growing: GrowingScreen, family: FamilyLifeScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -90,7 +91,7 @@ export function App() {
   const scroller = useRef();
 
   const childGlow = useStore((s) => s.baby.glow);
-  useEffect(() => { applyTheme(lookSettings(settings)); }, [childId, childGlow, settings.glow, settings.theme, settings.glass, settings.glowIntensity, settings.bgAnim, settings.pro]);
+  useEffect(() => { applyTheme(lookSettings(settings)); }, [childId, childGlow, settings.glow, settings.theme, settings.glass, settings.cards, settings.glowIntensity, settings.bgAnim, settings.pro]);
   // Pause the moving background while the app is in the background (saves battery).
   useEffect(() => {
     const v = () => { document.documentElement.dataset.hidden = document.hidden ? '1' : '0'; };

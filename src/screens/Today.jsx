@@ -90,7 +90,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
     milestone: { icon: '⭐', label: 'Milestone', run: () => openSheet(({ close }) => <MilestonePicker close={close} />, { title: 'Something new?' }) },
     word: { icon: '🗣️', label: 'New word', run: () => openWord() },
     sick: { icon: '🤮', label: 'Sick', run: () => openSick() },
-    growth: { icon: '📏', label: 'Weight / height', run: () => openGrowth() },
+    growth: { icon: '📏', label: 'Measurements', run: () => openGrowth() },
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
     appt: { icon: '🩺', label: 'Appointment', run: () => openAppt() },
     swap: { icon: '📲', label: 'Send to partner', run: () => sendUpdates() },
@@ -140,7 +140,7 @@ function AddQuickSheet({ close }) {
   };
   const tile = (k, i) => (
     <button key={k} type="button" class="quick glass pop-in" style={{ '--d': `${i * 30}ms` }} onClick={() => add(k)}>
-      <span class="quick-ico">{cat[k].icon}</span><span class="quick-label">{cat[k].label}</span>
+      <span class="quick-ico">{cat[k].icon}</span><span class={`quick-label ${cat[k].label.length > 10 && !cat[k].label.includes(" ") ? "long" : ""}`}>{cat[k].label}</span>
       {(cat[k].feature || cat[k].method) && <span class="quick-new">off</span>}
     </button>
   );

@@ -43,7 +43,10 @@ These tags show the *current* split, which is what's up for discussion.
 | Day view of feeds with totals; step back through days; full history | FREE |
 | Feeding guide: usual ranges for age, labelled scale with traffic lights; top-ups within 45 min count as one feed | FREE |
 | Hunger hints | FREE |
-| **Made bottle** countdown (2 h at room temperature, 24 h in the fridge, 1 h once started, all adjustable), "Drinking it", leftovers, reminders | FREE |
+| **Made bottle** countdown (2 h at room temperature, 24 h in the fridge, 1 h once started, all adjustable), set the time it was made, bottle feeds logged afterwards come off it automatically, leftovers, reminders | FREE |
+| **Formula brand and type** on each bottle (first infant, hungry, comfort, anti-reflux, lactose-free, hypoallergenic, follow-on, growing-up, goat, other; powder or ready-to-feed) | FREE |
+| **Formula stock**: counts down the tub in grams from the scoop size, spare tubs, days left at your rate, low-stock and opened-too-long reminders | FREE (suggested; could be PRO) |
+| **Pumped milk stash**: pump sessions into fridge or freezer, breast-milk bottles take from it (thawed, then oldest), NHS use-by times, use-first reminders, freeze/thaw/throw away | FREE (suggested; could be PRO) |
 | Trends and charts (milk and feeds day by day) | PRO |
 | Solids: food pictures, nutrition, weaning guide, allergen warnings | FREE |
 
@@ -120,13 +123,15 @@ These tags show the *current* split, which is what's up for discussion.
 | Bottom bar with thumb glide (slide along to magnify, release to open) | FREE |
 | Choose the bottom bar pages, different per child | PRO |
 | More page: grid of category tiles (anything not on the bar), Customise categories (hide categories you'll never use, turn extras on or off) | FREE (hiding); extras PRO |
+| Grouped pages: **Growing** (Moments, Growth, Progress), **Everyday** (Play, Books, Screens, Baths), **Family life** (School, Occasions); Allergies is a Health tab; any single page can still be pinned to the bar | FREE |
 | Category settings (feeding methods, units, bottle times, etc.) | FREE |
 | Arranging cards on every page (Feed, Sleep, Nappies, Health, Milestones, Growth, Allergies, Solids, the Everyday pages, Progress) | PRO |
 | Light, dark or system theme | FREE |
 | Colours and ambient glow (several palettes), glow intensity, moving background | PRO |
 | A different glow for each child | PRO |
 | Reward glows: Friendship (1 friend), Golden hour (5 friends) | REWARD (usable without Pro) |
-| Glass and animation settings, reduced motion | FREE |
+| Card style: Liquid glass, Frosted glass, Soft, Raised (3D shadow), Solid | FREE |
+| Blur and animation settings, reduced motion | FREE |
 | Small home-screen widget (first 4 Quick log buttons, standard look) | FREE |
 | Large widget (8 buttons plus latest times), choosing widget buttons, clear/glassy/solid styles and glow | PRO |
 | Child avatars (lots of styles) and emoji | FREE |
@@ -161,6 +166,8 @@ All FREE:
 - Overdue medicines
 - Low stock
 - Made bottles
+- Formula running low / opened tub too old
+- Pumped milk to use first
 - Appointments
 - Vaccines
 - Paracetamol after MenB

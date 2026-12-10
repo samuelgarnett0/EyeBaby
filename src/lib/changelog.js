@@ -1,9 +1,22 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.31.2-alpha';
+export const VERSION = '0.32.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.32.0', date: '2026-12-10', title: 'Milk stock, card styles and tidier categories', was: null,
+    items: [
+      'Formula brand and type: add the formula you use (Kendamil, Aptamil, SMA…, first infant, hungry baby, comfort, anti-reflux and more) and pick it on each bottle and made-up bottle. Your history shows which one it was.',
+      'Formula tracker: like the medicine tracker, each formula can count down its tub. Every bottle takes its scoops (grams worked out from the scoop size on the tub). When the tub runs out the next spare tub is opened. You get a nudge a few days before you run out and when an opened tub has been open too long. Ready-to-feed cartons work too.',
+      'Pumped milk stash: every pump session can go into the fridge or freezer. Breast-milk bottles take from it, thawed milk first and then the oldest. Mixed bottles count as half. Each bag shows its use-by time (NHS: 8 days in the fridge, about 6 months frozen, 12 hours once thawed), with a reminder to use it first. Move bags to the freezer, thaw them or throw them away.',
+      'New Feed › Milk stock tab with both trackers, and a banner on Today when formula is running low or milk needs using.',
+      'Made-up bottles: adding one with an earlier time now takes off any bottle feeds logged since then. Logging a bottle while a made-up bottle is waiting takes it from that bottle. The Fed it and Drinking it buttons are gone; just log the feed, and Bin is there when it\'s done.',
+      'Card styles: choose Liquid glass, Frosted glass, Soft, Raised (solid with a 3D shadow) or Solid in Customise.',
+      'Tidier More page: Moments, Growth and Progress are now one Growing page. School and Occasions are now Family life. Allergies is a tab in Health. Play, Books, Screens and Baths stay together in Everyday. Any of them can still go in the bottom bar on its own.',
+      'Quick log: Weight / height is now Measurements, and every button is the same size.',
+    ],
+  },
   {
     v: '0.31.2', date: '2026-12-10', title: 'Made bottle: set the time', was: null,
     items: [

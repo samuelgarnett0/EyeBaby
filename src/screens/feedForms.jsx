@@ -15,6 +15,7 @@ import { COW_MILK, cowMilkWarning } from '../lib/growth.js';
 import { ageMonths } from '../lib/format.js';
 import { liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
 import { openFormulaEdit } from './MilkStock.jsx';
+import { takeFromMadeBottle } from './MadeBottle.jsx';
 
 export const FEED_TYPES = [
   { value: 'breast', label: 'Breast', icon: '🤱' },
@@ -179,6 +180,8 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
     guardDouble('feeds', item, () => {
       // milk stock: bottles take formula / pumped milk, pump sessions go into the fridge or freezer
       if (type === 'bottle') {
+        // a made-up bottle is waiting: this feed came out of it (its powder was counted when it was made)
+        if (!initial && !item.fromMade) { const mid = takeFromMadeBottle(item); if (mid) { item.madeId = mid; item.fromMade = true; } }
         const same = initial && initial.amount === item.amount && initial.milk === item.milk && initial.formulaId === item.formulaId;
         if (!same) {
           item.took = stockForBottle({ ...item, took: null }, initial);

@@ -25,21 +25,27 @@ export const PAGES = [
   { id: 'sleep', label: 'Sleep', icon: 'sleep', emoji: '💤', desc: 'Naps, nights & sleep sweet spots' },
   { id: 'nappy', label: 'Nappy', icon: 'nappy', emoji: '🧷', desc: 'Wet & dirty nappies, colours' },
   { id: 'health', label: 'Health', icon: 'health', emoji: '💊', desc: 'Medicines, sickness & illness' },
-  { id: 'allergy', label: 'Allergy', icon: 'shield', emoji: '🛡️', desc: 'Allergies & the milk ladder' },
-  { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles' },
-  { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
-  { id: 'progress', label: 'Progress', icon: 'chart', emoji: '📈', desc: 'Every chart in one place: how far they\'ve come' },
-  { id: 'activities', label: 'Everyday', icon: 'sun', emoji: '🌈', desc: 'Play, books, screen time & baths together, one tab each', when: (s) => anyFeature(s) },
-  { id: 'play', label: 'Play', icon: 'blocks', emoji: '🧸', desc: 'Play & tummy time, with ideas', feature: 'play', when: (s) => featureOn(s, 'play') },
-  { id: 'books', label: 'Books', icon: 'book', emoji: '📚', desc: 'Their library and every story read', feature: 'books', when: (s) => featureOn(s, 'books') },
+  // Groups: one tile in More, with the pages below as tabs inside. Any page can still go in the bottom bar on its own.
+  { id: 'growing', label: 'Growing', icon: 'star', emoji: '🌱', desc: 'Moments, growth and progress, one tab each', isGroup: true },
+  { id: 'activities', label: 'Everyday', icon: 'sun', emoji: '🌈', desc: 'Play, books, screen time & baths together, one tab each', isGroup: true },
+  { id: 'family', label: 'Family life', icon: 'gift', emoji: '🏡', desc: 'School or nursery and occasions, one tab each', isGroup: true },
+  { id: 'allergy', label: 'Allergy', icon: 'shield', emoji: '🛡️', desc: 'Allergies & the milk ladder', group: 'health' },
+  { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts', group: 'growing' },
+  { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles', group: 'growing' },
+  { id: 'progress', label: 'Progress', icon: 'chart', emoji: '📈', desc: 'Every chart in one place: how far they\'ve come', group: 'growing' },
+  { id: 'play', label: 'Play', icon: 'blocks', emoji: '🧸', desc: 'Play & tummy time, with ideas', feature: 'play', group: 'activities', when: (s) => featureOn(s, 'play') },
+  { id: 'books', label: 'Books', icon: 'book', emoji: '📚', desc: 'Their library and every story read', feature: 'books', group: 'activities', when: (s) => featureOn(s, 'books') },
   { id: 'stories', label: 'Stories', icon: 'book', emoji: '🕊️', desc: 'Picture books starring Coo the dove', when: (s) => !featureOn(s, 'books') },
-  { id: 'tv', label: 'Screens', icon: 'play', emoji: '📺', desc: 'Screen time, with gentle nudges', feature: 'tv', when: (s) => featureOn(s, 'tv') },
-  { id: 'baths', label: 'Baths', icon: 'drop', emoji: '🛁', desc: 'Bath times, what went in and how they liked it', feature: 'baths', when: (s) => featureOn(s, 'baths') },
-  { id: 'school', label: 'School', icon: 'school', emoji: '🎒', desc: 'Days & times, holidays, days off and the bag checklist', feature: 'school', when: (s) => featureOn(s, 'school') },
-  { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', feature: 'occasions', when: (s) => featureOn(s, 'occasions') },
+  { id: 'tv', label: 'Screens', icon: 'play', emoji: '📺', desc: 'Screen time, with gentle nudges', feature: 'tv', group: 'activities', when: (s) => featureOn(s, 'tv') },
+  { id: 'baths', label: 'Baths', icon: 'drop', emoji: '🛁', desc: 'Bath times, what went in and how they liked it', feature: 'baths', group: 'activities', when: (s) => featureOn(s, 'baths') },
+  { id: 'school', label: 'School', icon: 'school', emoji: '🎒', desc: 'Days & times, holidays, days off and the bag checklist', feature: 'school', group: 'family', when: (s) => featureOn(s, 'school') },
+  { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', feature: 'occasions', group: 'family', when: (s) => featureOn(s, 'occasions') },
 ];
-/** Pages that are switched on (Activities only shows when a tracker is enabled). */
-export const visiblePages = (s) => PAGES.filter((p) => (!p.when || p.when(s)) && !(s.settings.hiddenPages || []).includes(p.id));
+const shown = (s, p) => (!p.when || p.when(s)) && !(s.settings.hiddenPages || []).includes(p.id);
+/** The pages inside a group that are switched on and not hidden. */
+export const groupMembers = (s, g) => PAGES.filter((p) => p.group === g && shown(s, p));
+/** Pages that are switched on. A group shows when anything in it does. */
+export const visiblePages = (s) => PAGES.filter((p) => (p.isGroup ? groupMembers(s, p.id).length > 0 && !(s.settings.hiddenPages || []).includes(p.id) : shown(s, p)));
 export const MAX_DOCK = 4;
 export const DOCK_DEFAULT = ['feed', 'sleep', 'health'];
 
@@ -124,7 +130,7 @@ function CategoryGrid({ go }) {
   const s = useStore();
   const pro = isPro(s);
   const dock = dockIds(s);
-  const tiles = visiblePages(s).filter((p) => !dock.includes(p.id));
+  const tiles = visiblePages(s).filter((p) => !dock.includes(p.id) && !p.group);
   return (
     <>
       <h3 class="more-head">Categories</h3>
@@ -134,6 +140,7 @@ function CategoryGrid({ go }) {
             <button type="button" key={p.id} class="cat-tile glass pop-in" style={{ '--d': `${i * 25}ms` }} onClick={() => { haptic('light'); go(p.id); }}>
               <span class="cat-emoji">{p.emoji}</span>
               <span class="cat-label">{p.label}</span>
+              {p.isGroup && <span class="cat-sub">{groupMembers(s, p.id).map((m) => m.label).join(' · ')}</span>}
               {p.id === 'progress' && !pro && <span class="cat-pro"><ProPill /></span>}
             </button>
           ))}
@@ -158,12 +165,13 @@ function CategoryEditor() {
   const toggleHide = (id) => { haptic('light'); updateSettings({ hiddenPages: hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id] }); };
   const turnOn = (f) => { if (!pro) { openPro('Extra categories'); return; } haptic('success'); setFeature(f, true); updateSettings({ hiddenPages: hidden.filter((x) => x !== f && x !== FEATURE_PAGE[f]) }); };
   const turnOff = (f) => { haptic('light'); setFeature(f, false); };
-  const core = PAGES.filter((p) => !p.feature && p.id !== 'activities');
+  const core = PAGES.filter((p) => !p.feature && !p.isGroup);
+  const inGroup = (p) => p.group && PAGES.find((g) => g.id === p.group)?.label;
   const extras = FEATURES.map((f) => ({ f, p: PAGES.find((x) => x.feature === f.id) })).filter((x) => x.p);
   const row = (p, right) => (
     <div key={p.id} class={`cat-row ${hidden.includes(p.id) ? 'off' : ''}`}>
       <span class="row-ico">{p.emoji}</span>
-      <span class="row-main"><span class="row-title">{p.label}{dock.includes(p.id) && <span class="tag">in bar</span>}</span><span class="row-sub">{p.desc}</span></span>
+      <span class="row-main"><span class="row-title">{p.label}{inGroup(p) && <span class="tag soft">in {inGroup(p)}</span>}{dock.includes(p.id) && <span class="tag">in bar</span>}</span><span class="row-sub">{p.desc}</span></span>
       {right}
     </div>
   );
@@ -180,7 +188,7 @@ function CategoryEditor() {
           ? <span class="row-flex">{eye(p)}<button type="button" class="mini-btn" onClick={() => turnOff(f.id)} aria-label={`Turn ${p.label} off`}>✕</button></span>
           : <button type="button" class="foot-pill" onClick={() => turnOn(f.id)}>{pro ? '＋ Add' : <>＋ <ProPill /></>}</button>);
       })}
-      {anyFeature(s) && row(PAGES.find((p) => p.id === 'activities'), eye(PAGES.find((p) => p.id === 'activities')))}
+      <p class="muted small">Moments, Growth and Progress live in <b>Growing</b>; Play, Books, Screens and Baths in <b>Everyday</b>; School and Occasions in <b>Family life</b>; Allergies in <b>Health</b>. Want one a tap away? Put it in the bottom bar on its own.</p>
       <div class="grid2">
         <Btn kind="secondary" onClick={() => openTrackers()}>⚙️ Category settings</Btn>
         <Btn kind="secondary" onClick={() => (pro ? openDockEditor() : openPro('Customising the bottom bar'))}>🧭 Bottom bar</Btn>
