@@ -14,7 +14,9 @@ import { restoreMed } from './Meds.jsx';
 import { openChangelog } from './Changelog.jsx';
 import { VERSION } from '../lib/changelog.js';
 import { openChildren } from './Children.jsx';
-import { openExport } from './Export.jsx';
+import { openExport, BackupPanel } from './Export.jsx';
+
+export const openBackup = () => openSheet(() => <BackupPanel />, { title: 'Backup & restore' });
 import { openDockEditor, Row, dockIds } from './More.jsx';
 import { navigate } from '../lib/nav.js';
 import { ProRow, proGate } from '../ui/pro.jsx';
@@ -125,7 +127,7 @@ export function TrackersHero() {
   const extras = FEATURES.filter((f) => featureOn(s, f.id));
   return (
     <button type="button" class="settings-hero glass" onClick={() => { haptic('light'); openTrackers(); }}>
-      <span class="sh-top"><span class="sh-ico">🧩</span><span class="sh-text"><b>Trackers</b><small>Open any tracker or change its settings: feeding, sleep, nappies, health, growth{extras.length ? ` and ${extras.length} extra${extras.length === 1 ? '' : 's'}` : ' and the extras'}</small></span><Icon name="chevron" size={20} /></span>
+      <span class="sh-top"><span class="sh-ico">🧩</span><span class="sh-text"><b>Categories</b><small>Open any category or change its settings: feeding, sleep, nappies, health, growth{extras.length ? ` and ${extras.length} extra${extras.length === 1 ? '' : 's'}` : ' and the extras'}</small></span><Icon name="chevron" size={20} /></span>
       <span class="sh-emojis">{['🍼', '💤', '🧷', '💊', '📏', '🛡️', '⭐', ...extras.map((f) => f.emoji)].map((e) => <i key={e}>{e}</i>)}</span>
     </button>
   );
@@ -143,9 +145,10 @@ function Settings({ close }) {
         <Row ico="🔔" title="Reminders" sub="Medicines, stock, feeds, growth – all in one place" onClick={sub('Reminders', ReminderSettings)} />
         <Row ico="📏" title="Units & time" sub={units} onClick={sub('Units & time', UnitSettings)} />
         <Row ico="👨‍👩‍👧" title="You & your children" sub={`${childList(s).length} child${childList(s).length === 1 ? '' : 'ren'} · your name · daily check-in`} onClick={sub('You & your children', YouSettings)} />
-        <Row ico="💾" title="Data & backup" sub="Export, share, back up, import, start again" onClick={sub('Data & backup', DataSettings)} />
+        <Row ico="💾" title="Backup & restore" sub={s.settings.lastBackup ? `Last backup ${new Date(s.settings.lastBackup).toLocaleDateString()}` : 'Not backed up yet – keep a copy safe'} onClick={openBackup} />
+        <Row ico="📤" title="Data" sub="Export, share, import from other apps, start again" onClick={sub('Data', DataSettings)} />
       </Card>
-      <p class="muted small center disclaimer">Tracker settings (feeding, sleep, medicines and more) live in More → Trackers. Colours, glow and the bottom bar are in More → Customise.</p>
+      <p class="muted small center disclaimer">Category settings (feeding, sleep, medicines and more) live in More → Customise categories. Colours, glow and the bottom bar are in More → Customise.</p>
       <p class="muted small center disclaimer">EveryCoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
     </div>
   );
@@ -268,7 +271,7 @@ function DataSettings({ close }) {
     <div class="form">
       <Card>
         <p class="muted small">Everything is stored privately on this phone.</p>
-        <Btn class="full" onClick={openExport}>📤 Export, share, backup & import</Btn>
+        <Btn class="full" onClick={openExport}>📤 Export, share & import</Btn>
         <div class="grid2">
           <Btn kind="ghost" onClick={() => confirmDelete('Add a week of sample data? (Good for exploring – your entries are kept.)', () => { loadDemoData(); toast('Demo week loaded ✨'); })}>Load demo week</Btn>
           <Btn kind="danger" onClick={() => confirmDelete('Erase ALL data on this phone? This cannot be undone.', () => { resetAll(); closeAllSheets(); })}>Erase all</Btn>
@@ -280,7 +283,7 @@ function DataSettings({ close }) {
 
 // ---------- Trackers: every tracker as a card, each holding its own settings ----------
 export function openTrackers() {
-  openSheet(() => <TrackerSettings />, { title: 'Trackers' });
+  openSheet(() => <TrackerSettings />, { title: 'Category settings' });
 }
 
 function TrackerCard({ emoji, title, sub, page, children }) {
@@ -373,10 +376,10 @@ function TrackerSettings() {
       <TrackerCard emoji="⭐" title="Moments" page="milestones" sub="Milestones, first words, signs and languages" />
 
       <h3 class="more-head">Extras</h3>
-      {anyFeature(s) && <TrackerCard emoji="🧸" title="Activities" sub="Play, books, screen time and baths" page="activities" />}
+      {anyFeature(s) && <TrackerCard emoji="🌈" title="Everyday" sub="Play, books, screen time and baths" page="activities" />}
       {featureOn(s, 'school') && <TrackerCard emoji="🎒" title="School & nursery" sub="Days and times, holidays, days off and the bag checklist" page="school" />}
       {featureOn(s, 'occasions') && <TrackerCard emoji="🎁" title="Occasions" sub="Birthdays, Christmas, Easter and presents" page="occasions" />}
-      <p class="muted small">Switch on the ones you'd like. Each adds a Quick log button and a tab on the Activities page.</p>
+      <p class="muted small">Switch on the ones you'd like. Each adds a Quick log button and its own page – you can put it in the bottom bar too.</p>
       <FeaturePicker />
     </div>
   );

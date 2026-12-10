@@ -23,14 +23,14 @@ import { SleepModeHost } from './screens/SleepMode.jsx';
 import { DevelopmentScreen } from './screens/Development.jsx';
 import { MomentViewerHost } from './screens/Moments.jsx';
 import { StoryHost } from './screens/Stories.jsx';
-import { ActivitiesScreen } from './screens/Activities.jsx';
+import { ActivitiesScreen, PlayScreen, BooksScreen, TvScreen, BathsScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
 import { SchoolScreen } from './screens/School.jsx';
 import { scheduleOccasionReminders } from './lib/occasions.js';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, progress: DevelopmentScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, play: PlayScreen, books: BooksScreen, tv: TvScreen, baths: BathsScreen, progress: DevelopmentScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -134,9 +134,23 @@ export function App() {
       const y = el.scrollTop;
       const dy = y - last; last = y;
       acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
-      if (y < 140) set('topbar', '0');
+      if (y < 140) { if (root.dataset.topbar === '1') home(); else if (root.dataset.topbar !== 'home') set('topbar', '0'); }
       else if (acc > 12) set('topbar', '0');
       else if (acc < -14) set('topbar', '1');
+    };
+    // Back at the top: the pill glides back into the page's own name, then hides.
+    let homeT = 0;
+    const home = () => {
+      const pill = document.querySelector('.top-bar-pill');
+      const target = document.querySelector('.screen-head .baby-name, .screen-head h1');
+      if (pill && target) {
+        const a = pill.getBoundingClientRect(), b = target.getBoundingClientRect();
+        root.style.setProperty('--hx', `${Math.round(b.left - a.left)}px`);
+        root.style.setProperty('--hy', `${Math.round(b.top + b.height / 2 - (a.top + a.height / 2))}px`);
+      } else { root.style.setProperty('--hx', '0px'); root.style.setProperty('--hy', '0px'); }
+      set('topbar', 'home');
+      clearTimeout(homeT);
+      homeT = setTimeout(() => { if (root.dataset.topbar === 'home') set('topbar', '0'); }, 560);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     el.addEventListener('scroll', on, { passive: true });
@@ -214,13 +228,13 @@ function TopBar({ onTop }) {
   const swipe = useChildSwipe();
   return (
     <div class="top-bar" aria-hidden="false">
-      <div class="top-bar-in">
+      <div class="top-bar-pill">
         <button type="button" class="tb-kid" onClick={openChildren} {...swipe}>
-          <Avatar child={baby} size={36} ring />
+          <Avatar child={baby} size={28} ring />
           <span class="tb-name">{baby.name || 'Little one'}</span>
-          {baby.birth && <span class="age-pill">{fmtAge(baby.birth)}</span>}
+          {baby.birth && <span class="tb-age">{fmtAge(baby.birth)}</span>}
         </button>
-        <button type="button" class="tb-space" aria-label="Back to top" onClick={onTop} />
+        <button type="button" class="tb-up" aria-label="Back to top" onClick={onTop}>↑</button>
       </div>
     </div>
   );

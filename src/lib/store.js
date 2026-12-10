@@ -55,12 +55,12 @@ export const CHILD_COLORS = ['#8be9fd', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5f
 
 // Keys that belong to a single child. Everything else (settings, custom lists,
 // medicine cabinet) is shared between children.
-export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts', 'moments'];
+export const CHILD_KEYS = ['baby', 'feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'ladder', 'quick', 'timers', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts', 'moments', 'vaccines'];
 
 export const emptyChild = (baby = {}) => ({
   baby: { id: uid(), name: '', birth: '', sex: '', emoji: '👶', color: CHILD_COLORS[0], ...baby },
   feeds: [], sleeps: [], nappies: [], sick: [], growth: [], doses: [], illnesses: [], readings: [], milestones: [], allergies: [], ladder: null,
-  tv: [], play: [], books: [], reads: [], baths: [], checks: [], appts: [], moments: [],
+  tv: [], play: [], books: [], reads: [], baths: [], checks: [], appts: [], moments: [], vaccines: [],
   quick: quickDefaultFor(baby.birth),
   timers: { breast: null, sleep: null, pump: null, bottles: [] },
 });

@@ -30,9 +30,10 @@ import { FullnessBar } from './Solids.jsx';
 import { tummyLevel, fullnessLabel } from '../lib/hunger.js';
 import { allFoods } from '../lib/foods.js';
 import { feedStats } from '../lib/stats.js';
-import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath, setFeature } from './Activities.jsx';
+import { TvLiveCard, BathLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath, setFeature } from './Activities.jsx';
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { SchoolTodayCard, openSchoolBag } from './School.jsx';
+import { VaccineDueCard } from './Vaccines.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
@@ -496,6 +497,7 @@ function Alerts() {
       <SoundMini />
       <MadeBottlesCard />
       <TvLiveCard />
+      <BathLiveCard />
       <RequiredMeds />
       <HealthAlerts />
       <LowStockBanner />
@@ -528,7 +530,7 @@ function TodaySleeps() {
 }
 
 function Coming({ size }) {
-  return <><SchoolTodayCard /><UpcomingApptCard size={size} /><UpcomingOccasionCard size={size} /></>;
+  return <><SchoolTodayCard /><VaccineDueCard /><UpcomingApptCard size={size} /><UpcomingOccasionCard size={size} /></>;
 }
 
 // Everything that can live on the home screen, in its default order.

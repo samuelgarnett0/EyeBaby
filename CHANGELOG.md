@@ -2,6 +2,20 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.29.0-alpha · Categories, vaccines & bath time
+_2026-12-10_
+
+- More is now a grid of categories: every page that isn't already on your bottom bar shows as a square tile (Growth, Progress, Allergies, Everyday, Play, Books, Screens, Baths, School…). Below it, "Customise categories" lets you hide any you'll never use, switch extras on or off, and open each category's settings.
+- Play, Books, Screens and Baths each have their own page now, so any of them can go on the bottom bar. The Everyday page (formerly Activities) keeps them together, with tabs that scroll sideways when they don't all fit.
+- Vaccines in Health: the NHS schedule for your child, worked out from their birthday (8, 12 and 16 weeks, 1 year, 18 months, pre-school, yearly flu, teenage jabs). Log a whole appointment in one tap, add the date, where and how they took it. A reminder comes two weeks before each one, and there's a card on Today when jabs are due.
+- After the 8 and 12 week jabs, EveryCoo walks you through the NHS advice on 3 doses of infant paracetamol after MenB, with reminders for doses 2 and 3.
+- Started using EveryCoo later? Mark all the earlier jabs as done in one go. BCG and hepatitis B can be added too.
+- Books: search by title, author or ISBN when adding a book and pick it from the results, with its real cover.
+- Baths: a bath timer, the type of bath (bath, baby bath, sink, shower, top & tail, swim), what was in the water (bubbles, special bath gel, oatmeal, emollient, antiseptic like TCP, salts, bath bombs), toys, and how much they enjoyed it. Once there are a few, EveryCoo tells you what they enjoy most.
+- Import from other apps: Huckleberry, Baby Tracker, Glow Baby, Baby Connect, Nara Baby, Baby Daybook, Hatch Baby, Sprout Baby, or any spreadsheet. Pick several CSV files at once, and the date order (day/month or month/day) is worked out for you.
+- Backup & restore has its own place in Settings, showing when you last backed up, with an optional monthly reminder.
+- The header that appears when you scroll back up is now a slim pill in the middle of the top of the screen, and glides back into place when you reach the top.
+
 ## 0.28.0-alpha · School & nursery
 _2026-12-10_
 

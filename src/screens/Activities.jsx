@@ -2,7 +2,7 @@
 import { RowTime } from '../ui/who.jsx';
 import { Board } from '../ui/Board.jsx';
 // Each one is switched on in onboarding or Settings; nothing here shows up unless it's enabled.
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { getState, setState, useStore, upsert, remove, uid } from '../lib/store.js';
 import { fmtTime, fmtDay, fmtDur, fmtClock, ago, MIN, DAY } from '../lib/format.js';
 import { haptic, scheduleReminder, cancelReminder } from '../lib/native.js';
@@ -439,12 +439,62 @@ function PlayPanel() {
 // Books
 // ======================================================================
 export function BookCover({ b, size = 'md', onClick }) {
+  const [broken, setBroken] = useState(false);
+  const img = b?.cover && !broken;
   return (
-    <button type="button" class={`book-cover ${size}`} style={{ '--bk': b?.colour || BOOK_COLOURS[0] }} onClick={onClick}>
-      <span class="book-emoji">{b?.emoji || '📖'}</span>
-      {size !== 'sm' && <span class="book-title">{b?.title || 'Book'}</span>}
+    <button type="button" class={`book-cover ${size} ${img ? 'has-img' : ''}`} style={{ '--bk': b?.colour || BOOK_COLOURS[0] }} onClick={onClick}>
+      {img
+        ? <img class="book-img" src={b.cover} alt="" loading="lazy" referrerpolicy="no-referrer" onError={() => setBroken(true)} />
+        : <><span class="book-emoji">{b?.emoji || '📖'}</span>{size !== 'sm' && <span class="book-title">{b?.title || 'Book'}</span>}</>}
       {b?.fav && <span class="book-fav">♥</span>}
     </button>
+  );
+}
+
+/** Type a title, author or ISBN; tap a result to fill in the book. */
+function BookSearch({ onPick, initialQ = '' }) {
+  const [q, setQ] = useState(initialQ);
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const timer = useRef(0);
+  const seq = useRef(0);
+  const run = (text) => {
+    clearTimeout(timer.current);
+    if (text.trim().length < 3) { setRes(null); setErr(''); return; }
+    timer.current = setTimeout(async () => {
+      const n = ++seq.current;
+      setBusy(true); setErr('');
+      try {
+        const { searchBooks } = await import('../lib/bookLookup.js');
+        const r = await searchBooks(text);
+        if (n === seq.current) setRes(r);
+      } catch {
+        if (n === seq.current) { setRes([]); setErr("Couldn't reach the book search – check your connection, or just type the title below."); }
+      } finally { if (n === seq.current) setBusy(false); }
+    }, 450);
+  };
+  return (
+    <div class="book-search">
+      <div class="search-box">
+        <span aria-hidden="true">🔍</span>
+        <input class="input" value={q} placeholder="Search title, author or ISBN" onInput={(e) => { setQ(e.currentTarget.value); run(e.currentTarget.value); }} />
+        {busy && <span class="spinner sm" />}
+      </div>
+      {err && <p class="muted small">{err}</p>}
+      {res && !res.length && !err && !busy && <p class="muted small">Nothing found – type the title yourself below.</p>}
+      {res && res.length > 0 && (
+        <div class="book-results">
+          {res.map((r, i) => (
+            <button type="button" key={i} class="book-result pop-in" style={{ '--d': `${i * 30}ms` }} onClick={() => { haptic('light'); onPick(r); setRes(null); setQ(''); }}>
+              <span class="book-result-cover">{r.cover ? <img src={r.cover} alt="" loading="lazy" referrerpolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : '📖'}</span>
+              <span class="book-result-title">{r.title}</span>
+              <span class="book-result-sub">{[r.author, r.year].filter(Boolean).join(' · ')}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -465,15 +515,19 @@ function BookForm({ initial, close, onSaved }) {
     close();
     onSaved?.(item);
   };
+  const pick = (r) => set({ title: r.title, author: r.author, cover: r.cover || '', isbn: r.isbn || '', year: r.year || '', pages: r.pages || 0 });
   return (
     <div class="form">
+      {!initial && <BookSearch onPick={pick} />}
       <div class="center"><BookCover b={b} size="lg" /></div>
+      {b.cover && <button type="button" class="link small center" onClick={() => set({ cover: '' })}>Use a colour cover instead</button>}
       <Field label="Title"><input class="input" value={b.title} placeholder="e.g. The Very Hungry Caterpillar" onInput={(e) => set({ title: e.currentTarget.value })} /></Field>
       <Field label="Author (optional)"><input class="input" value={b.author} onInput={(e) => set({ author: e.currentTarget.value })} /></Field>
-      <Field label="Cover">
+      {initial && !b.cover && <BookSearch onPick={(r) => set({ cover: r.cover || '', isbn: r.isbn || b.isbn || '', author: b.author || r.author })} initialQ="" />}
+      {!b.cover && <Field label="Cover">
         <div class="chips">{BOOK_EMOJI.map((e) => <button type="button" key={e} class={`chip emoji-chip ${b.emoji === e ? 'on' : ''}`} onClick={() => set({ emoji: e })}>{e}</button>)}</div>
         <div class="swatches">{BOOK_COLOURS.map((c) => <button type="button" key={c} class={`swatch ${b.colour === c ? 'on' : ''}`} onClick={() => set({ colour: c })} aria-label="Colour"><span style={{ '--sw': c }} /></button>)}</div>
-      </Field>
+      </Field>}
       <Toggle label="A favourite ♥" value={b.fav} onChange={(v) => set({ fav: v })} />
       <Btn class="full" onClick={save}>{initial ? 'Save' : 'Add to library'}</Btn>
     </div>
@@ -503,6 +557,7 @@ function BookDetail({ id, close }) {
         <div class="grow">
           <h2 class="book-h">{b.title}</h2>
           {b.author && <p class="muted">{b.author}</p>}
+          {(b.year || b.pages > 0) && <p class="muted small">{[b.year, b.pages > 0 && `${b.pages} pages`].filter(Boolean).join(' · ')}</p>}
           <p class="muted small">{reads.length ? `Read ${reads.length === 1 ? 'once' : `${reads.length} times`} · last ${ago(reads[0].t)}` : 'Not read yet'}</p>
         </div>
       </div>
@@ -651,36 +706,106 @@ function BooksPanel() {
 // ======================================================================
 // Baths
 // ======================================================================
-const BATH_EXTRAS = [
-  { value: 'hair', label: '🧴 Hair wash' }, { value: 'bubbles', label: '🫧 Bubbles' }, { value: 'emollient', label: '💧 Emollient / oil' },
-  { value: 'toys', label: '🦆 Bath toys' }, { value: 'shared', label: '👨‍👧 With a grown-up / sibling' }, { value: 'topntail', label: '🧽 Top & tail only' },
+export const BATH_KINDS = [
+  { value: 'bath', label: '🛁 Bath' }, { value: 'babybath', label: '🍼 Baby bath / tub' }, { value: 'sink', label: '🚰 Sink' },
+  { value: 'shower', label: '🚿 Shower' }, { value: 'topntail', label: '🧽 Top & tail' }, { value: 'swim', label: '🏊 Swim' },
 ];
-const extraLabel = (v) => BATH_EXTRAS.find((x) => x.value === v)?.label.replace(/^\S+ /, '') || v;
+const BATH_PRODUCTS = [
+  { value: 'water', label: '💧 Just water' }, { value: 'bubbles', label: '🫧 Bubbles' }, { value: 'gel', label: '🧴 Special bath gel / wash' },
+  { value: 'oatmeal', label: '🌾 Oatmeal' }, { value: 'emollient', label: '🫙 Emollient / oil' }, { value: 'antiseptic', label: '🩹 Antiseptic (e.g. TCP)' },
+  { value: 'salts', label: '🧂 Bath salts' }, { value: 'bomb', label: '💥 Bath bomb' },
+];
+const BATH_OTHER = [{ value: 'hair', label: '🧴 Hair wash' }, { value: 'toys', label: '🦆 Bath toys' }, { value: 'shared', label: '👨‍👧 With a grown-up / sibling' }];
+export const BATH_MOODS = [
+  { v: 5, e: '🤩', l: 'Loved it' }, { v: 4, e: '😊', l: 'Happy' }, { v: 3, e: '😐', l: 'Fine' }, { v: 2, e: '😟', l: 'Unsure' }, { v: 1, e: '😭', l: 'Hated it' },
+];
+const BATH_ALL = [...BATH_KINDS, ...BATH_PRODUCTS, ...BATH_OTHER];
+const extraLabel = (v) => BATH_ALL.find((x) => x.value === v)?.label.replace(/^\S+ /, '') || v;
+// Older baths kept "topntail" in extras – read it as the kind.
+const bathKind = (b) => b.kind || (b.extras?.includes('topntail') ? 'topntail' : 'bath');
+const kindOfBath = (b) => BATH_KINDS.find((k) => k.value === bathKind(b)) || BATH_KINDS[0];
+const lastBathSetup = () => { const l = getState().baths?.[0]; return l ? { kind: bathKind(l), products: l.products || [], extras: (l.extras || []).filter((x) => x === 'toys') } : {}; };
 
 export function quickBath() {
-  const item = { id: uid(), t: Date.now(), extras: [], note: '' };
+  const item = { id: uid(), t: Date.now(), extras: [], products: [], note: '', ...lastBathSetup() };
   upsert('baths', item, 't');
   haptic('success');
   toast('🛁 Bath logged', 'ok', { label: 'Details', run: () => openBath(item) });
 }
 
-export function openBath(initial = null) {
-  openSheet(({ close }) => <BathForm initial={initial} close={close} />, { title: initial?.note !== undefined && initial?.id ? 'Bath' : 'Bath time 🛁' });
+/** Bath timer: start when they go in, stop when they come out – then say how it went. */
+export function startBath() {
+  if (getState().timers?.bath) return;
+  setState((s) => ({ timers: { ...s.timers, bath: { start: Date.now() } } }));
+  haptic('success');
+  toast('🛁 Bath timer started – never leave them alone in the water');
+}
+export function stopBath() {
+  const t = getState().timers?.bath;
+  if (!t) return;
+  const end = Date.now();
+  setState((st) => ({ timers: { ...st.timers, bath: null } }));
+  haptic('success');
+  const item = { id: uid(), t: t.start, end, extras: [], products: [], note: '', ...lastBathSetup() };
+  upsert('baths', item, 't');
+  openBath(item, true);
 }
 
-function BathForm({ initial, close }) {
-  const [b, setB] = useState(() => initial || { t: Date.now(), extras: [], note: '' });
+export function BathLiveCard() {
+  const s = useStore();
+  const now = useNow(1000);
+  const t = s.timers?.bath;
+  if (!t) return null;
+  const sec = Math.max(0, Math.floor((now - t.start) / 1000));
+  return (
+    <Card class="glow-card bath-live pop-in">
+      <div class="row gap center-v">
+        <span class="bath-live-ico">🛁</span>
+        <div class="grow"><div class="muted small">In the bath</div><b class="big-num">{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</b></div>
+        <Btn onClick={stopBath}>Out ✓</Btn>
+      </div>
+    </Card>
+  );
+}
+
+export function openBath(initial = null, fresh = false) {
+  openSheet(({ close }) => <BathForm initial={initial} fresh={fresh} close={close} />, { title: fresh ? 'How was bath time? 🛁' : initial?.id ? 'Bath' : 'Bath time 🛁' });
+}
+
+function BathForm({ initial, fresh, close }) {
+  const [b, setB] = useState(() => {
+    const base = initial || { t: Date.now(), extras: [], products: [], note: '', ...lastBathSetup() };
+    const ex = base.extras || [];
+    return { ...base, kind: bathKind(base), extras: ex.filter((x) => x !== 'topntail'), products: base.products || [] };
+  });
   const set = (p) => setB((v) => ({ ...v, ...p }));
+  const mins = b.end ? Math.round((b.end - b.t) / MIN) : 0;
   const save = () => {
     upsert('baths', { ...b, id: b.id || uid(), note: b.note?.trim() || '' }, 't');
     haptic('success');
     close();
-    toast(initial?.id ? 'Saved' : '🛁 Bath logged');
+    toast(initial?.id && !fresh ? 'Saved' : `🛁 Bath logged${b.mood ? ` · ${BATH_MOODS.find((m) => m.v === b.mood).e}` : ''}`);
+  };
+  const toggleProduct = (v) => {
+    const p = b.products;
+    set({ products: v === 'water' ? (p.includes('water') ? [] : ['water']) : p.includes(v) ? p.filter((x) => x !== v) : [...p.filter((x) => x !== 'water'), v] });
   };
   return (
     <div class="form">
-      <TimeRow value={b.t} onChange={(v) => set({ t: v })} />
-      <Field label="Anything else? (optional)"><Chips multi options={BATH_EXTRAS} value={b.extras || []} onChange={(v) => set({ extras: v })} /></Field>
+      <Field label="How did they enjoy it?">
+        <div class="bath-moods">{BATH_MOODS.map((m) => <button type="button" key={m.v} class={`bath-mood ${b.mood === m.v ? 'on' : ''}`} onClick={() => { haptic('light'); set({ mood: b.mood === m.v ? 0 : m.v }); }}><span>{m.e}</span><small>{m.l}</small></button>)}</div>
+      </Field>
+      <TimeRow value={b.t} onChange={(v) => set({ t: v, end: b.end ? v + (b.end - b.t) : b.end })} />
+      <Field label="How long?">
+        <div class="chips">{[5, 10, 15, 20, 30].map((m) => <button type="button" key={m} class={`chip ${mins === m ? 'on' : ''}`} onClick={() => set({ end: mins === m ? undefined : b.t + m * MIN })}>{m} min</button>)}
+          {mins > 0 && ![5, 10, 15, 20, 30].includes(mins) && <span class="chip on">{mins} min</span>}</div>
+      </Field>
+      <Field label="Type"><Chips options={BATH_KINDS} value={b.kind} onChange={(v) => set({ kind: v })} /></Field>
+      <Field label="In the water">
+        <div class="chips">{BATH_PRODUCTS.map((x) => <button type="button" key={x.value} class={`chip ${b.products.includes(x.value) ? 'on' : ''}`} onClick={() => toggleProduct(x.value)}>{x.label}</button>)}</div>
+        {b.products.includes('antiseptic') && <p class="muted small">Antiseptics like TCP aren't meant for babies' baths unless a doctor or pharmacist has said so – they can irritate young skin.</p>}
+      </Field>
+      <Field label="Also"><Chips multi options={BATH_OTHER} value={b.extras} onChange={(v) => set({ extras: v })} /></Field>
       <Field label="Note (optional)"><input class="input" value={b.note} placeholder="Loved splashing!" onInput={(e) => set({ note: e.currentTarget.value })} /></Field>
       <div class="row gap">
         {initial?.id && <Btn kind="danger" onClick={() => confirmDelete('Delete this bath?', () => { remove('baths', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
@@ -688,6 +813,19 @@ function BathForm({ initial, close }) {
       </div>
     </div>
   );
+}
+
+/** "Happiest with bubbles and toys" – what the best-rated baths have in common. */
+function bathFavourite(list) {
+  const rated = list.filter((b) => b.mood);
+  if (rated.length < 4) return '';
+  const avg = (arr) => arr.reduce((a, b) => a + b.mood, 0) / arr.length;
+  const base = avg(rated);
+  const keys = [...new Set(rated.flatMap((b) => [...(b.products || []), ...(b.extras || [])]))].filter((k) => k !== 'water' && k !== 'hair');
+  const good = keys.map((k) => { const w = rated.filter((b) => (b.products || []).includes(k) || (b.extras || []).includes(k)); return [k, w.length >= 2 ? avg(w) - base : 0]; })
+    .filter(([, d]) => d >= 0.4).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => extraLabel(k).toLowerCase());
+  const name = getState().baby.name || 'They';
+  return good.length ? `✨ ${name} enjoys baths most with ${good.join(' and ')}` : `Average bath mood: ${BATH_MOODS.find((m) => m.v === Math.round(base)).e}`;
 }
 
 function BathPanel() {
@@ -703,17 +841,21 @@ function BathPanel() {
   const perWeek = list.length >= 2 ? month.length / span : 0;
   const series = lastDays().map((d) => ({ label: d.label, values: [list.filter((b) => b.t >= d.start && b.t < d.start + DAY).length] }));
   const m = ageInMonths(s.baby.birth);
+  const fav = bathFavourite(list.slice(0, 40));
   return (
     <Board id="act-baths" title="Baths">
+      <BathLiveCard key="live" />
       <Card key="card" class="glow-card">
         <div class="stats-grid">
           <Stat label="last bath" value={last ? since(last.t) : '—'} sub={last ? fmtTime(last.t) : ''} />
           <Stat label="hair wash" value={lastHair ? since(lastHair.t) : '—'} />
           <Stat label="per week" value={perWeek ? perWeek.toFixed(1) : '—'} sub={perWeek ? 'recently' : 'log a few first'} />
         </div>
+        {fav && <p class="muted small bath-fav">{fav}</p>}
         <div class="row gap" style={{ marginTop: '12px' }}>
-          <Btn class="grow" onClick={quickBath}>🛁 Bath now</Btn>
-          <Btn kind="secondary" onClick={() => openBath()}>＋ Add</Btn>
+          {s.timers?.bath ? <Btn class="grow" onClick={stopBath}>✓ Out of the bath</Btn> : <Btn class="grow" onClick={startBath}>⏱️ Start bath timer</Btn>}
+          <Btn kind="secondary" onClick={quickBath}>🛁 Log</Btn>
+          <Btn kind="secondary" onClick={() => openBath()}>＋</Btn>
         </div>
       </Card>
       <Card key="card-2">
@@ -735,8 +877,8 @@ function BathPanel() {
           <SectionTitle>{fmtDay(g.day)}</SectionTitle>
           {g.items.map((b, i) => (
             <button type="button" key={b.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openBath(b)}>
-              <span class="row-ico">🛁</span>
-              <span class="row-main"><span class="row-title">{b.extras?.includes('topntail') ? 'Top & tail' : 'Bath'}</span><span class="row-sub">{[...(b.extras || []).filter((x) => x !== 'topntail').map(extraLabel), b.note].filter(Boolean).join(' · ') || '—'}</span></span>
+              <span class="row-ico">{BATH_MOODS.find((x) => x.v === b.mood)?.e || kindOfBath(b).label.split(' ')[0]}</span>
+              <span class="row-main"><span class="row-title">{kindOfBath(b).label.replace(/^\S+ /, '')}{b.end ? ` · ${Math.round((b.end - b.t) / MIN)} min` : ''}</span><span class="row-sub">{[...(b.products || []).map(extraLabel), ...(b.extras || []).filter((x) => x !== 'topntail').map(extraLabel), b.note].filter(Boolean).join(' · ') || '—'}</span></span>
               <RowTime x={b}>{fmtTime(b.t)}</RowTime>
             </button>
           ))}
@@ -749,16 +891,26 @@ function BathPanel() {
 // ======================================================================
 // Page
 // ======================================================================
-export function ActivitiesScreen() {
+export function ActivitiesScreen({ only }) {
   const s = useStore();
-  const on = FEATURES.filter((f) => !f.page && featureOn(s, f.id));
+  const on = FEATURES.filter((f) => !f.page && featureOn(s, f.id) && (!only || f.id === only));
   const [tab, setTab] = useState(on[0]?.id);
   const cur = on.some((f) => f.id === tab) ? tab : on[0]?.id;
+  const title = only ? (FEATURES.find((f) => f.id === only)?.tab || FEATURES.find((f) => f.id === only)?.label) : 'Everyday';
   return (
     <div class="screen">
-      <header class="screen-head"><h1>Activities</h1><ChildChip /></header>
-      {!on.length && <Empty icon="🧸" text="Play, books, screen time and baths are switched off. Turn them on in Settings → Trackers." />}
-      {on.length > 1 && <Segmented options={on.map((f) => ({ value: f.id, label: `${f.emoji} ${on.length > 3 ? f.tab || f.label : f.label}` }))} value={cur} onChange={setTab} />}
+      <header class="screen-head"><h1>{title}</h1><ChildChip /></header>
+      {!on.length && <Empty icon="🧸" text="This is switched off. Add it again in More → Customise categories." />}
+      {on.length > 1 && (
+        <div class="scroll-tabs" role="tablist">
+          {on.map((f) => (
+            <button type="button" role="tab" key={f.id} class={`chip ${cur === f.id ? 'on' : ''}`} aria-selected={cur === f.id}
+              onClick={(e) => { haptic('light'); setTab(f.id); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }}>
+              {f.emoji} {f.tab || f.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div class="tab-body" key={cur}>
         {cur === 'play' && <PlayPanel />}
         {cur === 'books' && <BooksPanel />}
@@ -768,6 +920,11 @@ export function ActivitiesScreen() {
     </div>
   );
 }
+
+export const PlayScreen = () => <ActivitiesScreen only="play" />;
+export const BooksScreen = () => <ActivitiesScreen only="books" />;
+export const TvScreen = () => <ActivitiesScreen only="tv" />;
+export const BathsScreen = () => <ActivitiesScreen only="baths" />;
 
 /** Settings / onboarding picker. */
 export function FeaturePicker({ compact }) {

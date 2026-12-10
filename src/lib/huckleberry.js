@@ -1,4 +1,5 @@
-// Tolerant importer for Huckleberry CSV exports (and similar baby-tracker CSVs).
+// Tolerant importer for Huckleberry CSV exports and other baby-tracker CSVs (Baby Tracker, Glow, Baby Connect,
+// Nara, Baby Daybook, Hatch, Sprout, or a home-made spreadsheet).
 // Huckleberry's columns vary between versions, so we look at the header names
 // loosely and scan every text cell for amounts, durations, sides and nappy types.
 import { uid } from './store.js';
@@ -29,7 +30,7 @@ export function parseCsv(text) {
   return rows;
 }
 
-export function parseDate(v) {
+export function parseDate(v, dayFirst = null) {
   if (!v) return null;
   v = String(v).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(v)) { const t = Date.parse(v.replace(' ', 'T')); if (!isNaN(t)) return t; }
@@ -39,7 +40,7 @@ export function parseDate(v) {
     a = +a; b = +b; y = +y; if (y < 100) y += 2000;
     // Huckleberry is US-first (M/D/Y). If the first number can't be a month, it's D/M/Y.
     let mon = a, day = b;
-    if (a > 12) { day = a; mon = b; }
+    if (a > 12 || (dayFirst && b <= 12)) { day = a; mon = b; }
     let h = +hh;
     if (ap) { ap = ap.toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; }
     return new Date(y, mon - 1, day, h, +mm, +ss).getTime();
@@ -122,42 +123,67 @@ export function knownMed(raw) {
 
 const pick = (header, ...names) => header.findIndex((h) => names.some((n) => h === n || h.includes(n)));
 
-export function mapHuckleberry(text) {
+/** Day/month order for a column of dates: true = D/M/Y, false = M/D/Y, null = can't tell (assume M/D). */
+export function guessDayFirst(values) {
+  let dm = 0, md = 0;
+  values.forEach((v) => {
+    const m = String(v || '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}/);
+    if (!m) return;
+    if (+m[1] > 12) dm++;
+    else if (+m[2] > 12) md++;
+  });
+  return dm > md ? true : md > dm ? false : null;
+}
+
+/**
+ * opts.source – app it came from (stored on each entry); opts.hint – the file's name, for apps that
+ * export one CSV per kind of entry (Nursing.csv, Diaper.csv…) with no "type" column.
+ */
+export function mapHuckleberry(text, opts = {}) {
+  const src = opts.source || 'huckleberry';
   const rows = parseCsv(text);
   if (rows.length < 2) throw new Error('That file looks empty.');
   const header = rows[0].map((h) => h.trim().toLowerCase());
-  const iType = pick(header, 'type', 'activity', 'event');
-  const iStart = pick(header, 'start', 'time', 'date');
-  const iEnd = pick(header, 'end');
-  const iDur = pick(header, 'duration', 'length');
-  const iNote = pick(header, 'note', 'comment');
-  if (iType < 0 || iStart < 0) throw new Error('Couldn\'t find "Type" and "Start" columns – is this a Huckleberry CSV export?');
+  const hint = (opts.hint || '').toLowerCase().replace(/\.[a-z]+$/, '');
+  let iType = pick(header, 'type', 'activity', 'event', 'category', 'record');
+  let iStart = pick(header, 'start', 'begin', 'time', 'date');
+  // separate "Date" and "Time" columns
+  const iD = header.indexOf('date'), iT = header.findIndex((h) => h === 'time' || h === 'start time');
+  const both = iD >= 0 && iT >= 0 && iD !== iT;
+  if (both) iStart = iD;
+  const iEnd = pick(header, 'end', 'finish', 'stop');
+  const iDur = pick(header, 'duration', 'length', 'minutes');
+  const iNote = pick(header, 'note', 'comment', 'memo');
+  if (iStart < 0) throw new Error('Couldn\'t find a date or start time column in that file.');
+  if (iType < 0 && !hint) throw new Error('Couldn\'t tell what kind of entries these are – there\'s no "Type" column. Rename the file after what\'s in it (e.g. feeds.csv, sleep.csv) and try again.');
+  const dayFirst = opts.dayFirst ?? guessDayFirst(rows.slice(1).map((r) => r[iStart]));
+  const when = (r, i) => parseDate(both && i === iD ? `${r[iD]} ${r[iT]}` : r[i], dayFirst);
 
   const out = { feeds: [], sleeps: [], nappies: [], growth: [], readings: [], doses: [], medNames: {}, medMeta: {}, skipped: 0, zeroFeeds: 0 };
   rows.slice(1).forEach((r) => {
-    const type = (r[iType] || '').trim().toLowerCase();
-    const start = parseDate(r[iStart]);
+    const type = `${iType >= 0 ? (r[iType] || '').trim().toLowerCase() : ''} ${iType < 0 ? hint : ''}`.trim();
+    const start = when(r, iStart);
     if (!start) { out.skipped++; return; }
-    let end = iEnd >= 0 ? parseDate(r[iEnd]) : null;
+    let end = iEnd >= 0 ? parseDate(r[iEnd], dayFirst) : null;
     const dur = iDur >= 0 ? parseDurMin(r[iDur]) : null;
     if (!end && dur) end = start + dur * 60e3;
     const note = iNote >= 0 ? (r[iNote] || '').trim() : '';
-    const rest = r.filter((_, i) => ![iType, iStart, iEnd, iNote].includes(i) && !(i === iDur && dur)).join(' | ');
+    const rest = r.filter((_, i) => ![iType, iStart, iEnd, iNote, both ? iT : -9].includes(i) && !(i === iDur && dur)).join(' | ');
     const all = `${rest} ${note}`;
     const low = all.toLowerCase();
-    const base = { id: uid(), start, note, imported: 'huckleberry' };
+    const base = { id: uid(), start, note, imported: src };
 
-    if (/sleep|nap/.test(type)) {
+    if (/sleep|nap\b/.test(type)) {
       const h = new Date(start).getHours();
       const long = end && end - start > 4 * 3600e3;
-      out.sleeps.push({ id: uid(), start, end: end || start + 30 * 60e3, kind: long || h >= 19 || h < 5 ? 'night' : 'nap', note, imported: 'huckleberry' });
-    } else if (/pump/.test(type)) {
+      out.sleeps.push({ id: uid(), start, end: end || start + 30 * 60e3, kind: long || h >= 19 || h < 5 ? 'night' : 'nap', note, imported: src });
+    } else if (/pump|express/.test(type)) {
       const amt = amountMl(all) || 0;
       out.feeds.push({ ...base, type: 'pump', amount: amt, amountL: Math.round(amt / 2), amountR: amt - Math.round(amt / 2), end: end || start + 15 * 60e3, pumpMin: end ? Math.round((end - start) / 60e3) : 15 });
     } else if (/solid|food|meal/.test(type)) {
       const foods = rest.split(/[|,;]/).map((x) => x.trim()).filter((x) => x && !/^\d/.test(x) && x.length < 40);
       out.feeds.push({ ...base, type: 'solids', items: [], food: foods.length ? foods : ['Food'] });
-    } else if (/feed|bottle|nurs|breast/.test(type)) {
+    } else if (/feed|bottle|nurs|breast|formula|milk/.test(type)) {
       const amt = amountMl(rest) ?? amountMl(note);
       if (amt === 0) { out.zeroFeeds++; return; }
       const isBottle = /bottle|formula/.test(type + low) || (amt && !/breast\b(?! milk)|nurs/.test(type));
@@ -173,7 +199,7 @@ export function mapHuckleberry(text) {
         const durL = Math.round(L * 60), durR = Math.round(R * 60);
         out.feeds.push({ ...base, type: 'breast', durL, durR, end: end || start + (durL + durR) * 1000, lastSide: durR && !/left$/.test(low) ? 'R' : 'L' });
       }
-    } else if (/diaper|nappy|potty/.test(type)) {
+    } else if (/diaper|nappy|nappies|potty|pee|poo|toilet/.test(type)) {
       const wet = /pee|wet|urine/.test(low), dirty = /poo|dirty|bm|stool/.test(low) || /both|mixed/.test(low);
       const kind = /both|mixed/.test(low) || (wet && dirty) ? 'mixed' : dirty ? 'dirty' : /dry/.test(low) ? 'dry' : 'wet';
       const colMap = [['yellow', 'yellow'], ['mustard', 'mustard'], ['green', 'green'], ['brown', 'brown'], ['black', 'black'], ['red', 'red'], ['white', 'white'], ['orange', 'orange']];
@@ -185,19 +211,19 @@ export function mapHuckleberry(text) {
       const amount = kind === 'dirty' || kind === 'mixed' ? (/blowout/.test(low) ? 'blowout' : pooSz || 'medium') : null;
       const CONS = [[/watery|diarr/, 'Watery'], [/loose|runny/, 'Runny'], [/seedy/, 'Seedy'], [/mucous|mucus/, 'Mucousy'], [/frothy/, 'Frothy'], [/pellet|hard/, 'Hard pellets'], [/formed|solid/, 'Formed'], [/mushy/, 'Mushy'], [/soft|pasty/, 'Soft / pasty']];
       const consistency = kind === 'wet' || kind === 'dry' ? null : CONS.find(([re]) => re.test(low))?.[1] || null;
-      out.nappies.push({ id: uid(), t: start, kind, wet: wetAmt, amount, colour: kind === 'wet' ? null : colour, consistency, bypass: /leak|blowout|bypass/.test(low), note, imported: 'huckleberry' });
+      out.nappies.push({ id: uid(), t: start, kind, wet: wetAmt, amount, colour: kind === 'wet' ? null : colour, consistency, bypass: /leak|blowout|bypass/.test(low), note, imported: src });
     } else if (/growth|weight|height|length|head/.test(type)) {
       const kg = (() => { const m = all.match(/(\d+(?:\.\d+)?)\s*kg/i); if (m) return +m[1]; const lb = all.match(/(\d+(?:\.\d+)?)\s*lb/i), oz = all.match(/(\d+(?:\.\d+)?)\s*oz/i); return lb ? +(+lb[1] * 0.4536 + (oz ? +oz[1] * 0.02835 : 0)).toFixed(2) : null; })();
       const cms = [...all.matchAll(/(\d+(?:\.\d+)?)\s*(cm|in)\b/gi)].map((m) => (m[2].toLowerCase() === 'in' ? +(+m[1] * 2.54).toFixed(1) : +m[1]));
       const head = /head/.test(low) ? cms.pop() : null;
-      out.growth.push({ id: uid(), t: start, weight: kg, length: cms[0] || null, head: head || null, note, imported: 'huckleberry' });
+      out.growth.push({ id: uid(), t: start, weight: kg, length: cms[0] || null, head: head || null, note, imported: src });
     } else if (/temp/.test(type)) {
       const m = all.match(/(\d{2,3}(?:\.\d+)?)\s*°?\s*([cf])?/i);
       if (m) {
         let c = +m[1]; if ((m[2] || '').toLowerCase() === 'f' || c > 50) c = (c - 32) * 5 / 9;
-        out.readings.push({ id: uid(), t: start, temp: +c.toFixed(2), severity: c >= 38 ? 3 : 1, symptoms: [], note, illnessId: null, imported: 'huckleberry' });
+        out.readings.push({ id: uid(), t: start, temp: +c.toFixed(2), severity: c >= 38 ? 3 : 1, symptoms: [], note, illnessId: null, imported: src });
       } else out.skipped++;
-    } else if (/med/.test(type)) {
+    } else if (/med|dose|vitamin/.test(type)) {
       const raw = (rest.split('|').map((x) => x.trim()).find((x) => x && !/^\d/.test(x)) || 'Medicine').slice(0, 40);
       const known = knownMed(raw);
       const name = known ? known.name : raw.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -207,7 +233,7 @@ export function mapHuckleberry(text) {
       meta.spellings.add(raw);
       const dd = new Date(start); meta.times.push(dd.getHours() * 60 + dd.getMinutes());
       if (start > meta.last && dm) { meta.last = start; meta.lastDose = dm[1]; }
-      out.doses.push({ id: uid(), medName: name, t: start, dose: dm ? dm[1] : '', unit: dm ? dm[2].toLowerCase() : 'ml', note, imported: 'huckleberry' });
+      out.doses.push({ id: uid(), medName: name, t: start, dose: dm ? dm[1] : '', unit: dm ? dm[2].toLowerCase() : 'ml', note, imported: src });
     } else out.skipped++;
   });
   return out;

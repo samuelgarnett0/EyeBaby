@@ -3,7 +3,7 @@ import { useStore, getState, setState, childList, exportJSON, importJSON, parseB
 import { buildMedical, buildCarer, buildFull, buildCsv, toPdf, childData } from '../lib/reports.js';
 import { mapHuckleberry, knownMed } from '../lib/huckleberry.js';
 import { allFoods, findFood, newFoodId } from '../lib/foods.js';
-import { shareOrDownload, shareText, haptic } from '../lib/native.js';
+import { shareOrDownload, shareText, haptic, scheduleReminder, cancelReminder } from '../lib/native.js';
 import { isPro } from '../lib/pro.js';
 import { ProPill, openPro } from '../ui/pro.jsx';
 import { todayIso, fmtTime, fmtVol, fmtDur } from '../lib/format.js';
@@ -119,19 +119,55 @@ function ExportSheet({ close }) {
       </Card>
 
       <Card class="export-card">
-        <div class="export-head"><span class="export-ico">💾</span><div><b>Backup & restore</b><div class="muted small">A complete copy of all children, medicines and settings. Use it to move to a new phone.</div></div></div>
-        <div class="grid2">
-          <Btn kind="secondary" onClick={() => run('bak', () => shareOrDownload(`everycoo-backup-${todayIso()}.json`, exportJSON(), 'EveryCoo backup'))}>Export backup</Btn>
-          <Btn kind="secondary" onClick={() => pickFile('application/json,.json', (text) => openRestore(text))}>Restore backup</Btn>
-        </div>
+        <div class="export-head"><span class="export-ico">💾</span><div><b>Backup & restore</b><div class="muted small">Now in Settings → Backup & restore.</div></div></div>
+        <Btn kind="secondary" class="full" onClick={() => import('./Settings.jsx').then((m) => m.openBackup())}>Open Backup & restore</Btn>
       </Card>
 
-      <Card class="export-card">
-        <div class="export-head"><span class="export-ico">🫐</span><div><b>Moving from Huckleberry?</b><div class="muted small">In Huckleberry, export your data as a CSV (Settings → Export data), then pick the file here. Feeds, sleep, nappies, pumping, solids, growth, temperatures and medicine are brought across.</div></div></div>
-        <Btn class="full" kind="secondary" onClick={() => pickFile('.csv,text/csv,text/plain', (text) => openHuckPreview(text))}>Import Huckleberry CSV</Btn>
-      </Card>
+      <ImportCard />
     </div>
   );
+}
+
+/** Backup & restore: its own place under Settings. */
+export function BackupPanel() {
+  const s = useStore();
+  const last = s.settings.lastBackup;
+  const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+  const backup = async () => {
+    try {
+      await shareOrDownload(`everycoo-backup-${todayIso()}.json`, exportJSON(), 'EveryCoo backup');
+      setState((st) => ({ settings: { ...st.settings, lastBackup: Date.now() } }));
+      haptic('success');
+      if (getState().settings.backupNudge) planBackupNudge();
+    } catch (e) { toast(`Backup failed: ${e.message}`, 'warn'); }
+  };
+  const nudge = (on) => {
+    setState((st) => ({ settings: { ...st.settings, backupNudge: on } }));
+    if (on) planBackupNudge(); else cancelReminder('backup-nudge');
+  };
+  return (
+    <div class="form">
+      <Card class={`backup-card ${days == null || days > 30 ? 'stale' : ''}`}>
+        <div class="export-head"><span class="export-ico">💾</span><div>
+          <b>{last ? `Last backed up ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}` : 'Not backed up yet'}</b>
+          <div class="muted small">A complete copy of all children, entries, medicines and settings. Save it to Google Drive, email it to yourself, or keep it on a computer – then restore it on a new phone.</div>
+        </div></div>
+        <Btn class="full" onClick={backup}>💾 Back up now</Btn>
+        <Btn kind="secondary" class="full" onClick={() => pickFile('application/json,.json,.everycoo', (text) => openRestore(text))}>Restore from a backup</Btn>
+      </Card>
+      <Card>
+        <Toggle value={!!s.settings.backupNudge} onChange={nudge} label="Remind me to back up" sub="Once a month, if you haven't made a backup since." />
+      </Card>
+      <p class="muted small center">Partner sync keeps two phones in step, but it isn't a backup – keep a copy somewhere safe.</p>
+    </div>
+  );
+}
+
+function planBackupNudge() {
+  const last = getState().settings.lastBackup || Date.now();
+  const at = Math.max(Date.now() + 864e5, last + 30 * 864e5);
+  const d = new Date(at); d.setHours(19, 0, 0, 0);
+  scheduleReminder('backup-nudge', d.getTime(), '💾 Time for a backup?', "It's been a month – a quick backup keeps your baby's records safe if anything happens to this phone.");
 }
 
 /** Restoring a backup: merge it in (keeps this phone's entries, asks about possible repeats) or replace. */
@@ -150,6 +186,43 @@ function openRestore(text) {
   ), { title: 'Restore backup' });
 }
 
+export const IMPORT_APPS = [
+  { id: 'huckleberry', name: 'Huckleberry', ico: '🫐', how: 'In Huckleberry, export your data as a CSV (Settings → Export data), then pick the file here.' },
+  { id: 'babytracker', name: 'Baby Tracker', ico: '🍼', how: 'Baby Tracker exports one CSV per kind of entry (nursing, formula, diaper, sleep…). Unzip the export if needed and pick all the CSV files at once.' },
+  { id: 'glow', name: 'Glow Baby', ico: '✨', how: 'Export your logs as a CSV from the app\'s settings, then pick the file here.' },
+  { id: 'babyconnect', name: 'Baby Connect', ico: '🔗', how: 'Export your entries as a CSV (Baby Connect\'s website can do this too), then pick the file here.' },
+  { id: 'nara', name: 'Nara Baby', ico: '🌿', how: 'Export your data as a CSV from the app\'s settings, then pick the file here.' },
+  { id: 'daybook', name: 'Baby Daybook', ico: '📘', how: 'Export your data as a CSV spreadsheet, then pick the file here.' },
+  { id: 'hatch', name: 'Hatch Baby', ico: '🐣', how: 'Export your logs as a CSV, then pick the file here.' },
+  { id: 'sprout', name: 'Sprout Baby', ico: '🌱', how: 'Export your records as a CSV, then pick the file here.' },
+  { id: 'csv', name: 'Another app or a spreadsheet', ico: '📄', how: 'Any CSV with a date/time column and a column saying what each row is (feed, bottle, sleep, nappy, pump, solids, weight, temperature, medicine). If each file holds one kind, name it after that (e.g. sleep.csv) and pick them all together.' },
+];
+
+/** Bring history across from another baby app. */
+export function ImportCard() {
+  const [app, setApp] = useState(null);
+  const a = IMPORT_APPS.find((x) => x.id === app);
+  return (
+    <Card class="export-card">
+      <div class="export-head"><span class="export-ico">📥</span><div><b>Moving from another app?</b><div class="muted small">Bring your history with you: feeds, sleep, nappies, pumping, solids, growth, temperatures and medicine. Pick the app you used:</div></div></div>
+      <div class="chips">{IMPORT_APPS.map((x) => <button type="button" key={x.id} class={`chip ${app === x.id ? 'on' : ''}`} onClick={() => setApp(app === x.id ? null : x.id)}>{x.ico} {x.name}</button>)}</div>
+      {a && <p class="muted small">{a.how}</p>}
+      {a && <Btn class="full" kind="secondary" onClick={() => pickFiles('.csv,text/csv,text/plain', (files) => openImportPreview(files, a))}>Choose CSV file{a.id === 'babytracker' || a.id === 'csv' ? 's' : ''}</Btn>}
+    </Card>
+  );
+}
+
+function pickFiles(accept, onFiles) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = accept; inp.multiple = true;
+  inp.onchange = async () => {
+    const fs = [...(inp.files || [])];
+    if (!fs.length) return;
+    try { onFiles(await Promise.all(fs.map(async (f) => ({ name: f.name, text: await f.text() })))); } catch (e) { toast(e.message, 'warn'); }
+  };
+  inp.click();
+}
+
 function pickFile(accept, onText) {
   const inp = document.createElement('input');
   inp.type = 'file'; inp.accept = accept;
@@ -161,10 +234,27 @@ function pickFile(accept, onText) {
   inp.click();
 }
 
-function openHuckPreview(text) {
-  let data;
-  try { data = mapHuckleberry(text); } catch (e) { toast(e.message, 'warn'); return; }
-  openSheet(({ close }) => <HuckPreview data={data} close={close} />, { title: 'Import from Huckleberry' });
+function openImportPreview(files, app) {
+  const data = { feeds: [], sleeps: [], nappies: [], growth: [], readings: [], doses: [], medNames: {}, medMeta: {}, skipped: 0, zeroFeeds: 0, app };
+  const errors = [];
+  files.forEach((f) => {
+    try {
+      const d = mapHuckleberry(f.text, { source: app.id, hint: files.length > 1 || app.id !== 'huckleberry' ? f.name : '' });
+      ['feeds', 'sleeps', 'nappies', 'growth', 'readings', 'doses'].forEach((k) => data[k].push(...d[k]));
+      Object.assign(data.medNames, d.medNames);
+      Object.entries(d.medMeta).forEach(([k, m]) => {
+        const cur = data.medMeta[k];
+        if (!cur) { data.medMeta[k] = m; return; }
+        m.spellings.forEach((x) => cur.spellings.add(x));
+        cur.times.push(...m.times);
+        if (m.last > cur.last) { cur.last = m.last; cur.lastDose = m.lastDose; }
+      });
+      data.skipped += d.skipped; data.zeroFeeds += d.zeroFeeds;
+    } catch (e) { errors.push(`${f.name}: ${e.message}`); }
+  });
+  if (errors.length === files.length) { toast(errors[0], 'warn'); return; }
+  if (errors.length) toast(`Skipped ${errors.length} file${errors.length === 1 ? '' : 's'}: ${errors[0]}`, 'warn');
+  openSheet(({ close }) => <HuckPreview data={data} close={close} />, { title: `Import from ${app.id === 'csv' ? 'a spreadsheet' : app.name}` });
 }
 
 const near = (a, b) => Math.abs(a - b) < 90e3;
@@ -219,7 +309,7 @@ function HuckPreview({ data, close }) {
         forChildren: meta.mine ? [id] : [],
         color: MED_COLORS[meds.length % MED_COLORS.length], photo: null,
         stock: { track: false, size: 100, remaining: 100, lowAt: 3, lowBy: 'doses', openedAt: null, expiryDays: 0 },
-        notes: `Imported from Huckleberry${meta.spellings?.size > 1 ? ` (logged there as ${[...meta.spellings].map((x) => x.trim()).join(' / ')})` : ''} – check the dose and timing rules.`,
+        notes: `Imported from ${data.app?.name || 'another app'}${meta.spellings?.size > 1 ? ` (logged there as ${[...meta.spellings].map((x) => x.trim()).join(' / ')})` : ''} – check the dose and timing rules.`,
       };
       meds.push(nm2); medId[low] = nm2.id; created.push(nm2);
     });
@@ -281,11 +371,11 @@ function HuckPreview({ data, close }) {
           </Field>
           {bottleOnly && <Toggle value={tidyQuick} onChange={setTidyQuick} label="Bottle-fed: hide Breastfeed & Pump buttons" sub="Only on this child's home screen. You can add them back any time." />}
           {target === '__new' && <Field label="Name"><input class="input" value={newName} onInput={(e) => setNewName(e.currentTarget.value)} placeholder="Child's name" /></Field>}
-          <p class="muted small">Huckleberry's export format isn't published, so EveryCoo reads it as best it can. Please give the imported entries a quick check – anything odd can be edited or deleted.</p>
+          <p class="muted small">Other apps don't publish their export formats, so EveryCoo reads them as best it can. Please give the imported entries a quick check – anything odd can be edited or deleted.</p>
           <Btn class="full" onClick={go}>Import {total} entries</Btn>
         </>
       ) : (
-        <p class="muted">Nothing recognisable was found in that file ({data.skipped} rows skipped). Make sure it's the CSV export from Huckleberry.</p>
+        <p class="muted">Nothing recognisable was found in that file ({data.skipped} rows skipped). Make sure it's the CSV export from {data.app?.name || 'your old app'}.</p>
       )}
     </div>
   );

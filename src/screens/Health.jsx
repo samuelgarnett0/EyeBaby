@@ -16,6 +16,7 @@ import {
 import { Icon } from '../ui/icons.jsx';
 import { AppointmentsPanel } from './Appointments.jsx';
 import { RowTime } from '../ui/who.jsx';
+import { VaccinesPanel } from './Vaccines.jsx';
 
 export { openDose, openMedEditor, MedCard } from './Meds.jsx';
 
@@ -219,16 +220,24 @@ function Illness() {
   );
 }
 
+const HEALTH_TABS = [{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'vax', label: 'Vaccines', icon: '💉' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'appts', label: 'Appointments', icon: '🩺' }];
+
 export function HealthScreen() {
   const [tab, setTab] = useState(() => window.__healthTab || 'meds');
   const go = (t) => { window.__healthTab = t; setTab(t); };
+  const cur = HEALTH_TABS.some((t) => t.value === tab) ? tab : 'meds';
   return (
     <div class="screen">
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
       <SymptomHelperCard />
-      <Segmented options={[{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'appts', label: 'Appts', icon: '🩺' }]} value={['meds', 'sick', 'ill', 'appts'].includes(tab) ? tab : 'meds'} onChange={go} />
-      <div class="tab-body" key={tab}>{tab === 'sick' ? <SickPanel /> : tab === 'ill' ? <Illness /> : tab === 'appts' ? <AppointmentsPanel /> : <Meds />}</div>
+      <div class="scroll-tabs" role="tablist">
+        {HEALTH_TABS.map((t) => (
+          <button type="button" role="tab" key={t.value} class={`chip ${cur === t.value ? 'on' : ''}`} aria-selected={cur === t.value}
+            onClick={(e) => { haptic('light'); go(t.value); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }}>{t.icon} {t.label}</button>
+        ))}
+      </div>
+      <div class="tab-body" key={cur}>{cur === 'sick' ? <SickPanel /> : cur === 'ill' ? <Illness /> : cur === 'appts' ? <AppointmentsPanel /> : cur === 'vax' ? <VaccinesPanel /> : <Meds />}</div>
       <div class="jump-row">
         <button type="button" class="jump glass" onClick={() => navigate('allergy')}><span>🛡️</span><span class="row-main"><b>Allergies</b><small>& milk ladder</small></span><Icon name="chevron" size={16} /></button>
         <button type="button" class="jump glass" onClick={() => navigate('growth')}><span>📏</span><span class="row-main"><b>Growth</b><small>weight & centiles</small></span><Icon name="chevron" size={16} /></button>

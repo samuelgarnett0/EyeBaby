@@ -1,5 +1,5 @@
 import { openSymptomHelper } from './SymptomHelper.jsx';
-import { anyFeature, featureOn } from './Activities.jsx';
+import { anyFeature, featureOn, setFeature, FEATURES } from './Activities.jsx';
 import { openChangelog } from './Changelog.jsx';
 import { openFamily } from './Family.jsx';
 import { VERSION } from '../lib/changelog.js';
@@ -13,7 +13,7 @@ import { updatesSupported } from '../lib/updater.js';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { isPro, PRO_PRICE } from '../lib/pro.js';
-import { openSettings, openCustomise, TrackersHero } from './Settings.jsx';
+import { openSettings, openCustomise, openTrackers } from './Settings.jsx';
 import { openExport } from './Export.jsx';
 import { openInvite } from './Invite.jsx';
 import { GrowthPanel } from './Growth.jsx';
@@ -28,13 +28,17 @@ export const PAGES = [
   { id: 'allergy', label: 'Allergy', icon: 'shield', emoji: '🛡️', desc: 'Allergies & the milk ladder' },
   { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles' },
   { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
-  { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books, screen time & baths', when: (s) => anyFeature(s) },
   { id: 'progress', label: 'Progress', icon: 'chart', emoji: '📈', desc: 'Every chart in one place: how far they\'ve come' },
-  { id: 'school', label: 'School', icon: 'school', emoji: '🎒', desc: 'Days & times, holidays, days off and the bag checklist', when: (s) => featureOn(s, 'school') },
-  { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', when: (s) => featureOn(s, 'occasions') },
+  { id: 'activities', label: 'Everyday', icon: 'sun', emoji: '🌈', desc: 'Play, books, screen time & baths together, one tab each', when: (s) => anyFeature(s) },
+  { id: 'play', label: 'Play', icon: 'blocks', emoji: '🧸', desc: 'Play & tummy time, with ideas', feature: 'play', when: (s) => featureOn(s, 'play') },
+  { id: 'books', label: 'Books', icon: 'book', emoji: '📚', desc: 'Their library and every story read', feature: 'books', when: (s) => featureOn(s, 'books') },
+  { id: 'tv', label: 'Screens', icon: 'play', emoji: '📺', desc: 'Screen time, with gentle nudges', feature: 'tv', when: (s) => featureOn(s, 'tv') },
+  { id: 'baths', label: 'Baths', icon: 'drop', emoji: '🛁', desc: 'Bath times, what went in and how they liked it', feature: 'baths', when: (s) => featureOn(s, 'baths') },
+  { id: 'school', label: 'School', icon: 'school', emoji: '🎒', desc: 'Days & times, holidays, days off and the bag checklist', feature: 'school', when: (s) => featureOn(s, 'school') },
+  { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', feature: 'occasions', when: (s) => featureOn(s, 'occasions') },
 ];
 /** Pages that are switched on (Activities only shows when a tracker is enabled). */
-export const visiblePages = (s) => PAGES.filter((p) => !p.when || p.when(s));
+export const visiblePages = (s) => PAGES.filter((p) => (!p.when || p.when(s)) && !(s.settings.hiddenPages || []).includes(p.id));
 export const MAX_DOCK = 4;
 export const DOCK_DEFAULT = ['feed', 'sleep', 'health'];
 
@@ -88,16 +92,13 @@ export function MoreScreen({ go }) {
         </button>
       </Card>
 
-      <TrackersHero />
-      <Card class="more-list">
-        <Row ico="📈" title="Progress" sub="Growth, feeding, weaning, sleep, words and milestones at a glance" tag={dock.includes('progress') ? 'in bar' : null} pro={!pro} onClick={() => go('progress')} />
-      </Card>
+      <CategoryGrid go={go} />
 
       <h3 class="more-head">Help & sharing</h3>
       <Card class="more-list">
         <Row ico="🩺" title="Symptom helper" sub="Not sure what's wrong? Step-by-step, with NHS links" onClick={openSymptomHelper} />
         <Row ico="💞" title="Family sharing" sub="Swap updates by file, or link phones live" onClick={openFamily} />
-        <Row ico="📤" title="Export, share & import" sub="PDFs for GP & nursery, backup, Huckleberry" onClick={openExport} />
+        <Row ico="📤" title="Export, share & import" sub="PDFs for GP & nursery, spreadsheets, imports" onClick={openExport} />
         <Row ico="💛" title="Invite friends" sub="Share EveryCoo – unlock exclusive glows and free Pro" onClick={openInvite} />
       </Card>
 
@@ -116,6 +117,77 @@ export function MoreScreen({ go }) {
     </div>
   );
 }
+
+/** More: every category that isn't already in the bottom bar, as tiles – then a card to customise them. */
+function CategoryGrid({ go }) {
+  const s = useStore();
+  const pro = isPro(s);
+  const dock = dockIds(s);
+  const tiles = visiblePages(s).filter((p) => !dock.includes(p.id));
+  return (
+    <>
+      <h3 class="more-head">Categories</h3>
+      {tiles.length > 0 && (
+        <div class="cat-grid">
+          {tiles.map((p, i) => (
+            <button type="button" key={p.id} class="cat-tile glass pop-in" style={{ '--d': `${i * 25}ms` }} onClick={() => { haptic('light'); go(p.id); }}>
+              <span class="cat-emoji">{p.emoji}</span>
+              <span class="cat-label">{p.label}</span>
+              {p.id === 'progress' && !pro && <span class="cat-pro"><ProPill /></span>}
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" class="settings-hero glass cat-custom" onClick={() => { haptic('light'); openCategories(); }}>
+        <span class="sh-top"><span class="sh-ico">🧩</span><span class="sh-text"><b>Customise categories</b><small>Add school, baths, books and more · hide the ones you don't use · their settings</small></span><Icon name="chevron" size={20} /></span>
+      </button>
+    </>
+  );
+}
+
+export function openCategories() {
+  openSheet(() => <CategoryEditor />, { title: 'Categories' });
+}
+
+function CategoryEditor() {
+  const s = useStore();
+  const pro = isPro(s);
+  const hidden = s.settings.hiddenPages || [];
+  const dock = dockIds(s);
+  const toggleHide = (id) => { haptic('light'); updateSettings({ hiddenPages: hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id] }); };
+  const turnOn = (f) => { if (!pro) { openPro('Extra categories'); return; } haptic('success'); setFeature(f, true); updateSettings({ hiddenPages: hidden.filter((x) => x !== f && x !== FEATURE_PAGE[f]) }); };
+  const turnOff = (f) => { haptic('light'); setFeature(f, false); };
+  const core = PAGES.filter((p) => !p.feature && p.id !== 'activities');
+  const extras = FEATURES.map((f) => ({ f, p: PAGES.find((x) => x.feature === f.id) })).filter((x) => x.p);
+  const row = (p, right) => (
+    <div key={p.id} class={`cat-row ${hidden.includes(p.id) ? 'off' : ''}`}>
+      <span class="row-ico">{p.emoji}</span>
+      <span class="row-main"><span class="row-title">{p.label}{dock.includes(p.id) && <span class="tag">in bar</span>}</span><span class="row-sub">{p.desc}</span></span>
+      {right}
+    </div>
+  );
+  const eye = (p) => <button type="button" class={`mini-btn eye ${hidden.includes(p.id) ? '' : 'on'}`} onClick={() => toggleHide(p.id)} aria-label={hidden.includes(p.id) ? `Show ${p.label}` : `Hide ${p.label}`}>{hidden.includes(p.id) ? '🙈' : '👁️'}</button>;
+  return (
+    <div class="form">
+      <p class="muted small">Hidden categories disappear from More and the bottom bar. Nothing is deleted – show them again any time.</p>
+      <SectionTitle>Everyday care</SectionTitle>
+      {core.map((p) => row(p, eye(p)))}
+      <SectionTitle>Extras</SectionTitle>
+      {extras.map(({ f, p }) => {
+        const on = !!s.settings.features?.[f.id] && pro;
+        return row(p, on
+          ? <span class="row-flex">{eye(p)}<button type="button" class="mini-btn" onClick={() => turnOff(f.id)} aria-label={`Turn ${p.label} off`}>✕</button></span>
+          : <button type="button" class="foot-pill" onClick={() => turnOn(f.id)}>{pro ? '＋ Add' : <>＋ <ProPill /></>}</button>);
+      })}
+      {anyFeature(s) && row(PAGES.find((p) => p.id === 'activities'), eye(PAGES.find((p) => p.id === 'activities')))}
+      <div class="grid2">
+        <Btn kind="secondary" onClick={() => openTrackers()}>⚙️ Category settings</Btn>
+        <Btn kind="secondary" onClick={() => (pro ? openDockEditor() : openPro('Customising the bottom bar'))}>🧭 Bottom bar</Btn>
+      </div>
+    </div>
+  );
+}
+const FEATURE_PAGE = { play: 'play', books: 'books', tv: 'tv', baths: 'baths', school: 'school', occasions: 'occasions' };
 
 export function openDockEditor() {
   openSheet(() => <DockEditor />, { title: 'Bottom bar' });
