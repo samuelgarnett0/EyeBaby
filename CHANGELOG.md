@@ -2,6 +2,12 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.30.1-alpha · Health tabs in your order
+_2026-12-10_
+
+- Put the Health tabs in the order you like: tap ⇅ at the end of the tabs, or press and hold any tab, then use ▲ ▼. The first tab is the one Health opens on. Reset puts them back.
+- The usual order is now Medicine, Sick, Illness, Vaccines, Appointments.
+
 ## 0.30.0-alpha · Live sharing through Google Drive
 _2026-12-10_
 

@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.30.0-alpha';
+export const VERSION = '0.30.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.30.1', date: '2026-12-10', title: 'Health tabs in your order', was: null,
+    items: [
+      'Put the Health tabs in the order you like: tap ⇅ at the end of the tabs, or press and hold any tab, then use ▲ ▼. The first tab is the one Health opens on. Reset puts them back.',
+      'The usual order is now Medicine, Sick, Illness, Vaccines, Appointments.',
+    ],
+  },
   {
     v: '0.30.0', date: '2026-12-10', title: 'Live sharing through Google Drive', was: null,
     items: [

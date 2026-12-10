@@ -1,8 +1,8 @@
 import { SymptomHelperCard } from './SymptomHelper.jsx';
 import { navigate } from '../lib/nav.js';
 import { ChildChip } from './Children.jsx';
-import { useState } from 'preact/hooks';
-import { useStore, upsert, remove, updateCustom } from '../lib/store.js';
+import { useState, useRef } from 'preact/hooks';
+import { useStore, upsert, remove, updateCustom, updateSettings } from '../lib/store.js';
 import { tempAdvice, SEVERITY, MOODS, moodOf } from '../lib/stats.js';
 import { Meds } from './Meds.jsx';
 import { SickPanel } from './Sick.jsx';
@@ -220,22 +220,64 @@ function Illness() {
   );
 }
 
-const HEALTH_TABS = [{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'vax', label: 'Vaccines', icon: '💉' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'appts', label: 'Appointments', icon: '🩺' }];
+const HEALTH_TABS = [{ value: 'meds', label: 'Medicine', icon: '💊' }, { value: 'sick', label: 'Sick', icon: '🤮' }, { value: 'ill', label: 'Illness', icon: '🌡️' }, { value: 'vax', label: 'Vaccines', icon: '💉' }, { value: 'appts', label: 'Appointments', icon: '🩺' }];
+
+/** The Health tabs in this user's order (any tab missing from a saved order goes at the end). */
+export function healthTabs(s) {
+  const saved = (s.settings.healthTabOrder || []).map((v) => HEALTH_TABS.find((t) => t.value === v)).filter(Boolean);
+  return [...saved, ...HEALTH_TABS.filter((t) => !saved.includes(t))];
+}
+
+export function openHealthOrder() {
+  openSheet(() => <HealthOrder />, { title: 'Order of Health tabs' });
+}
+function HealthOrder() {
+  const s = useStore();
+  const list = healthTabs(s);
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= list.length) return;
+    haptic('light');
+    const next = list.map((t) => t.value);
+    [next[i], next[j]] = [next[j], next[i]];
+    updateSettings({ healthTabOrder: next });
+  };
+  return (
+    <div class="form">
+      <p class="muted small">The first one opens when you go to Health.</p>
+      {list.map((t, i) => (
+        <div class="dock-row order-row pop-in" key={t.value}>
+          <span class="row-ico">{t.icon}</span>
+          <b class="grow">{t.label}</b>
+          <button type="button" class="mini-btn" aria-label={`Move ${t.label} up`} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
+          <button type="button" class="mini-btn" aria-label={`Move ${t.label} down`} disabled={i === list.length - 1} onClick={() => move(i, 1)}>▼</button>
+        </div>
+      ))}
+      <Btn kind="ghost" class="full" onClick={() => { haptic('light'); updateSettings({ healthTabOrder: null }); }}>Reset to the usual order</Btn>
+    </div>
+  );
+}
 
 export function HealthScreen() {
-  const [tab, setTab] = useState(() => window.__healthTab || 'meds');
+  const s = useStore();
+  const tabs = healthTabs(s);
+  const [tab, setTab] = useState(() => window.__healthTab || tabs[0].value);
   const go = (t) => { window.__healthTab = t; setTab(t); };
-  const cur = HEALTH_TABS.some((t) => t.value === tab) ? tab : 'meds';
+  const cur = tabs.some((t) => t.value === tab) ? tab : tabs[0].value;
+  const hold = useRef(0);
   return (
     <div class="screen">
       <header class="screen-head"><h1>Health</h1>
         <ChildChip /></header>
       <SymptomHelperCard />
       <div class="scroll-tabs" role="tablist">
-        {HEALTH_TABS.map((t) => (
+        {tabs.map((t) => (
           <button type="button" role="tab" key={t.value} class={`chip ${cur === t.value ? 'on' : ''}`} aria-selected={cur === t.value}
-            onClick={(e) => { haptic('light'); go(t.value); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }}>{t.icon} {t.label}</button>
+            onPointerDown={() => { clearTimeout(hold.current); hold.current = setTimeout(() => { hold.current = -1; haptic('medium'); openHealthOrder(); }, 550); }}
+            onPointerUp={() => clearTimeout(hold.current)} onPointerLeave={() => clearTimeout(hold.current)} onPointerCancel={() => clearTimeout(hold.current)}
+            onClick={(e) => { if (hold.current === -1) { hold.current = 0; return; } haptic('light'); go(t.value); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }}>{t.icon} {t.label}</button>
         ))}
+        <button type="button" class="chip tab-order" aria-label="Change the order of these tabs" onClick={() => { haptic('light'); openHealthOrder(); }}>⇅</button>
       </div>
       <div class="tab-body" key={cur}>{cur === 'sick' ? <SickPanel /> : cur === 'ill' ? <Illness /> : cur === 'appts' ? <AppointmentsPanel /> : cur === 'vax' ? <VaccinesPanel /> : <Meds />}</div>
       <div class="jump-row">
