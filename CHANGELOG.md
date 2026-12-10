@@ -13,6 +13,7 @@ _2026-12-10_
 - Card styles: choose Liquid glass, Frosted glass, Soft, Raised (solid with a 3D shadow) or Solid in Customise.
 - Tidier More page: Moments, Growth and Progress are now one Growing page. School and Occasions are now Family life. Allergies is a tab in Health. Play, Books, Screens and Baths stay together in Everyday. Any of them can still go in the bottom bar on its own.
 - Quick log: Weight / height is now Measurements, and every button is the same size.
+- Clearer tabs: the selected tab along the top of Health, Growing, Everyday and Family life is now a bright pill, with the others dimmer, like the switches elsewhere in the app.
 
 ## 0.31.2-alpha · Made bottle: set the time
 _2026-12-10_
