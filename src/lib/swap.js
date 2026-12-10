@@ -7,6 +7,7 @@
 // included. Swap both ways and the phones match. Works alongside (or instead of) live family sharing.
 import { getState, setState, subscribe, emptyChild, childList } from './store.js';
 import { flatten, applyRemote, DEVICE } from './sync.js';
+import { findDupes } from './dupes.js';
 
 const LED = 'everycoo:swap-ledger';
 const META = 'everycoo:swap-meta';
@@ -104,6 +105,35 @@ export async function readSwapFile(bytes) {
   try { p = JSON.parse(await readFile(bytes)); } catch { throw new Error("That file isn't an EveryCoo update."); }
   if (p?.app !== 'everycoo' || p.kind !== 'swap' || !Array.isArray(p.recs)) throw new Error("That file isn't an EveryCoo update.");
   if (p.v > 1) throw new Error('That file is from a newer EveryCoo – update the app on this phone first.');
+  return analyse(p);
+}
+
+/** A full backup file, read so it can be merged in like a partner's update (nothing on this phone is lost). */
+export function readBackup(st) {
+  const flat = flatten(st);
+  const recs = [...flat].map(([id, r]) => [id, r.json, 0]);
+  return analyse({ app: 'everycoo', kind: 'swap', v: 1, from: 'backup', who: '', at: Date.now(), kids: childList(st).map((k) => ({ id: k.id, name: k.name || '' })), recs });
+}
+
+const wants = (mode, e, h, t, json) => (mode === 'theirs' ? json !== null || (e && e[0] !== null) : !e ? h !== null : t > e[1] && e[0] !== h);
+
+/** Entries in a file that look like ones already here: exact repeats are skipped quietly, near ones are asked about. */
+export function swapDupes(info, mode = 'merge') {
+  if (mode === 'theirs') return { exact: [], maybe: [] };
+  load();
+  const incoming = [];
+  info.payload.recs.forEach(([id, json, t]) => {
+    if (json === null) return;
+    const e = led.get(id);
+    if (e && e[0] !== null) return;                 // we already have this very entry – an edit, not a repeat
+    if (!wants(mode, e, fnv(json), t, json)) return;
+    let data; try { data = JSON.parse(json); } catch { return; }
+    incoming.push({ id, ...split(id), data });
+  });
+  return findDupes(incoming, getState());
+}
+
+function analyse(p) {
   load();
   clearTimeout(refreshT);
   refresh();
@@ -115,7 +145,7 @@ export async function readSwapFile(bytes) {
   p.recs.forEach(([id, json, t]) => {
     const e = led.get(id);
     const h = json === null ? null : fnv(json);
-    if (!e ? h !== null : t > e[1] && e[0] !== h) newer++;
+    if (wants('merge', e, h, t, json)) newer++;
   });
   const hasLogs = ['feeds', 'sleeps', 'nappies', 'doses'].some((k) => (s[k] || []).length) || Object.values(s.profiles || {}).some((x) => (x.feeds || []).length);
   return {
@@ -126,6 +156,7 @@ export async function readSwapFile(bytes) {
     kids: p.kids || [],
     total: p.recs.length,
     newer,
+    backup: p.from === 'backup',
     firstTime: !shared,                 // their children aren't on this phone yet
     hasLocal: hasLogs,
   };
@@ -137,7 +168,7 @@ const split = (id) => { const [coll, child, rid] = id.split('~'); return { coll,
  * Merge a read file. mode: 'merge' (newest edit wins, default), 'theirs' (first swap: replace this
  * phone's children with theirs), 'both' (first swap: keep both sets of children).
  */
-export function applySwap(info, mode = 'merge') {
+export function applySwap(info, mode = 'merge', skip = new Set()) {
   const p = info.payload;
   load();
   clearTimeout(refreshT);
@@ -151,8 +182,11 @@ export function applySwap(info, mode = 'merge') {
   p.recs.forEach(([id, json, t]) => {
     const e = led.get(id);
     const h = json === null ? null : fnv(json);
-    const take = mode === 'theirs' ? json !== null || (e && e[0] !== null) : !e ? h !== null : t > e[1] && e[0] !== h;
+    const take = wants(mode, e, h, t, json);
     if (!take) { if (!e && h === null) led.set(id, [null, t]); return; }   // remember their deletes
+    // a repeat of an entry already here: note we've seen it, don't add it. Our next update tells their
+    // phone to drop its copy, so both phones end up with the one entry.
+    if (skip.has(id)) { led.set(id, [h, t]); return; }
     let data = null;
     if (json !== null) { try { data = JSON.parse(json); } catch { return; } }
     led.set(id, [h, t]);
@@ -161,8 +195,10 @@ export function applySwap(info, mode = 'merge') {
   if (changes.length) applyRemote(changes);
   refresh();     // anything the merge reshaped gets stamped now
   persist();
-  const partners = { ...(meta().partners || {}) };
-  partners[p.from] = { who: p.who || '', at: Date.now(), fileAt: p.at };
-  setMeta({ receivedAt: Date.now(), partners });
+  if (p.from !== 'backup') {
+    const partners = { ...(meta().partners || {}) };
+    partners[p.from] = { who: p.who || '', at: Date.now(), fileAt: p.at };
+    setMeta({ receivedAt: Date.now(), partners });
+  }
   return changes.length;
 }

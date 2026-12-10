@@ -24,11 +24,13 @@ export function findDouble(coll, item, s = getState()) {
   return null;
 }
 
-function describe(coll, x) {
+export function describe(coll, x) {
   if (coll === 'feeds') return `${FEED_WORD[x.type] || 'feed'}${x.amount ? ` (${x.amount} ml)` : ''} at ${fmtTime(x.start)}`;
   if (coll === 'nappies') return `${NAPPY_WORD[x.kind] || 'nappy'} at ${fmtTime(x.t)}`;
   if (coll === 'sleeps') return `${x.kind === 'night' ? 'night sleep' : 'nap'} from ${fmtTime(x.start)}${x.end ? ` to ${fmtTime(x.end)}` : ' (still asleep)'}`;
   if (coll === 'sick') return `sick at ${fmtTime(x.t)}`;
+  if (coll === 'doses') return `${x.medName || 'dose'}${x.dose ? ` ${x.dose}${x.unit ? ` ${x.unit}` : ''}` : ''} at ${fmtTime(x.t)}`;
+  if (coll === 'baths') return `bath at ${fmtTime(x.t)}`;
   return fmtTime(x.t || x.start);
 }
 

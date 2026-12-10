@@ -9,6 +9,7 @@ import { haptic } from '../lib/native.js';
 import { Card, Segmented, Chips, Field, Btn, Stepper, SectionTitle, Stat, Empty, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export const useFoods = () => allFoods(useStore((s) => s.custom.customFoods));
 
@@ -314,7 +315,7 @@ function MealRow({ f, foods }) {
         <span class="row-title">{items.map((it) => `${it.qty !== 1 ? `${it.qty}× ` : ''}${findFood(foods, it.food)?.name || it.food}`).join(', ')}</span>
         <span class="row-sub">{Math.round(nutritionOf(items, foods).kcal)} kcal{f.reaction === 'loved' ? ' · 😍' : f.reaction === 'disliked' ? ' · 😖' : f.reaction === 'reaction' ? ' · ⚠️ reaction' : ''}</span>
       </div>
-      <span class="row-time">{fmtDay(f.start) === 'Today' ? fmtTime(f.start) : fmtDay(f.start)}</span>
+      <RowTime x={f}>{fmtDay(f.start) === 'Today' ? fmtTime(f.start) : fmtDay(f.start)}</RowTime>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { groupByDay } from './Feed.jsx';
 import { SleepSoundsCard } from './SleepSounds.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export function startSleep(kind) {
   const s = getState();
@@ -170,7 +171,7 @@ function SleepHistory({ sleeps }) {
                   <span class="row-title">{s.kind === 'night' ? 'Night sleep' : 'Nap'}{s.where && <span class="tag">{s.where}</span>}</span>
                   <span class="row-sub">{fmtTime(s.start)} – {s.end ? fmtTime(s.end) : 'now'}{s.note ? ` · ${s.note}` : ''}</span>
                 </span>
-                <span class="row-time">{s.end ? fmtDur(s.end - s.start) : '…'}</span>
+                <RowTime x={s}>{s.end ? fmtDur(s.end - s.start) : '…'}</RowTime>
               </button>
             ))}
           </Card>

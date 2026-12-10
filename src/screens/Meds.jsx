@@ -11,7 +11,9 @@ import { Card, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, Segmented,
 import { Icon } from '../ui/icons.jsx';
 import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus, earlyDoseWarning } from '../lib/meds.js';
 import { getSyncStatus } from '../lib/sync.js';
+import { syncMedReminders } from '../lib/medReminders.js';
 import { MedGlyph, MED_HUES, MED_SHAPES, MED_EMOJIS, emojiColor, suggestMedLook, hexA, defaultShape } from '../ui/medicon.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 const cap = (x) => String(x || '').replace(/^\p{L}/u, (c) => c.toUpperCase());
 const MED_COLORS = ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fda4af', '#5eead4', '#fdba74'];
@@ -64,36 +66,10 @@ export function checkStock(med) {
   return info;
 }
 
-export function scheduleMedTimes(med) {
-  const s = getState();
-  for (let i = 0; i < 8; i++) cancelReminder(`sched-${med.id}-${i}`);
-  if (!s.settings.medReminders || med.stopped) return;
-  const req = med.kind === 'required';
-  (med.schedule || []).forEach((hhmm, i) => scheduleDaily(`sched-${med.id}-${i}`, hhmm,
-    req ? `${med.name} due for ${forNames(med)}` : `${med.name} due 💊`,
-    `${req ? 'Required dose' : 'Scheduled dose'} for ${forNames(med)} at ${hhmm}. Check it hasn't already been given, then log it.`));
-}
-
-/** After a dose: PRN → gentle "can be given again" note; required → prominent "due" + "still not logged" reminders. */
-export function scheduleAfterDose(med) {
-  const s = getState();
-  const key = `med-${s.baby.id}-${med.id}`;
-  cancelReminder(key); cancelReminder(`${key}-late`);
-  if (!s.settings.medReminders || med.stopped) return;
-  const who = s.baby.name || 'baby';
-  if (med.kind === 'required') {
-    if (med.schedule?.length) return; // daily scheduled reminders already cover it
-    // work it out from the latest logged dose (which may have been logged after the fact), not from "now"
-    const r = requiredStatus(med, s.doses, Date.now());
-    const due = r?.dueAt;
-    if (!due || due < Date.now()) return;
-    scheduleReminder(key, due, `${med.name} due for ${who}`, `Required dose due at ${fmtTime(due)}. Check nobody else has given it yet, then log it in EveryCoo.`);
-    scheduleReminder(`${key}-late`, due + 30 * MIN, `⚠️ ${med.name} still not logged`, `${who}'s required dose was due 30 minutes ago.`);
-    return;
-  }
-  const st = medStatus(med, s.meds, s.doses);
-  if (st.nextAllowed) scheduleReminder(key, st.nextAllowed, `${med.name} can be given again`, `If ${who} needs it, the next dose is now allowed (${fmtDur(med.minGapH * HOUR)} since the last). No need if they're comfortable.`);
-}
+// Reminders are planned in one place (lib/medReminders.js) from every dose this phone knows about,
+// including a partner's, so a dose logged on another phone cancels this phone's "due" reminder.
+export function scheduleMedTimes() { setTimeout(syncMedReminders, 50); }
+export function scheduleAfterDose() { setTimeout(syncMedReminders, 50); }
 
 function HoldButton({ label, onDone, ms = 1400 }) {
   const [p, setP] = useState(0);
@@ -576,7 +552,7 @@ export function MedCard({ med, compact, delay = 0 }) {
 
 function stopNote(med) {
   // quiet any pending "due" / "can be given again" reminders for every child
-  childList().forEach((k) => { cancelReminder(`med-${k.id}-${med.id}`); cancelReminder(`med-${k.id}-${med.id}-late`); });
+  scheduleMedTimes();
   haptic('success');
   toast(`${med.name}: no longer needed 🙂`, 'ok', { label: 'Undo', run: () => setNeeded(med.id, false) });
 }
@@ -672,7 +648,7 @@ export function Meds() {
                   <span class="row-title">{m?.name || d.medName || 'Deleted medicine'}{(!m || m.deleted) && <span class="tag">deleted</span>}{m?.stopped && !m.deleted && <span class="tag">not needed now</span>}{d.overridden && <span class="tag danger">override</span>}{d.bottle === 'new' && <span class="tag">new bottle</span>}{d.bottle === 'last' && <span class="tag">last dose</span>}</span>
                   <span class="row-sub">{d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : 'dose not recorded'}{d.note ? ` · ${d.note}` : ''}</span>
                 </span>
-                <span class="row-time">{fmtTime(d.t)}</span>
+                <RowTime x={d}>{fmtTime(d.t)}</RowTime>
               </button>
               </Fragment>
             );

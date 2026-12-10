@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { useStore, getState, setState, childList, exportJSON, importJSON, addChild, switchChild, uid } from '../lib/store.js';
+import { useStore, getState, setState, childList, exportJSON, importJSON, parseBackup, addChild, switchChild, uid } from '../lib/store.js';
 import { buildMedical, buildCarer, buildFull, buildCsv, toPdf, childData } from '../lib/reports.js';
 import { mapHuckleberry, knownMed } from '../lib/huckleberry.js';
 import { allFoods, findFood, newFoodId } from '../lib/foods.js';
@@ -122,7 +122,7 @@ function ExportSheet({ close }) {
         <div class="export-head"><span class="export-ico">💾</span><div><b>Backup & restore</b><div class="muted small">A complete copy of all children, medicines and settings. Use it to move to a new phone.</div></div></div>
         <div class="grid2">
           <Btn kind="secondary" onClick={() => run('bak', () => shareOrDownload(`everycoo-backup-${todayIso()}.json`, exportJSON(), 'EveryCoo backup'))}>Export backup</Btn>
-          <Btn kind="secondary" onClick={() => pickFile('application/json,.json', (text) => { importJSON(text); toast('Backup restored'); close(); })}>Restore backup</Btn>
+          <Btn kind="secondary" onClick={() => pickFile('application/json,.json', (text) => openRestore(text))}>Restore backup</Btn>
         </div>
       </Card>
 
@@ -132,6 +132,22 @@ function ExportSheet({ close }) {
       </Card>
     </div>
   );
+}
+
+/** Restoring a backup: merge it in (keeps this phone's entries, asks about possible repeats) or replace. */
+function openRestore(text) {
+  let st;
+  try { st = parseBackup(text); } catch (e) { toast(e.message, 'warn'); return; }
+  const kids = childList(st).map((k) => k.name || 'Baby').join(' & ');
+  const n = ['feeds', 'sleeps', 'nappies', 'doses'].reduce((a, k) => a + (st[k] || []).length + Object.values(st.profiles || {}).reduce((b, p) => b + (p[k] || []).length, 0), 0);
+  openSheet(({ close }) => (
+    <div class="form">
+      <p>Backup of <b>{kids}</b> · {n} feeds, sleeps, nappies and doses.</p>
+      <Btn class="full" onClick={async () => { const { readBackup } = await import('../lib/swap.js'); const { openIncomingInfo } = await import('./Swap.jsx'); close(); openIncomingInfo(readBackup(st)); }}>Merge into this phone</Btn>
+      <p class="muted small">Keeps everything already here and adds what's missing. If anything looks like a repeat of an entry you already have, you choose which to keep.</p>
+      <Btn kind="danger" class="full" onClick={() => { importJSON(text); toast('Backup restored'); close(); }}>Replace everything on this phone</Btn>
+    </div>
+  ), { title: 'Restore backup' });
 }
 
 function pickFile(accept, onText) {

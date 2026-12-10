@@ -12,6 +12,7 @@ import { ProLockCard } from '../ui/pro.jsx';
 import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { groupByDay } from './Feed.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export const NAPPY_KINDS = [
   { value: 'wet', label: 'Wet', icon: '💧' },
@@ -133,7 +134,7 @@ export function NappyRow({ n, i = 0 }) {
         <span class="row-sub">{s.detail}{n.note ? ` · ${n.note}` : ''}</span>
       </span>
       {s.col && <span class="dot-col" style={{ background: s.col.hex }} />}
-      <span class="row-time">{fmtTime(n.t)}</span>
+      <RowTime x={n}>{fmtTime(n.t)}</RowTime>
     </button>
   );
 }

@@ -9,6 +9,7 @@ import { ProLockCard } from '../ui/pro.jsx';
 import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { openChildEditor } from './Children.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export function scheduleGrowthReminder() {
   const s = getState();
@@ -163,7 +164,7 @@ export function GrowthPanel() {
                 <span class="row-title">{[e.weight && `${e.weight} kg`, e.length && `${e.length} cm`, e.head && `head ${e.head} cm`].filter(Boolean).join(' · ')}</span>
                 <span class="row-sub">{['weight', 'length', 'head'].filter((k) => e[k]).map((k) => `${k === 'length' ? 'height' : k} ${fmtCentile(centileOf(k, baby.sex, baby.birth, e.t, e[k])?.pct)}`).join(' · ')}</span>
               </span>
-              <span class="row-time">{fmtDay(e.t)}</span>
+              <RowTime x={e}>{fmtDay(e.t)}</RowTime>
             </button>
           ))}
         </Card>

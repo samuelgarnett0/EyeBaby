@@ -261,6 +261,15 @@ export function exportJSON() {
   return JSON.stringify(state, null, 2);
 }
 
+/** Read a backup file into a full state without applying it (for "merge into this phone"). */
+export function parseBackup(text) {
+  const parsed = JSON.parse(text);
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.feeds)) {
+    throw new Error('This file does not look like an EveryCoo (or EyeBaby) backup.');
+  }
+  return normalise(parsed);
+}
+
 export function importJSON(text) {
   const parsed = JSON.parse(text);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.feeds)) {

@@ -1,9 +1,20 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.25.0-alpha';
+export const VERSION = '0.26.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.26.0', date: '2026-12-10', title: 'Who logged it, safer imports and invite friends', was: null,
+    items: [
+      'Who logged it: a small pill above the time on every entry – "Me" for yours, your partner\'s name for theirs. It appears by itself once your log is shared (live sharing, a swap file or a backup from another phone) and stays hidden on a phone only you use. Change it in Settings → You: Auto, Always or Never.',
+      'Medicine reminders now follow every dose, including ones your partner logs on their phone. If they give it, your "due" and "still not logged" reminders cancel as soon as their dose reaches your phone, and a reminder that already went off is cleared from your notifications.',
+      'Scheduled medicines remind you only for times that have not been given yet, instead of every day regardless.',
+      'Importing: when a partner\'s update or a backup has entries that might be repeats of ones already here, you get a list to ✓ keep or ✕ skip each one. Clear repeats (same thing, same amount, same time) are skipped for you. If there are no maybes, there\'s no extra step.',
+      'Restore backup can now merge into this phone, keeping everything already here, instead of only replacing it.',
+      'Invite friends (More → Invite friends): share your code. Friends who join get the Friendship glow; you unlock the Friendship glow at 1 friend, a month of Pro at 3, the Golden hour glow at 5 and Pro for life at 10.',
+    ],
+  },
   {
     v: '0.25.0', date: '2026-12-10', title: 'A bottom bar for each child, and naps that started earlier', was: null,
     items: [

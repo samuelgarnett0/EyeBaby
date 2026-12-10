@@ -5,6 +5,7 @@ import { fmtDateTime, toLocalInput, fromLocalInput, ago, ageMonths, DAY } from '
 import { haptic } from '../lib/native.js';
 import { Card, Segmented, Field, Btn, Toggle, SectionTitle, Stat, Empty, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export const SICK_AMOUNTS = [
   { value: 'dribble', label: 'Dribble' }, { value: 'mouthful', label: 'Mouthful' },
@@ -149,7 +150,7 @@ export function SickPanel() {
                     <span class="row-sub">{c?.label}{x.note ? ` · ${x.note}` : ''}</span>
                   </span>
                   {c && <span class="dot-col" style={{ background: c.hex }} />}
-                  <span class="row-time">{fmtDateTime(x.t)}</span>
+                  <RowTime x={x}>{fmtDateTime(x.t)}</RowTime>
                 </button>
               );
             })}

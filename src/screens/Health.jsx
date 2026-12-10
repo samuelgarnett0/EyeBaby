@@ -15,6 +15,7 @@ import {
 } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { AppointmentsPanel } from './Appointments.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export { openDose, openMedEditor, MedCard } from './Meds.jsx';
 
@@ -176,7 +177,7 @@ function IllnessCard({ ill, readings, delay }) {
             <button type="button" class="list-row" key={r.id} onClick={() => openReading(ill.id, r)}>
               <span class="row-ico">{SEV_FACES[(r.severity || 1) - 1]}</span>
               <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'} · {SEVERITY[(r.severity || 1) - 1].label}{moodOf(r) ? ` · ${moodOf(r).face}` : ''}</span><span class="row-sub">{(r.symptoms || []).join(', ') || 'No symptoms'}{r.note ? ` · ${r.note}` : ''}</span></span>
-              <span class="row-time">{fmtDateTime(r.t)}</span>
+              <RowTime x={r}>{fmtDateTime(r.t)}</RowTime>
             </button>
           ))}
         </details>
@@ -206,7 +207,7 @@ function Illness() {
             <button type="button" class="list-row" key={r.id} onClick={() => openReading(null, r)}>
               <span class="row-ico">{moodOf(r)?.face || SEV_FACES[(r.severity || 1) - 1]}</span>
               <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'}{moodOf(r) ? ` · ${moodOf(r).label}` : ''}</span><span class="row-sub">{(r.symptoms || []).join(', ') || '—'}</span></span>
-              <span class="row-time">{fmtDateTime(r.t)}</span>
+              <RowTime x={r}>{fmtDateTime(r.t)}</RowTime>
             </button>
           ))}
         </Card>

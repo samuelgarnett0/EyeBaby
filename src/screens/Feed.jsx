@@ -14,6 +14,7 @@ import { haptic } from '../lib/native.js';
 import { openFeed, feedSummary } from './feedForms.jsx';
 import { SolidsPanel } from './Solids.jsx';
 import { WeaningGuide } from './Weaning.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 export function groupByDay(items, key = 'start') {
   const out = [];
@@ -36,7 +37,7 @@ export function FeedRow({ f, i = 0 }) {
         <span class="row-sub">{s.detail}{f.note ? ` · ${f.note}` : ''}</span>
       </span>
       {s.col && <span class="dot-col" style={{ background: s.col.hex }} title={s.col.label} />}
-      <span class="row-time">{fmtTime(f.start)}</span>
+      <RowTime x={f}>{fmtTime(f.start)}</RowTime>
     </button>
   );
 }

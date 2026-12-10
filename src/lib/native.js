@@ -182,3 +182,9 @@ export function applyMotion(mode) {
   root.setProperty('--spring-soft', supports ? springCurve(...p.s2) : p.fallback);
   root.setProperty('--spring-dur', mode === 'calm' ? '700ms' : '820ms');
 }
+
+/** Take already-shown notifications off the shade (e.g. a "still not logged" that is no longer true). */
+export async function clearDelivered(keys) {
+  if (!isNative || !keys.length) return;
+  try { await LocalNotifications.removeDeliveredNotifications({ notifications: keys.map((k) => ({ id: idFor(k) })) }); } catch { /* ignore */ }
+}

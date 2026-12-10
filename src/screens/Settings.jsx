@@ -5,6 +5,8 @@ import {
 import { GLOWS } from '../lib/themes.js';
 import { haptic } from '../lib/native.js';
 import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js';
+import { isShared } from '../ui/who.jsx';
+import { isStoreBuild } from '../lib/native.js';
 import { Segmented, Field, Toggle, Btn, Card, SectionTitle, Stepper, openSheet, toast, confirmDelete, closeAllSheets } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { openMedEditor } from './Health.jsx';
@@ -59,12 +61,15 @@ export function GlowPicker() {
             <span>Same as everyone</span>
           </button>
         )}
-        {Object.entries(GLOWS).map(([id, g], i) => (
-          <button type="button" key={id} class={`glow-opt pop-in ${glow === id ? 'on' : ''}`} style={{ '--d': `${i * 30}ms` }} onClick={() => pick(id)}>
+        {Object.entries(GLOWS).map(([id, g], i) => {
+          const locked = g.reward && isStoreBuild && !(s.settings.rewards || {})[id];
+          return (
+          <button type="button" key={id} class={`glow-opt pop-in ${glow === id ? 'on' : ''} ${locked ? 'locked' : ''}`} style={{ '--d': `${i * 30}ms` }} onClick={() => (locked ? import('./Invite.jsx').then((m) => m.openInvite()) : pick(id))}>
             <span class="glow-prev" style={{ background: `radial-gradient(circle at 30% 30%, ${g.blobs[0]}, transparent 60%), radial-gradient(circle at 75% 40%, ${g.blobs[1]}, transparent 55%), radial-gradient(circle at 45% 85%, ${g.blobs[2]}, transparent 60%), #0d0a1a` }} />
-            <span>{g.name}</span>
+            <span>{locked ? '🔒 ' : g.reward ? '💛 ' : ''}{g.name}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
     </>
   );
@@ -172,6 +177,9 @@ function YouSettings() {
     <div class="form">
       <Card>
         <Field label="Your name"><input class="input" value={st.parentName} placeholder="So EveryCoo can say hello" onInput={(e) => updateSettings({ parentName: e.currentTarget.value })} /></Field>
+        <Field label="Show who logged it" hint={`A little name above the time on each entry – “Me” for yours. ${(st.loggedBy || 'auto') === 'auto' ? (isShared(s) ? 'Showing, because this log is shared.' : 'Hidden until you share this log with someone.') : ''}`}>
+          <Segmented options={[{ value: 'auto', label: 'Auto' }, { value: 'always', label: 'Always' }, { value: 'never', label: 'Never' }]} value={st.loggedBy || 'auto'} onChange={(v) => updateSettings({ loggedBy: v })} />
+        </Field>
         <Toggle label="Daily check-in for you" sub="A quick 'how are you doing?' on the Today screen" value={st.wellbeing} onChange={(v) => updateSettings({ wellbeing: v })} />
       </Card>
       <Card>

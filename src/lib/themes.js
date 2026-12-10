@@ -11,6 +11,9 @@ export const GLOWS = {
   midnight: { name: 'Midnight',  blobs: ['#1e40af', '#6d28d9', '#0f766e', '#312e81'], accent: '#a5b4fc', accent2: '#99f6e4' },
   candy:    { name: 'Candy',     blobs: ['#f472b6', '#60a5fa', '#facc15', '#4ade80'], accent: '#f9a8d4', accent2: '#93c5fd' },
   ember:    { name: 'Ember',     blobs: ['#ef4444', '#f97316', '#eab308', '#be123c'], accent: '#fca5a5', accent2: '#fdba74' },
+  // earned by inviting friends (More → Invite friends)
+  friendship: { name: 'Friendship', reward: true, blobs: ['#fdba74', '#c4b5fd', '#f9a8d4', '#fcd34d'], accent: '#ffc9a8', accent2: '#cdb8ff' },
+  golden:   { name: 'Golden hour', reward: true, blobs: ['#f59e0b', '#fb7185', '#fde047', '#c2410c'], accent: '#fcd34d', accent2: '#fda4af' },
 };
 
 /** 'system' follows the phone's light/dark setting. */

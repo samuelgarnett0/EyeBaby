@@ -1,4 +1,5 @@
 // Optional trackers: play, books (a little library) and screen time.
+import { RowTime } from '../ui/who.jsx';
 import { Board } from '../ui/Board.jsx';
 // Each one is switched on in onboarding or Settings; nothing here shows up unless it's enabled.
 import { useState, useEffect } from 'preact/hooks';
@@ -276,7 +277,7 @@ function TvPanel() {
             <button type="button" key={x.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openTv(x)}>
               <span class="row-ico">📺</span>
               <span class="row-main"><span class="row-title">{fmtMin((x.end - x.start) / MIN)}{x.together && <span class="tag">together</span>}</span><span class="row-sub">{x.what || 'Screen time'} · until {fmtTime(x.end)}</span></span>
-              <span class="row-time">{fmtTime(x.start)}</span>
+              <RowTime x={x}>{fmtTime(x.start)}</RowTime>
             </button>
           ))}
         </Card>
@@ -424,7 +425,7 @@ function PlayPanel() {
             <button type="button" key={x.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openPlay(x)}>
               <span class="row-ico">{kindOf(x.kind).icon}</span>
               <span class="row-main"><span class="row-title">{kindOf(x.kind).label}</span><span class="row-sub">{fmtMin(x.min)}{x.who ? ` · with ${x.who.toLowerCase()}` : ''}{x.note ? ` · ${x.note}` : ''}</span></span>
-              <span class="row-time">{fmtTime(x.t)}</span>
+              <RowTime x={x}>{fmtTime(x.t)}</RowTime>
             </button>
           ))}
         </Card>
@@ -517,7 +518,7 @@ function BookDetail({ id, close }) {
             <div key={r.id} class="list-row static">
               <span class="row-ico">📖</span>
               <span class="row-main"><span class="row-title">{fmtDay(r.t)}</span><span class="row-sub">{[r.who && `with ${r.who.toLowerCase()}`, r.note].filter(Boolean).join(' · ') || 'Story time'}</span></span>
-              <span class="row-time">{fmtTime(r.t)}</span>
+              <RowTime x={r}>{fmtTime(r.t)}</RowTime>
             </div>
           ))}
         </>
@@ -636,7 +637,7 @@ function BooksPanel() {
               <button type="button" key={r.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openRead(r)}>
                 <span class="row-ico"><BookCover b={b || { title: r.title }} size="sm" /></span>
                 <span class="row-main"><span class="row-title">{b?.title || r.title}</span><span class="row-sub">{[r.who && `with ${r.who.toLowerCase()}`, r.note].filter(Boolean).join(' · ') || 'Story time'}</span></span>
-                <span class="row-time">{fmtTime(r.t)}</span>
+                <RowTime x={r}>{fmtTime(r.t)}</RowTime>
               </button>
             );
           })}
@@ -735,7 +736,7 @@ function BathPanel() {
             <button type="button" key={b.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openBath(b)}>
               <span class="row-ico">🛁</span>
               <span class="row-main"><span class="row-title">{b.extras?.includes('topntail') ? 'Top & tail' : 'Bath'}</span><span class="row-sub">{[...(b.extras || []).filter((x) => x !== 'topntail').map(extraLabel), b.note].filter(Boolean).join(' · ') || '—'}</span></span>
-              <span class="row-time">{fmtTime(b.t)}</span>
+              <RowTime x={b}>{fmtTime(b.t)}</RowTime>
             </button>
           ))}
         </Card>

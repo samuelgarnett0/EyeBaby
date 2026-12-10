@@ -7,6 +7,7 @@ import { haptic } from '../lib/native.js';
 import { Card, Btn, Field, Chips, Segmented, SectionTitle, Empty, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { solidsItems } from './Solids.jsx';
+import { RowTime } from '../ui/who.jsx';
 
 // ---------------- allergies ----------------
 export const ALLERGY_TYPES = [
@@ -219,7 +220,7 @@ function LadderCard() {
             <div class="list-row" key={l.id}>
               <span class="row-ico">{LADDER[l.step - 1]?.icon}</span>
               <span class="row-main"><span class="row-title">Step {l.step} · {LADDER_AMOUNTS.find((a) => a.value === l.amount)?.label || l.amount}</span><span class="row-sub">{LADDER_REACTIONS.find((r) => r.value === l.reaction)?.label}{l.note ? ` · ${l.note}` : ''}</span></span>
-              <span class="row-time">{fmtDay(l.t)}</span>
+              <RowTime x={l}>{fmtDay(l.t)}</RowTime>
             </div>
           ))}
         </div>
@@ -277,7 +278,7 @@ export function AllergyPanel() {
             <div class="list-row" key={i}>
               <span class="row-ico">{r.icon}</span>
               <span class="row-main"><span class="row-title">{r.text}</span>{r.note && <span class="row-sub">{r.note}</span>}</span>
-              <span class="row-time">{fmtDay(r.t)}</span>
+              <RowTime x={r}>{fmtDay(r.t)}</RowTime>
             </div>
           ))}
         </Card>

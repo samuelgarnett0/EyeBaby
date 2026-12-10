@@ -10,4 +10,13 @@ import('./lib/sync.js').then((m) => m.resumeSync());
 import('./lib/swap.js').then((m) => m.startSwapTracking());
 import('./screens/Swap.jsx').then((m) => m.initSwapInbox());
 
+// medicine reminders follow every dose, including a partner's synced ones
+import('./lib/medReminders.js').then((m) => m.startMedReminders());
+
+// installed from a friend's invite link: pick their code up by itself
+setTimeout(() => import('./lib/invites.js').then(async (m) => {
+  const code = await m.checkInstallReferrer();
+  if (code) import('./ui/kit.jsx').then((k) => k.toast("💛 You joined with a friend's invite – the Friendship glow is yours (More → Invite friends)", 'ok'));
+}), 4000);
+
 render(<App />, document.getElementById('app'));

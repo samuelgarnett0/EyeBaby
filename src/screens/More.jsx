@@ -15,6 +15,7 @@ import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { isPro, PRO_PRICE } from '../lib/pro.js';
 import { openSettings, openCustomise, TrackersHero } from './Settings.jsx';
 import { openExport } from './Export.jsx';
+import { openInvite } from './Invite.jsx';
 import { GrowthPanel } from './Growth.jsx';
 import { AllergyPanel } from './Allergy.jsx';
 
@@ -96,6 +97,7 @@ export function MoreScreen({ go }) {
         <Row ico="🩺" title="Symptom helper" sub="Not sure what's wrong? Step-by-step, with NHS links" onClick={openSymptomHelper} />
         <Row ico="💞" title="Family sharing" sub="Swap updates by file, or link phones live" onClick={openFamily} />
         <Row ico="📤" title="Export, share & import" sub="PDFs for GP & nursery, backup, Huckleberry" onClick={openExport} />
+        <Row ico="💛" title="Invite friends" sub="Share EveryCoo – unlock exclusive glows and free Pro" onClick={openInvite} />
       </Card>
 
       <h3 class="more-head">App</h3>

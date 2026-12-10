@@ -107,7 +107,7 @@ export function applyRemote(changes) {
 }
 
 // ---------- firebase ----------
-async function loadFirebase() {
+export async function loadFirebase() {
   if (fb) return fb;
   const [{ initializeApp }, auth, fs] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
   const emu = useEmulator();
