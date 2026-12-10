@@ -23,6 +23,7 @@ import { SleepModeHost } from './screens/SleepMode.jsx';
 import { DevelopmentScreen } from './screens/Development.jsx';
 import { MomentViewerHost } from './screens/Moments.jsx';
 import { StoryHost, StoriesScreen } from './screens/Stories.jsx';
+import { fitCols } from './lib/cols.js';
 import { ActivitiesScreen, PlayScreen, BooksScreen, TvScreen, BathsScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
 import { SchoolScreen } from './screens/School.jsx';
@@ -131,6 +132,7 @@ export function App() {
     const set = (k, v) => { if (root.dataset[k] !== v) root.dataset[k] = v; };
     const tick = () => {
       raf = 0;
+      fitCols();
       const y = el.scrollTop;
       const dy = y - last; last = y;
       acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
@@ -162,7 +164,7 @@ export function App() {
   }, []);
   useEffect(() => { applyMotion(settings.motion); }, [settings.motion]);
   // Tablets & unfolded phones: each column scrolls on its own ('split', default) or the page scrolls as one ('classic').
-  useEffect(() => { document.documentElement.dataset.colscroll = settings.colScroll === 'classic' ? 'classic' : 'split'; }, [settings.colScroll]);
+  useEffect(() => { document.documentElement.dataset.colscroll = settings.colScroll === 'classic' ? 'classic' : 'split'; fitCols(); }, [settings.colScroll]);
   useEffect(() => { initWidgets((s) => quickCatalog(s)); }, []);
   // Birthday / Christmas / Easter reminders: refresh once a day-ish and whenever the app opens.
   useEffect(() => {
@@ -180,6 +182,7 @@ export function App() {
     setPrev(to > from ? 'right' : 'left');
     setTab(id);
     scroller.current?.scrollTo({ top: 0 });
+    requestAnimationFrame(() => requestAnimationFrame(fitCols)); setTimeout(fitCols, 450);
     document.documentElement.dataset.topbar = '0';
   };
 

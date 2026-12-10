@@ -1934,7 +1934,7 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
   html[data-colscroll='split'] .split-wide > .split-main,
   html[data-colscroll='split'] .split-wide > .split-side {
     position: sticky; top: calc(var(--safe-top) + 6px);
-    max-height: calc(100dvh - var(--safe-top) - 12px);
+    max-height: calc(100dvh - max(var(--col-top, 0px), var(--safe-top) + 6px));
     overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
     padding: 6px 8px calc(var(--safe-bottom) + 108px); margin: -6px -8px 0;
   }

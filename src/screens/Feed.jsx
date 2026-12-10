@@ -1,6 +1,7 @@
 import { ChildChip } from './Children.jsx';
 import { Board } from '../ui/Board.jsx';
 import { useState, useRef } from 'preact/hooks';
+import { fitCols } from '../lib/cols.js';
 import { useStore } from '../lib/store.js';
 import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { useWide } from '../ui/CardBoard.jsx';
@@ -344,7 +345,7 @@ export function FeedScreen() {
         <button class="fab-small" onClick={() => openFeed(on.bottle ? 'bottle' : first)} aria-label="Log feed"><Icon name="plus" /></button>
       </header>
       {wide ? (
-        <div class="split-wide">
+        <div class="split-wide" ref={fitCols}>
           <div class="split-main">{main}</div>
           <aside class="split-side"><SectionTitle>History</SectionTitle><HistoryPanel feeds={feeds} on={on} /></aside>
         </div>

@@ -2,6 +2,7 @@ import { ChildChip } from './Children.jsx';
 import { Board } from '../ui/Board.jsx';
 import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
+import { fitCols } from '../lib/cols.js';
 import { useWide } from '../ui/CardBoard.jsx';
 import { useStore, upsert, remove, getState } from '../lib/store.js';
 import { predictSleep, lastNDays } from '../lib/stats.js';
@@ -234,7 +235,7 @@ export function SleepScreen() {
         <button class="fab-small" onClick={() => openSleepForm()} aria-label="Add sleep"><Icon name="plus" /></button>
       </header>
       {wide ? (
-        <div class="split-wide">
+        <div class="split-wide" ref={fitCols}>
           <div class="split-main">{main}</div>
           <aside class="split-side"><SectionTitle>History</SectionTitle><SleepHistory sleeps={sleeps} /></aside>
         </div>

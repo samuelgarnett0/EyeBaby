@@ -1,9 +1,15 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.31.0-alpha';
+export const VERSION = '0.31.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.31.1', date: '2026-12-10', title: 'Smoother two-column scrolling', was: null,
+    items: [
+      'Two-column scrolling on tablets and unfolded phones: each column now fits the screen exactly. Scrolling to the end stops with the last card sitting just above the bottom bar, with the usual gap. No more extra swipe to pull it clear.',
+    ],
+  },
   {
     v: '0.31.0', date: '2026-12-10', title: 'Each side scrolls on its own', was: null,
     items: [

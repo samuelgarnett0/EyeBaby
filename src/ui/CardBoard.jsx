@@ -4,6 +4,7 @@
 import { Component } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { fitCols } from '../lib/cols.js';
 import { haptic } from '../lib/native.js';
 import { onBack } from '../lib/nav.js';
 
@@ -54,6 +55,7 @@ const MAX_SPEED = 22;       // px per frame
 
 export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen', locked, columns = true }) {
   const wideScreen = useWide();
+  useEffect(() => { fitCols(); });
   const wide = columns && wideScreen;
   const L = resolveLayout(cards, layout);
   const [live, setLive] = useState(L);

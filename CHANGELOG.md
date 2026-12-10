@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.31.1-alpha · Smoother two-column scrolling
+_2026-12-10_
+
+- Two-column scrolling on tablets and unfolded phones: each column now fits the screen exactly. Scrolling to the end stops with the last card sitting just above the bottom bar, with the usual gap. No more extra swipe to pull it clear.
+
 ## 0.31.0-alpha · Each side scrolls on its own
 _2026-12-10_
 

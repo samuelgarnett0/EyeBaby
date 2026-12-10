@@ -2,6 +2,7 @@ import { ChildChip } from './Children.jsx';
 import { Board } from '../ui/Board.jsx';
 import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
+import { fitCols } from '../lib/cols.js';
 import { useWide } from '../ui/CardBoard.jsx';
 import { useStore, upsert, remove } from '../lib/store.js';
 import { nappyStats } from '../lib/stats.js';
@@ -226,7 +227,7 @@ export function NappyScreen() {
         <button class="fab-small" onClick={() => openNappy('dirty')} aria-label="Log nappy"><Icon name="plus" /></button>
       </header>
       {wide ? (
-        <div class="split-wide">
+        <div class="split-wide" ref={fitCols}>
           <div class="split-main">{main}</div>
           <aside class="split-side"><SectionTitle>History</SectionTitle><NappyHistory nappies={nappies} /></aside>
         </div>
