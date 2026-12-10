@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.21.1-alpha · Safer doses and no double logging
+_2026-12-10_
+
+- If a medicine looks like a double dose, a big red alert now pops up over everything with a strong vibration. It shows who logged the last dose and when, with a large Don't give it button.
+- Dose warnings now sit at the top of the form, not the bottom.
+- Logging anyway now takes a 3-second hold (it was 1.4 seconds), with a countdown and a buzz each second.
+- Two parents logging the same thing: if a feed of the same type, a nappy or a sleep was logged in the last few minutes, the app asks "Already logged?" and says who logged it before adding another.
+
 ## 0.21.0-alpha · Full-screen stories, your own books and narration
 _2026-12-10_
 

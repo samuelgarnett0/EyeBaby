@@ -19,6 +19,14 @@ export function haptic(kind = 'light') {
   } catch { /* ignore */ }
 }
 
+/** A strong, unmissable buzz for safety alerts (double doses). Ignores the light-haptics setting on purpose. */
+export function alarmBuzz() {
+  try {
+    if (!isNative) { navigator.vibrate?.([450, 140, 450, 140, 800]); return; }
+    [[0, 450], [590, 450], [1180, 800]].forEach(([at, ms]) => setTimeout(() => Haptics.vibrate({ duration: ms }).catch(() => {}), at));
+  } catch { /* ignore */ }
+}
+
 let permChecked = false;
 async function ensurePermission() {
   if (!isNative) return false;

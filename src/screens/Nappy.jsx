@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
 import { useWide } from '../ui/CardBoard.jsx';
 import { useStore, upsert, remove } from '../lib/store.js';
@@ -40,9 +41,12 @@ export function openNappy(kind = 'wet', initial = null) {
 }
 
 export function quickNappy(kind) {
-  upsert('nappies', { kind, t: Date.now(), wet: kind === 'wet' ? 'medium' : null }, 't');
-  haptic('success');
-  toast(kind === 'wet' ? 'Wet nappy logged 💧' : 'Logged');
+  const item = { kind, t: Date.now(), wet: kind === 'wet' ? 'medium' : null };
+  guardDouble('nappies', item, () => {
+    upsert('nappies', item, 't');
+    haptic('success');
+    toast(kind === 'wet' ? 'Wet nappy logged 💧' : 'Logged');
+  });
 }
 
 const colourOf = (id) => POO_COLOURS.find((c) => c.id === id);
@@ -61,10 +65,12 @@ function NappyForm({ kind, initial, close }) {
     const item = { ...n };
     if (!dirty) Object.assign(item, { colour: null, consistency: null, amount: null });
     if (!wet) item.wet = null;
-    upsert('nappies', item, 't');
-    haptic('success');
-    toast(item.bypass ? 'Logged – outfit change time 😅' : initial ? 'Nappy updated' : 'Nappy logged ✨');
-    close();
+    guardDouble('nappies', item, () => {
+      upsert('nappies', item, 't');
+      haptic('success');
+      toast(item.bypass ? 'Logged – outfit change time 😅' : initial ? 'Nappy updated' : 'Nappy logged ✨');
+      close();
+    }, { editing: !!initial });
   };
   return (
     <div class="form">

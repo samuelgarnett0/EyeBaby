@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 
 const KEY = 'eyebaby:v1';
+/** This phone's id (the same one sync uses). */
+export const DEVICE_ID = (() => { try { let d = localStorage.getItem('everycoo:device'); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('everycoo:device', d); } return d; } catch { return 'local'; } })();
 
 export const uid = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -233,7 +235,8 @@ export function upsert(coll, item, sortKey = 'start') {
   setState((s) => {
     const list = s[coll];
     const i = item.id ? list.findIndex((x) => x.id === item.id) : -1;
-    const next = i >= 0 ? list.map((x) => (x.id === item.id ? { ...x, ...item } : x)) : [...list, { ...item, id: item.id || uid() }];
+    // new records remember which phone (and parent) logged them, so a near-duplicate can say who
+    const next = i >= 0 ? list.map((x) => (x.id === item.id ? { ...x, ...item } : x)) : [...list, { by: DEVICE_ID, byName: (s.settings?.parentName || '').trim() || undefined, ...item, id: item.id || uid() }];
     return { [coll]: sortKey ? sortDesc(next, sortKey) : next };
   });
 }

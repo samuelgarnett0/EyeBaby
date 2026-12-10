@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { guardDouble } from '../ui/double.jsx';
 import { getState, upsert, remove, setTimer, updateCustom, useStore } from '../lib/store.js';
 import {
   fmtClock, fmtTime, toLocalInput, fromLocalInput, isNight, volUnit, toDisplayVol, fromDisplayVol, fmtVol, MIN,
@@ -169,12 +170,14 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
       delete item.food;
       delete item.night;
     }
-    upsert('feeds', item);
-    onSaved?.(item);
-    haptic('success');
-    toast(initial ? 'Feed updated' : 'Feed logged ✨');
-    afterFeedSaved();
-    close();
+    guardDouble('feeds', item, () => {
+      upsert('feeds', item);
+      onSaved?.(item);
+      haptic('success');
+      toast(initial ? 'Feed updated' : 'Feed logged ✨');
+      afterFeedSaved();
+      close();
+    }, { editing: !!initial });
   };
 
   return (

@@ -1,9 +1,18 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.21.0-alpha';
+export const VERSION = '0.21.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.21.1', date: '2026-12-10', title: 'Safer doses and no double logging', was: null,
+    items: [
+      'If a medicine looks like a double dose, a big red alert now pops up over everything with a strong vibration. It shows who logged the last dose and when, with a large Don\'t give it button.',
+      'Dose warnings now sit at the top of the form, not the bottom.',
+      'Logging anyway now takes a 3-second hold (it was 1.4 seconds), with a countdown and a buzz each second.',
+      'Two parents logging the same thing: if a feed of the same type, a nappy or a sleep was logged in the last few minutes, the app asks "Already logged?" and says who logged it before adding another.',
+    ],
+  },
   {
     v: '0.21.0', date: '2026-12-10', title: 'Full-screen stories, your own books and narration', was: null,
     items: [

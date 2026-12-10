@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
 import { useWide } from '../ui/CardBoard.jsx';
 import { useStore, upsert, remove, getState } from '../lib/store.js';
@@ -16,9 +17,13 @@ export function startSleep(kind) {
   const s = getState();
   if (s.sleeps.some((x) => !x.end)) { toast('Already asleep – wake up first', 'warn'); return; }
   kind = kind || (isNight(Date.now()) ? 'night' : 'nap');
-  upsert('sleeps', { kind, start: Date.now(), end: null });
-  haptic('success');
-  toast(kind === 'night' ? 'Goodnight 🌙' : 'Nap started 💤');
+  const item = { kind, start: Date.now(), end: null };
+  guardDouble('sleeps', item, () => {
+    if (getState().sleeps.some((x) => !x.end)) return;
+    upsert('sleeps', item);
+    haptic('success');
+    toast(kind === 'night' ? 'Goodnight 🌙' : 'Nap started 💤');
+  });
 }
 
 export function wakeUp() {
@@ -38,8 +43,7 @@ function SleepForm({ initial, close }) {
   const set = (p) => setF((x) => ({ ...x, ...p }));
   const save = () => {
     if (f.end && f.end <= f.start) { toast('End must be after start', 'warn'); return; }
-    upsert('sleeps', f);
-    haptic('success'); toast('Sleep saved'); close();
+    guardDouble('sleeps', f, () => { upsert('sleeps', f); haptic('success'); toast('Sleep saved'); close(); }, { editing: !!initial });
   };
   return (
     <div class="form">

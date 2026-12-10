@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { Fragment } from 'preact';
+import { createPortal } from 'preact/compat';
+import { whoLogged } from '../ui/double.jsx';
 import { useStore, upsert, remove, getState, setState, uid, allDoses, childList } from '../lib/store.js';
 import { medStatus, doseWarnings, stockInfo, parseDose } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtDateTime, fmtDay, toLocalInput, fromLocalInput, until, ago, DAY, HOUR, MIN } from '../lib/format.js';
-import { haptic, scheduleReminder, notifyNow, scheduleDaily, cancelReminder, resizeImage } from '../lib/native.js';
+import { haptic, alarmBuzz, scheduleReminder, notifyNow, scheduleDaily, cancelReminder, resizeImage } from '../lib/native.js';
 import { Card, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, Segmented, Toggle, useNow, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus, earlyDoseWarning } from '../lib/meds.js';
@@ -92,23 +94,47 @@ export function scheduleAfterDose(med) {
   if (st.nextAllowed) scheduleReminder(key, st.nextAllowed, `${med.name} can be given again`, `If ${who} needs it, the next dose is now allowed (${fmtDur(med.minGapH * HOUR)} since the last). No need if they're comfortable.`);
 }
 
-function HoldButton({ label, onDone }) {
+function HoldButton({ label, onDone, ms = 1400 }) {
   const [p, setP] = useState(0);
-  const raf = useRef(); const start = useRef();
+  const raf = useRef(); const start = useRef(); const lastSec = useRef(0);
   const tick = () => {
-    const v = Math.min(1, (Date.now() - start.current) / 1400);
+    const el = Date.now() - start.current;
+    const v = Math.min(1, el / ms);
     setP(v);
+    const sec = Math.floor(el / 1000);
+    if (sec > lastSec.current && v < 1) { lastSec.current = sec; haptic('medium'); }
     if (v >= 1) { haptic('heavy'); onDone(); return; }
     raf.current = requestAnimationFrame(tick);
   };
-  const down = () => { start.current = Date.now(); haptic('warning'); raf.current = requestAnimationFrame(tick); };
+  const down = () => { start.current = Date.now(); lastSec.current = 0; haptic('warning'); raf.current = requestAnimationFrame(tick); };
   const up = () => { cancelAnimationFrame(raf.current); setP(0); };
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  const left = Math.ceil((ms * (1 - p)) / 1000);
   return (
     <button type="button" class="btn btn-danger hold-btn grow" onPointerDown={down} onPointerUp={up} onPointerLeave={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
       <span class="hold-fill" style={{ transform: `scaleX(${p})` }} />
-      <span class="hold-label">{label}</span>
+      <span class="hold-label">{p > 0 && p < 1 ? `Keep holding… ${left}` : label}</span>
     </button>
+  );
+}
+
+/** Pops over everything with a strong buzz when a dose looks unsafe, so it can't be missed at 3am. */
+function DoseAlert({ med, warnings, lastDose, onStop, onChecked }) {
+  useEffect(() => { alarmBuzz(); }, []);
+  return createPortal(
+    <div class="dose-alert-wrap" role="alertdialog" aria-modal="true">
+      <div class="dose-alert">
+        <div class="da-ico">⚠️</div>
+        <div class="da-kicker">Check before giving</div>
+        <h2>{warnings[0].title}</h2>
+        {warnings.map((w, i) => <p key={i} class={i ? 'da-more' : ''}>{i ? <b>{w.title}. </b> : null}{w.text}</p>)}
+        {lastDose && <div class="da-last"><MedGlyph m={med} photo={false} size={22} /><span><b>{whoLogged(lastDose)}</b> {med.name} at <b>{fmtTime(lastDose.t)}</b> ({ago(lastDose.t)}){lastDose.dose ? ` · ${fmtDoseAmt(med, lastDose.dose)}` : ''}</span></div>}
+        <button type="button" class="da-stop" onClick={onStop}>Don't give it</button>
+        <button type="button" class="da-go" onClick={onChecked}>I've checked · show the form</button>
+        <p class="da-help">If unsure, check with a pharmacist, GP or 111.</p>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -142,6 +168,7 @@ function DoseForm({ medId, initial, close }) {
   const [dose, setDose] = useState(initial?.dose ?? med?.dose ?? '');
   const [note, setNote] = useState(initial?.note || '');
   const [bottle, setBottle] = useState(initial?.bottle || 'same');
+  const [seenAlert, setSeenAlert] = useState(null);
   useEffect(() => { if (!initial && med) { setDose(med.dose || ''); setBottle('same'); } }, [mid]);
   if (!meds.length) return <Empty icon="💊" text="Add a medicine first." action={<Btn onClick={() => { close(); openMedEditor(); }}>Add medicine</Btn>} />;
   if (!med) return null;
@@ -153,6 +180,8 @@ function DoseForm({ medId, initial, close }) {
   const firstEver = !initial && !lastDose;
   const partnerByFile = !initial && Object.keys(swapPartners()).length > 0 && !['synced', 'syncing'].includes(getSyncStatus().state);
   const danger = warnings.some((w) => w.level === 'danger');
+  const alertKey = danger ? `${mid}|${warnings.filter((w) => w.level === 'danger').map((w) => w.title).join('|')}` : '';
+  const showAlert = danger && !initial && seenAlert !== alertKey;
   const tracking = med.stock?.track;
   const amt = parseDose(dose) || 0;
   const info = stockInfo(med, allDoses(s));
@@ -209,6 +238,13 @@ function DoseForm({ medId, initial, close }) {
       <Field label="Medicine">
         <Chips options={[...meds, ...(med.deleted && !meds.includes(med) ? [med] : [])].map((m) => ({ value: m.id, label: m.deleted ? `${m.name} (deleted)` : m.name }))} value={mid} onChange={(v) => v && setMid(v)} />
       </Field>
+      {showAlert && <DoseAlert med={med} warnings={warnings.filter((w) => w.level === 'danger')} lastDose={lastDose} onStop={() => { haptic('light'); setSeenAlert(alertKey); close(); toast('Not logged. Good call to check.'); }} onChecked={() => setSeenAlert(alertKey)} />}
+      {warnings.map((w, i) => (
+        <div key={i + w.title} class={`alert dose-warn ${w.level} ${w.level === 'danger' ? 'shake' : 'pop-in'}`}>
+          <Icon name="alert" size={22} />
+          <div><b>{w.title}</b><p>{w.text}</p></div>
+        </div>
+      ))}
       <div class="med-summary">
         {med.photo && <button type="button" class="med-thumb" onClick={() => openPhoto(med.photo, med.name)}><img src={med.photo} alt="" /></button>}
         <div class="med-rules">
@@ -255,16 +291,10 @@ function DoseForm({ medId, initial, close }) {
       )}
       <Field label="Notes"><input class="input" value={note} onInput={(e) => setNote(e.currentTarget.value)} placeholder="Given by…, reason…" /></Field>
 
-      {warnings.map((w, i) => (
-        <div key={i + w.title} class={`alert ${w.level} ${w.level === 'danger' ? 'shake' : 'pop-in'}`}>
-          <Icon name="alert" size={22} />
-          <div><b>{w.title}</b><p>{w.text}</p></div>
-        </div>
-      ))}
 
       <div class="row gap sticky-actions">
         {initial && <Btn kind="ghost" onClick={del}><Icon name="trash" size={18} /></Btn>}
-        {danger ? <HoldButton label="Hold to log anyway" onDone={() => save(true)} /> : <Btn class="grow" onClick={() => save(false)}>Log dose</Btn>}
+        {danger ? <HoldButton label="Hold 3 seconds to log anyway" ms={3000} onDone={() => save(true)} /> : <Btn class="grow" onClick={() => save(false)}>Log dose</Btn>}
       </div>
       {danger && <p class="muted small center">If unsure, don't give it – check with a pharmacist, GP or 111/your local health line.</p>}
     </div>

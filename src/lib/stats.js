@@ -374,7 +374,7 @@ export function doseWarnings(med, meds, doses, t, ignoreId = null) {
     const diff = Math.abs(t - d.t);
     const same = d.medId === med.id;
     if (diff < 15 * MIN && same) {
-      warnings.push({ level: 'danger', title: 'Possible double dose!', text: `${otherMed?.name || 'This medicine'} was already logged ${Math.round(diff / MIN)} min ${d.t <= t ? 'before' : 'after'} this time. Did someone else already give it?` });
+      warnings.push({ level: 'danger', title: 'Possible double dose!', text: `${otherMed?.name || 'This medicine'} was already logged ${Math.round(diff / MIN) < 1 ? 'moments' : `${Math.round(diff / MIN)} min`} ${d.t <= t ? 'before' : 'after'} this time. Did someone else already give it?` });
     } else {
       warnings.push({
         level: 'danger',
