@@ -88,7 +88,7 @@ export const defaultState = () => ({
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
     haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
     parentName: '', wellbeing: true, bgAnim: true, dock: ['feed', 'sleep', 'health'],
-    bottleLifeMin: 120, bottleFridgeH: 24,
+    bottleLifeMin: 120, bottleFridgeH: 24, pumpTo: 'fridge', lastFormula: null,
     features: { tv: false, play: false, books: false, baths: false, occasions: false }, tvGoalMin: null,
     occasionRemind: [14, 7, 1, 0], occasionHour: 9, eastereggs: true,
   },
@@ -124,6 +124,8 @@ export const defaultState = () => ({
   storybooks: [], // shared: your own books { title, pages: [mediaId], ages } – page pictures live in IndexedDB
   narrations: {}, // shared: { [storyId]: { by, pages: { [index]: mediaId }, at } }
   occasions: [],  // shared: other people's birthdays & custom events { name, kind, date MM-DD or ISO, year, emoji }
+  formulas: [],   // shared: formula brands/types and their tubs (lib/milkStock.js)
+  stash: [],      // shared: pumped milk in the fridge/freezer { ml, at, where }
   presents: [],   // shared: { occ, year, dir: give|got, title, who, childId, status, price, thanked, egg }
   timers: { breast: null, sleep: null, pump: null, bottles: [], tv: null },
 });

@@ -34,6 +34,7 @@ import { TvLiveCard, BathLiveCard, toggleTv, openPlay, openRead, featureOn, Feat
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { SchoolTodayCard, openSchoolBag } from './School.jsx';
 import { VaccineDueCard } from './Vaccines.jsx';
+import { MilkStockBanner } from './MilkStock.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
@@ -501,6 +502,7 @@ function Alerts() {
       <RequiredMeds />
       <HealthAlerts />
       <LowStockBanner />
+      <MilkStockBanner />
       <TrackersIntro />
     </>
   );

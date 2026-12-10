@@ -13,7 +13,7 @@ import { isStoreBuild } from './native.js';
 
 const CHILD_ARRAYS = ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts', 'vaccines'];
 const CHILD_SINGLES = ['baby', 'ladder', 'timers'];
-const SHARED_ARRAYS = ['meds', 'occasions', 'presents'];
+const SHARED_ARRAYS = ['meds', 'occasions', 'presents', 'formulas', 'stash'];
 const SHARED_SINGLES = ['custom'];
 
 const LS = 'everycoo:sync';
@@ -88,7 +88,8 @@ export function applyRemote(changes) {
           const list = (box[coll] || []).filter((x) => x.id !== rid);
           box[coll] = deleted ? list : [...list, data];
           const key = ['nappies', 'growth', 'readings', 'doses', 'reads', 'play', 'baths', 'checks', 'appts', 'vaccines'].includes(coll) ? 't' : ['books', 'presents', 'occasions'].includes(coll) ? 'added' : 'start';
-          if (coll !== 'meds') box[coll].sort((a, b) => (b[key] || 0) - (a[key] || 0));
+          if (coll === 'stash') box[coll].sort((a, b) => a.at - b.at);
+          else if (coll !== 'meds' && coll !== 'formulas') box[coll].sort((a, b) => (b[key] || 0) - (a[key] || 0));
         } else if (coll === 'baby') {
           if (deleted) removedKids.push(child);
           else { const box = container(child); box.baby = { ...data, id: child }; }
@@ -194,7 +195,7 @@ export async function startSync(code, mode = 'resume') {
         applying = true;
         setState((s) => {
           const keep = { ...emptyChild({ id: remoteKids[0] }), quick: s.quick };
-          return { ...keep, profiles: {}, childOrder: [], meds: [] };
+          return { ...keep, profiles: {}, childOrder: [], meds: [], formulas: [], stash: [] };
         });
         applying = false;
       }

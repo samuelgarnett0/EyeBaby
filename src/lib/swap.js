@@ -175,7 +175,7 @@ export function applySwap(info, mode = 'merge', skip = new Set()) {
   refresh();
   if (mode === 'theirs') {
     const first = (p.kids || [])[0]?.id;
-    if (first) setState((s) => ({ ...emptyChild({ id: first }), quick: s.quick, profiles: {}, childOrder: [], meds: [], occasions: [], presents: [] }));
+    if (first) setState((s) => ({ ...emptyChild({ id: first }), quick: s.quick, profiles: {}, childOrder: [], meds: [], occasions: [], presents: [], formulas: [], stash: [] }));
     refresh();
   }
   const changes = [];

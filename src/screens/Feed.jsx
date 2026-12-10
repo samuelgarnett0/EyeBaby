@@ -16,6 +16,7 @@ import { openFeed, feedSummary } from './feedForms.jsx';
 import { SolidsPanel } from './Solids.jsx';
 import { WeaningGuide } from './Weaning.jsx';
 import { RowTime } from '../ui/who.jsx';
+import { MilkStockPanel } from './MilkStock.jsx';
 
 export function groupByDay(items, key = 'start') {
   const out = [];
@@ -320,6 +321,7 @@ export function FeedScreen() {
     { value: 'overview', label: 'Insights' },
     on.solids && { value: 'solids', label: 'Solids' },
     on.pump && { value: 'pump', label: 'Pump' },
+    (on.bottle || on.pump) && { value: 'stock', label: 'Milk stock' },
     { value: 'guide', label: 'Guide' },
     !wide && { value: 'history', label: 'History' },
   ].filter(Boolean);
@@ -332,6 +334,7 @@ export function FeedScreen() {
         {cur === 'overview' && <Overview feeds={feeds} onSeeAll={() => (wide ? document.querySelector('.split-side')?.scrollIntoView({ behavior: 'smooth' }) : setTab('history'))} />}
         {cur === 'solids' && <SolidsPanel onLog={() => openFeed('solids')} />}
         {cur === 'pump' && <Pumping feeds={feeds} />}
+        {cur === 'stock' && <MilkStockPanel showFormula={on.bottle} showStash={on.pump || on.bottle} />}
         {cur === 'guide' && <WeaningGuide />}
         {cur === 'history' && <HistoryPanel feeds={feeds} on={on} />}
       </div>

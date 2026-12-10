@@ -6,7 +6,8 @@ import { getState, setState, useStore, uid } from '../lib/store.js';
 import { fmtTime, fmtDur, fmtVol, toDisplayVol, fromDisplayVol, volUnit, MIN, HOUR } from '../lib/format.js';
 import { haptic, scheduleReminder, cancelReminder } from '../lib/native.js';
 import { Card, Btn, Chips, Field, Stepper, Segmented, openSheet, toast, useNow } from '../ui/kit.jsx';
-import { MILK_TYPES, openFeed } from './feedForms.jsx';
+import { MILK_TYPES, openFeed, FormulaPick } from './feedForms.jsx';
+import { defaultFormula, liveFormulas, formulaName, stockForBottle } from '../lib/milkStock.js';
 
 const fmtClockInput = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -55,7 +56,7 @@ function MadeBottleForm({ close }) {
   const settings = useStore((st) => st.settings);
   const last = s.feeds.filter((f) => f.type === 'bottle').sort((a, b) => b.start - a.start)[0];
   const unit = volUnit();
-  const [b, setB] = useState({ amount: toDisplayVol(last?.amount || s.custom.bottleAmounts[2] || 120), milk: last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0 });
+  const [b, setB] = useState({ amount: toDisplayVol(last?.amount || s.custom.bottleAmounts[2] || 120), milk: last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0, formulaId: defaultFormula(s)?.id || null });
   const set = (p) => setB((x) => ({ ...x, ...p }));
   // made: "x min ago" chips, or a time typed in (for a bottle someone forgot to log until later)
   const madeAt = () => {
@@ -72,7 +73,12 @@ function MadeBottleForm({ close }) {
     const amount = Math.round(fromDisplayVol(b.amount));
     if (!amount) { toast('Add an amount', 'warn'); return; }
     if (gone) { toast(`A bottle made at ${fmtTime(made)} is already past its time – best to make a fresh one`, 'warn'); return; }
-    const item = { id: uid(), made, expires, amount, milk: b.milk, milkTop: b.milk === 'cow' ? b.milkTop : undefined, fridge: b.fridge };
+    const fm = liveFormulas().find((x) => x.id === b.formulaId);
+    const item = { id: uid(), made, expires, amount, milk: b.milk, milkTop: b.milk === 'cow' ? b.milkTop : undefined, fridge: b.fridge, formulaId: fm?.id, formulaName: fm ? formulaName(fm) : undefined };
+    // the powder / pumped milk is used when the bottle is made, not when it's drunk
+    const took = stockForBottle({ type: 'bottle', milk: b.milk, amount, formulaId: fm?.id, start: made });
+    if (took) item.took = took;
+    if (fm) setState((st) => ({ settings: { ...st.settings, lastFormula: fm.id } }));
     setBottles((list) => [...list, item]);
     remind(item);
     haptic('success');
@@ -82,6 +88,7 @@ function MadeBottleForm({ close }) {
   return (
     <div class="form">
       <Field label="What's in it?"><Chips options={MILK_TYPES} value={b.milk} onChange={(v) => v && set({ milk: v })} /></Field>
+      <FormulaPick milk={b.milk} value={b.formulaId} amount={fromDisplayVol(b.amount)} onChange={(v) => set({ formulaId: v })} />
       <Field label={`Amount (${unit})`}>
         <Stepper value={b.amount} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} unit={unit} onChange={(v) => set({ amount: v })} />
         <Chips options={s.custom.bottleAmounts.map((a) => ({ value: toDisplayVol(a), label: `${toDisplayVol(a)}` }))} value={b.amount} onChange={(v) => v && set({ amount: v })} />
@@ -116,7 +123,7 @@ export function MadeBottlesCard() {
         const life = b.expires - b.made;
         const frac = Math.max(0, Math.min(1, left / life));
         const state = left <= 0 ? 'gone' : left < 15 * MIN ? 'soon' : 'ok';
-        const feed = () => openFeed('bottle', null, { milk: b.milk, milkTop: b.milkTop || 'blue', amountDisplay: toDisplayVol(b.amount), start: b.started || Date.now() }, (f) => {
+        const feed = () => openFeed('bottle', null, { milk: b.milk, milkTop: b.milkTop || 'blue', formulaId: b.formulaId, fromMade: true, amountDisplay: toDisplayVol(b.amount), start: b.started || Date.now() }, (f) => {
           const left = b.amount - (f?.amount || 0);
           if (f?.amount && left >= 10) {
             // some left: keep it, now with the shorter "already drunk from" time
@@ -136,7 +143,7 @@ export function MadeBottlesCard() {
             <div class="mb-head">
               <span class="mb-ico">{b.fridge ? '❄️' : '🍼'}</span>
               <div class="row-main">
-                <b>{fmtVol(b.amount)}{b.started ? ' left' : ''} · {milkLabel(b.milk)}</b>
+                <b>{fmtVol(b.amount)}{b.started ? ' left' : ''} · {b.milk === 'formula' && b.formulaName ? b.formulaName : milkLabel(b.milk)}</b>
                 <span class="row-sub">
                   {state === 'gone' ? `No longer good since ${fmtTime(b.expires)} – best to throw it away`
                     : `${state === 'soon' ? '⚠️ ' : ''}Good for ${fmtDur(left)} · until ${fmtTime(b.expires)}`}
