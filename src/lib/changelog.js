@@ -1,9 +1,18 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.23.0-alpha';
+export const VERSION = '0.24.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.24.0', date: '2026-12-10', title: 'Sleep mode on both screens of a fold', was: null,
+    items: [
+      'On a folding phone, Sleep mode → 🪟 Cover screen puts the night clock and four one-tap buttons on the cover screen: Wet, Dirty, Asleep / Woke up, and Sound. The inner screen becomes a soft glow for the room.',
+      'Tap Brighter on the inner screen for more light. Colour changes both screens.',
+      'Cover screen buttons log straight away and confirm on the cover. If a nappy was logged moments ago, it says so, and a second tap adds it anyway.',
+      'This uses Android\'s dual-screen feature. If your phone doesn\'t offer it, Sleep mode says so and Fold split still works.',
+    ],
+  },
   {
     v: '0.23.0', date: '2026-12-10', title: 'Smoother scrolling and bigger large cards', was: null,
     items: [

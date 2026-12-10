@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.24.0-alpha · Sleep mode on both screens of a fold
+_2026-12-10_
+
+- On a folding phone, Sleep mode → 🪟 Cover screen puts the night clock and four one-tap buttons on the cover screen: Wet, Dirty, Asleep / Woke up, and Sound. The inner screen becomes a soft glow for the room.
+- Tap Brighter on the inner screen for more light. Colour changes both screens.
+- Cover screen buttons log straight away and confirm on the cover. If a nappy was logged moments ago, it says so, and a second tap adds it anyway.
+- This uses Android's dual-screen feature. If your phone doesn't offer it, Sleep mode says so and Fold split still works.
+
 ## 0.23.0-alpha · Smoother scrolling and bigger large cards
 _2026-12-10_
 
