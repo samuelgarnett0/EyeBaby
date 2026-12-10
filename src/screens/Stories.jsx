@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'preact/hooks';
-import { useStore, getState, updateSettings } from '../lib/store.js';
+import { useStore, getState, updateSettings, upsert, uid } from '../lib/store.js';
 import { ageMonths } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, SectionTitle, openSheet, Btn } from '../ui/kit.jsx';
-import { ChildChip } from './Children.jsx';
 import { STORIES, AGE_BANDS, storiesFor, bandStories, ageText } from '../lib/stories.js';
 
 function Cover({ story, big }) {
@@ -29,19 +28,19 @@ function StoryTile({ story, big }) {
   );
 }
 
-export function StoriesScreen() {
+/** EveryCoo's built-in picture books – lives in the Books tracker, for a quick story in a pinch. */
+export function StoriesPanel() {
   const s = useStore();
   const months = ageMonths(s.baby.birth);
   const picks = storiesFor(months).slice(0, 3);
   const name = s.baby.name || 'your little one';
   return (
-    <div class="screen">
-      <header class="screen-head"><h1>Stories</h1><ChildChip /></header>
+    <>
       <Card class="stories-hero">
         <span class="sh-coo">🕊️</span>
         <div>
           <b>Stories with EveryCoo</b>
-          <p class="muted">Short picture books starring Coo the little dove. The ones marked 👆 are interactive: let them tap the pictures.</p>
+          <p class="muted">No book to hand? Read one of these short picture books starring Coo the little dove. The ones marked 👆 are interactive: let them tap the pictures. Each one you finish goes in the reading log.</p>
         </div>
       </Card>
       {picks.length > 0 && (
@@ -57,7 +56,7 @@ export function StoriesScreen() {
         </div>
       ))}
       <p class="muted center small-note">More stories are on the way.</p>
-    </div>
+    </>
   );
 }
 
@@ -167,6 +166,7 @@ function Reader({ story, close }) {
     const read = { ...(getState().settings.storiesRead || {}) };
     read[story.id] = (read[story.id] || 0) + 1;
     updateSettings({ storiesRead: read });
+    upsert('reads', { id: uid(), t: Date.now(), bookId: null, title: story.title, note: 'EveryCoo story' }, 't');
   }, [end]);
   const others = storiesFor(ageMonths(getState().baby.birth)).filter((s) => s.id !== story.id).slice(0, 2);
 

@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(FileInboxPlugin.class);
+        registerPlugin(SleepSoundPlugin.class);
         if ("store".equals(BuildConfig.FLAVOR)) {
             registerPlugin(StoreBuildPlugin.class);   // Play Store preview: no self-updater
         } else {

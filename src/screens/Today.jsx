@@ -9,7 +9,7 @@ import { openNappy, quickNappy, nappySummary } from './Nappy.jsx';
 import { LowStockBanner, medsForChild, childDoses, openFixDoses } from './Meds.jsx';
 import { requiredStatus, fmtDoseAmt } from '../lib/meds.js';
 import { switchChild } from '../lib/store.js';
-import { openChildren, Avatar } from './Children.jsx';
+import { openChildren, Avatar, useChildSwipe } from './Children.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { useIsPro, isPro } from '../lib/pro.js';
@@ -32,6 +32,7 @@ import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
 import { SoundMini, useSound } from './SleepSounds.jsx';
+import { openSleepMode } from './SleepMode.jsx';
 import { sendUpdates } from './Swap.jsx';
 import { toggleSound, soundState } from '../lib/sounds.js';
 
@@ -86,6 +87,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
     ladder: { icon: '🪜', label: 'Milk ladder', run: () => openLadderLog() },
     appt: { icon: '🩺', label: 'Appointment', run: () => openAppt() },
     swap: { icon: '📲', label: 'Send to partner', run: () => sendUpdates() },
+    sleepmode: { icon: '🌙', label: 'Sleep mode', run: () => openSleepMode() },
     sounds: { icon: soundState().id ? '🔇' : '🎶', label: soundState().id ? 'Stop sounds' : 'Sleep sounds', run: () => toggleSound() },
   };
   const fm = feedMethods(st);
@@ -463,13 +465,14 @@ export function TodayScreen() {
   const pro = useIsPro();
   const cards = HOME_CARDS.map((c) => ({ ...c, render: RENDER[c.id] }));
   const pname = parentName(s);
+  const swipe = useChildSwipe();
   return (
     <div class="screen">
       <header class="screen-head hero">
         <div class="hero-main">
           <div class="muted hero-greet">{greeting()}{pname ? `, ${pname}` : ''} 👋</div>
           <div class="hero-name-row">
-            <button type="button" class="name-btn" onClick={openChildren}>
+            <button type="button" class="name-btn" onClick={openChildren} {...swipe}>
               <h1 class="baby-name">{baby.name || 'Little one'} <span class="wave">{baby.emoji || '👋'}</span></h1>
               <Icon name="chevron" size={18} class="name-chev" />
             </button>

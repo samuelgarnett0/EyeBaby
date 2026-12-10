@@ -13,7 +13,7 @@ import { updatesSupported } from '../lib/updater.js';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { isPro, PRO_PRICE } from '../lib/pro.js';
-import { openSettings, TrackersHero } from './Settings.jsx';
+import { openSettings, openCustomise, TrackersHero } from './Settings.jsx';
 import { openExport } from './Export.jsx';
 import { GrowthPanel } from './Growth.jsx';
 import { AllergyPanel } from './Allergy.jsx';
@@ -28,7 +28,7 @@ export const PAGES = [
   { id: 'growth', label: 'Growth', icon: 'ruler', emoji: '📏', desc: 'Weight, height & centiles' },
   { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
   { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books, screen time & baths', when: (s) => anyFeature(s) },
-  { id: 'stories', label: 'Stories', icon: 'book', emoji: '📖', desc: 'Picture books with Coo the dove, picked for their age', extra: true },
+  { id: 'progress', label: 'Progress', icon: 'chart', emoji: '📈', desc: 'Every chart in one place: how far they\'ve come' },
   { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', when: (s) => featureOn(s, 'occasions') },
 ];
 /** Pages that are switched on (Activities only shows when a tracker is enabled). */
@@ -86,10 +86,8 @@ export function MoreScreen({ go }) {
       </Card>
 
       <TrackersHero />
-
-      <h3 class="more-head">For little ones</h3>
       <Card class="more-list">
-        {visiblePages(s).filter((p) => p.extra).map((p) => <Row key={p.id} ico={p.emoji} title={`${p.label} with EveryCoo`} sub={p.desc} tag={dock.includes(p.id) ? 'in bar' : null} onClick={() => go(p.id)} />)}
+        <Row ico="📈" title="Progress" sub="Growth, feeding, weaning, sleep, words and milestones at a glance" tag={dock.includes('progress') ? 'in bar' : null} pro={!pro} onClick={() => go('progress')} />
       </Card>
 
       <h3 class="more-head">Help & sharing</h3>
@@ -101,12 +99,15 @@ export function MoreScreen({ go }) {
 
       <h3 class="more-head">App</h3>
       <Card class="more-list">
-        <Row ico="🧭" title="Customise the bottom bar" sub={`Pick up to ${MAX_DOCK} pages to keep one tap away`} pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
-        <Row ico="⚙️" title="Settings" sub="Look & feel, units, reminders, trackers" onClick={openSettings} />
+        <Row ico="🎨" title="Customise" sub="Colours, glow, bottom bar, widgets and how the app feels" pro={!pro} onClick={openCustomise} />
+        <Row ico="⚙️" title="Settings" sub="Reminders, units, your children and your data" onClick={openSettings} />
         {!pro && <Row ico="⭐" title="EveryCoo Pro" sub={`Pay once, ${PRO_PRICE}. All future Pro updates included`} onClick={() => openPro()} />}
-        <Row ico="✨" title="What's new" sub="Changelog for this alpha" onClick={openChangelog} />
-        {updatesSupported() && <Row ico="⬇️" title="Check for updates" sub={`You're on ${VERSION}`} onClick={() => { toast('Checking…'); checkNow(true); }} />}
       </Card>
+
+      <div class="more-foot-links">
+        <button type="button" class="link small" onClick={openChangelog}>✨ What's new</button>
+        {updatesSupported() && <button type="button" class="link small" onClick={() => { toast('Checking…'); checkNow(true); }}>⬇️ Check for updates</button>}
+      </div>
       <p class="muted small center more-foot">EveryCoo {VERSION}</p>
     </div>
   );

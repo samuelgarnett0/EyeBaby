@@ -1,4 +1,13 @@
 import { isPro, FREE_SOUNDS } from './pro.js';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+// On the phone, sounds play from a native foreground service so they carry on with the screen off.
+const NATIVE = Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SleepSound');
+const SleepSound = NATIVE ? registerPlugin('SleepSound') : null;
+const LOOP_S = 60;     // every rhythm (LFOs, 70 and 72 bpm hearts) repeats exactly in 60 s
+const XFADE_S = 2;
+const RATE = 22050;
+const rendered = {};
 // Sleep sounds, generated live with Web Audio – no downloads, no files, loop forever.
 // White / pink / brown noise, rain, waves, shushing, heartbeat, fan and "womb".
 
@@ -57,7 +66,8 @@ function ensure() {
 
 // 6 s of noise, looped. Colour shapes the spectrum.
 function noise(colour) {
-  if (buffers[colour]) return buffers[colour];
+  const key = `${colour}@${ctx.sampleRate}`;
+  if (buffers[key]) return buffers[key];
   const len = ctx.sampleRate * 6;
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
@@ -77,7 +87,7 @@ function noise(colour) {
     const fade = 2000;
     for (let i = 0; i < fade; i++) { const k = i / fade; d[len - fade + i] = d[len - fade + i] * (1 - k) + d[i] * k; }
   }
-  buffers[colour] = buf;
+  buffers[key] = buf;
   return buf;
 }
 
@@ -92,8 +102,9 @@ function src(colour) {
 }
 const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; nodes.push(g); return g; };
 const filter = (type, f, q = 0.7) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; nodes.push(x); return x; };
+let offline = false;
 function lfo(rate, depth, target) {
-  const o = ctx.createOscillator(); o.frequency.value = rate;
+  const o = ctx.createOscillator(); o.frequency.value = offline ? Math.max(1, Math.round(rate * LOOP_S)) / LOOP_S : rate;
   const g = gain(depth); o.connect(g).connect(target); o.start(); nodes.push(o);
 }
 function chain(...xs) { for (let i = 0; i < xs.length - 1; i++) xs[i].connect(xs[i + 1]); return xs[xs.length - 1]; }
@@ -108,11 +119,12 @@ function heartbeat(out, bpm = 70, level = 1) {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * level, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
     o.connect(g).connect(out); o.start(t); o.stop(t + 0.25);
   };
-  const plan = () => {
-    while (next < ctx.currentTime + 1.5) { thump(next, 62, 0.9); thump(next + 0.28, 55, 0.6); next += beat; }
+  const plan = (until) => {
+    while (next < until) { thump(next, 62, 0.9); thump(next + 0.28, 55, 0.6); next += beat; }
   };
-  plan();
-  timers.push(setInterval(plan, 500));
+  if (offline) { plan(LOOP_S + XFADE_S); return; }
+  plan(ctx.currentTime + 1.5);
+  timers.push(setInterval(() => plan(ctx.currentTime + 1.5), 500));
 }
 
 function build(id) {
@@ -168,7 +180,57 @@ function ramp(to, secs) {
   master.gain.linearRampToValueAtTime(to, t + secs);
 }
 
+/** Render one seamless loop of a sound as 16-bit mono PCM, base64 encoded, for the native player. */
+export async function renderLoop(id) {
+  if (rendered[id]) return rendered[id];
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const total = (LOOP_S + XFADE_S) * RATE;
+  const oc = new OAC(1, total, RATE);
+  const saved = { ctx, master, nodes, timers };
+  ctx = oc; nodes = []; timers = [];
+  master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination);
+  offline = true;
+  try { build(id); } finally { offline = false; }
+  ({ ctx, master, nodes, timers } = saved);
+  const data = (await oc.startRendering()).getChannelData(0);
+  const n = LOOP_S * RATE, f = XFADE_S * RATE;
+  const mix = new Float32Array(n);
+  let peak = 0;
+  for (let i = 0; i < n; i++) {
+    let v = data[i];
+    if (i < f) { const k = i / f; v = data[n + i] * (1 - k) + v * k; }
+    mix[i] = v; peak = Math.max(peak, Math.abs(v));
+  }
+  const g = peak > 0.92 ? 0.92 / peak : 1;   // never clip (the heartbeat thumps are loud)
+  const pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) pcm[i] = mix[i] * g * 32767;
+  const bytes = new Uint8Array(pcm.buffer);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  rendered[id] = btoa(bin);
+  return rendered[id];
+}
+
+if (NATIVE) {
+  SleepSound.addListener('stopped', () => { state = { ...state, id: null, endsAt: null }; emit(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.id && state.endsAt && Date.now() > state.endsAt) { state = { ...state, id: null, endsAt: null }; emit(); }
+  });
+}
+
+function playNative(id, minutes) {
+  state = { ...state, id, last: id, minutes, endsAt: minutes ? Date.now() + minutes * 60e3 : null };
+  persist(); emit();
+  const s = SOUNDS.find((x) => x.id === id);
+  renderLoop(id).then((pcm) => {
+    if (state.id !== id) return;
+    return SleepSound.play({ pcm, id, rate: RATE, volume: state.volume * state.volume, endsAt: state.endsAt || 0, title: s?.label || 'Sleep sounds' });
+  }).catch(() => { state = { ...state, id: null, endsAt: null }; emit(); });
+  return true;
+}
+
 export function playSound(id, minutes = state.minutes) {
+  if (NATIVE) return playNative(id, minutes);
   if (!ensure()) return false;
   clearTimeout(fadeTimer);
   teardown();
@@ -183,6 +245,7 @@ export function playSound(id, minutes = state.minutes) {
 
 export function stopSound(fadeSecs = 1.2) {
   clearTimeout(fadeTimer);
+  if (NATIVE) { const was = state.id; state = { ...state, id: null, endsAt: null }; emit(); SleepSound.stop().catch(() => {}); return was; }
   if (!ctx || !state.id) { state = { ...state, id: null, endsAt: null }; emit(); return; }
   ramp(0, fadeSecs);
   const wasId = state.id;
@@ -201,6 +264,7 @@ export function toggleSound(id) {
 
 export function setVolume(v) {
   state = { ...state, volume: v };
+  if (NATIVE && state.id) SleepSound.setVolume({ volume: v * v }).catch(() => {});
   if (ctx && state.id) ramp(v * v, 0.15);
   persist(); emit();
 }
@@ -210,7 +274,8 @@ export function setSoundTimer(minutes) {
   if (state.id) {
     clearTimeout(fadeTimer);
     state.endsAt = minutes ? Date.now() + minutes * 60e3 : null;
-    if (minutes) fadeTimer = setTimeout(() => stopSound(30), minutes * 60e3 - 30e3);
+    if (NATIVE) SleepSound.setTimer({ endsAt: state.endsAt || 0 }).catch(() => {});
+    else if (minutes) fadeTimer = setTimeout(() => stopSound(30), minutes * 60e3 - 30e3);
   }
   persist(); emit();
 }

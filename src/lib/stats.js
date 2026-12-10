@@ -420,6 +420,17 @@ export const SEVERITY = [
   { v: 5, label: 'Very severe', color: '#f87171' },
 ];
 
+export const MOODS = [
+  { v: 'happy', face: '😄', label: 'Happy' },
+  { v: 'calm', face: '😌', label: 'Calm' },
+  { v: 'normal', face: '😐', label: 'Normal' },
+  { v: 'tired', face: '😴', label: 'Tired' },
+  { v: 'grizzly', face: '😣', label: 'Grizzly' },
+  { v: 'sad', face: '😢', label: 'Sad' },
+  { v: 'angry', face: '😠', label: 'Angry' },
+];
+export const moodOf = (r) => MOODS.find((m) => m.v === r?.mood);
+
 // ---------- medicine stock ----------
 export const parseDose = (d) => { const n = parseFloat(String(d ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
 

@@ -236,7 +236,7 @@ function illnessBlocks(d, since) {
     { t: 'h', text: 'Illness, temperature & symptoms' },
     ...(ills.length ? [{ t: 'table', head: ['Illness', 'Started', 'Ended', 'Notes'], rows: ills.map((i) => [i.name, d8(i.start), i.end ? d8(i.end) : 'Ongoing', i.notes || '']) }] : []),
     reads.length
-      ? { t: 'table', head: ['Date & time', 'Temp', 'Severity (1-5)', 'Symptoms', 'Note'], rows: reads.map((r) => [dt(r.t), r.temp ? `${r.temp.toFixed(1)} C${r.method ? ` (${r.method})` : ''}` : '', r.severity ?? '', (r.symptoms || []).join(', '), r.note || '']) }
+      ? { t: 'table', head: ['Date & time', 'Temp', 'Severity (1-5)', 'Mood', 'Symptoms', 'Note'], rows: reads.map((r) => [dt(r.t), r.temp ? `${r.temp.toFixed(1)} C${r.method ? ` (${r.method})` : ''}` : '', r.severity ?? '', r.mood || '', (r.symptoms || []).join(', '), r.note || '']) }
       : { t: 'p', text: 'No temperature or symptom checks recorded in this period.' },
     { t: 'h2', text: 'Being sick / vomiting' },
     sick.length
@@ -441,7 +441,7 @@ export function buildCsv(id) {
   d.sleeps.forEach((x) => rows.push([nm, x.kind === 'night' ? 'Night sleep' : 'Nap', iso(x.start), iso(x.end), x.end ? Math.round((x.end - x.start) / MIN) : '', '', '', x.note || '']));
   d.nappies.forEach((n) => rows.push([nm, `Nappy (${n.kind})`, iso(n.t), '', '', '', [POO_COLOURS.find((c) => c.id === n.colour)?.label, n.consistency, n.bypass && 'bypassed'].filter(Boolean).join('; '), n.note || '']));
   d.doses.forEach((x) => rows.push([nm, 'Medicine', iso(x.t), '', '', '', `${s.meds.find((m) => m.id === x.medId)?.name || x.medName || ''} ${x.dose || ''} ${x.unit || ''}`.trim(), x.note || '']));
-  d.readings.forEach((r) => rows.push([nm, 'Temperature / symptoms', iso(r.t), '', '', '', [r.temp && `${r.temp} C`, `severity ${r.severity}`, ...(r.symptoms || [])].filter(Boolean).join('; '), r.note || '']));
+  d.readings.forEach((r) => rows.push([nm, 'Temperature / symptoms', iso(r.t), '', '', '', [r.temp && `${r.temp} C`, r.severity && `severity ${r.severity}`, r.mood && `mood ${r.mood}`, ...(r.symptoms || [])].filter(Boolean).join('; '), r.note || '']));
   (d.sick || []).forEach((x) => rows.push([nm, 'Sick', iso(x.t), '', '', '', [x.amount, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join('; '), x.note || '']));
   d.growth.forEach((g) => rows.push([nm, 'Growth', iso(g.t), '', '', '', [g.weight && `${g.weight} kg`, g.length && `${g.length} cm`, g.head && `head ${g.head} cm`].filter(Boolean).join('; '), g.note || '']));
   d.milestones.forEach((m) => rows.push([nm, 'Milestone', m.date || 'not sure', '', '', '', m.word ? `${m.title}: ${m.word}` : m.title, m.note || '']));

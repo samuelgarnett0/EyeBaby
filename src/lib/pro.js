@@ -23,4 +23,5 @@ export const PRO_LIST = [
 ];
 
 /** Look & feel actually used: free users get the standard colours and a still background. */
-export const lookSettings = (st, s = getState()) => (isPro(s) ? st : { ...st, glow: 'aurora', glowIntensity: 1, bgAnim: false });
+/** The look actually applied: free users get the default; Pro users get their choice, or this child's own glow. */
+export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: 'aurora', glowIntensity: 1, bgAnim: false });

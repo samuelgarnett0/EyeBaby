@@ -6,6 +6,7 @@ import { SOUNDS, TIMERS, soundState, onSound, toggleSound, stopSound, setVolume,
 import { Card, SectionTitle, useNow } from '../ui/kit.jsx';
 import { haptic } from '../lib/native.js';
 import { fmtClock } from '../lib/format.js';
+import { openSleepMode } from './SleepMode.jsx';
 
 export function useSound() {
   const [s, set] = useState(soundState());
@@ -49,7 +50,8 @@ export function SleepSoundsCard() {
           {TIMERS.map((t) => <button key={t.value} type="button" class={`chip ${s.minutes === t.value ? 'on' : ''}`} onClick={() => { haptic('light'); setSoundTimer(t.value); }}>{t.label}</button>)}
         </div>
       </div>
-      {open && <p class="muted small">Keep it quieter than a shower (about half volume on most phones) and the phone away from the cot. Sounds play while EveryCoo is open – the screen can dim, but some phones stop audio when locked.</p>}
+      <button type="button" class="sleep-mode-btn" onClick={openSleepMode}>🌙 Sleep mode <span class="muted small">black screen, night clock, quick buttons</span></button>
+      {open && <p class="muted small">Keep it quieter than a shower (about half volume on most phones) and the phone away from the cot. In the app, sounds keep playing with the screen off. Stop them from the notification or here.</p>}
     </Card>
   );
 }
@@ -64,6 +66,7 @@ export function SoundMini() {
       <span class="sound-ico">{x?.icon}</span>
       <span class="row-main"><b>{x?.label}</b><span class="row-sub">{s.endsAt ? `fades in ${fmtClock(Math.max(0, s.endsAt - now))}` : 'playing'}</span></span>
       <Eq />
+      <button type="button" class="mini-btn" onClick={openSleepMode} aria-label="Sleep mode">🌙</button>
       <button type="button" class="mini-btn" onClick={() => { haptic('light'); stopSound(); }}>Stop</button>
     </div>
   );

@@ -3,7 +3,7 @@ import { navigate } from '../lib/nav.js';
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
 import { useStore, upsert, remove, updateCustom } from '../lib/store.js';
-import { tempAdvice, SEVERITY } from '../lib/stats.js';
+import { tempAdvice, SEVERITY, MOODS, moodOf } from '../lib/stats.js';
 import { Meds } from './Meds.jsx';
 import { SickPanel } from './Sick.jsx';
 import {
@@ -34,13 +34,14 @@ function ReadingForm({ illnessId, initial, close }) {
   const birth = useStore((s) => s.baby.birth);
   const active = illnesses.filter((i) => !i.end);
   const [r, setR] = useState(() => initial ? { ...initial, tempDisplay: initial.temp != null ? toDisplayTemp(initial.temp) : '' } : {
-    illnessId: illnessId ?? active[0]?.id ?? null, t: Date.now(), tempDisplay: tempUnit() === 'F' ? '98.6' : '37.0', severity: 2, symptoms: [], note: '', method: 'Armpit',
+    illnessId: illnessId === undefined ? (active[0]?.id ?? null) : illnessId, t: Date.now(), tempDisplay: tempUnit() === 'F' ? '98.6' : '37.0', severity: (illnessId === undefined ? active[0]?.id : illnessId) ? 2 : null, mood: 'normal', symptoms: [], note: '', method: 'Armpit',
   });
   const set = (p) => setR((x) => ({ ...x, ...p }));
   const [custom, setCustom] = useState('');
   const tempC = r.tempDisplay === '' ? null : fromDisplayTemp(r.tempDisplay);
   const adv = tempAdvice(tempC, birth);
   const sev = SEVERITY[(r.severity || 1) - 1];
+  const mood = moodOf(r);
 
   const save = () => {
     const { tempDisplay, ...rest } = r;
@@ -64,15 +65,26 @@ function ReadingForm({ illnessId, initial, close }) {
         <Chips options={['Armpit', 'Ear', 'Forehead', 'Rectal', 'Mouth']} value={r.method} onChange={(v) => set({ method: v })} />
       </Field>
       {adv?.advice && <div class="alert danger shake"><Icon name="alert" size={22} /><div><b>Get advice</b><p>{adv.advice}</p></div></div>}
-      <Field label={`Severity · ${sev.label}`}>
-        <div class="severity">
-          {SEVERITY.map((s, i) => (
-            <button type="button" key={s.v} class={`sev ${r.severity === s.v ? 'on' : ''}`} style={{ '--c': s.color }} onClick={() => { haptic('light'); set({ severity: s.v }); }}>
-              <span>{SEV_FACES[i]}</span><small>{s.v}</small>
+      <Field label={`Mood${mood ? ` · ${mood.label}` : ''}`}>
+        <div class="hmood-row">
+          {MOODS.map((m) => (
+            <button type="button" key={m.v} class={`hmood ${r.mood === m.v ? 'on' : ''}`} onClick={() => { haptic('light'); set({ mood: r.mood === m.v ? null : m.v }); }} aria-label={m.label}>
+              <span>{m.face}</span><small>{m.label}</small>
             </button>
           ))}
         </div>
       </Field>
+      {r.illnessId && (
+        <Field label={`How bad is it · ${sev.label}`}>
+          <div class="severity">
+            {SEVERITY.map((s, i) => (
+              <button type="button" key={s.v} class={`sev ${r.severity === s.v ? 'on' : ''}`} style={{ '--c': s.color }} onClick={() => { haptic('light'); set({ severity: s.v }); }}>
+                <span>{SEV_FACES[i]}</span><small>{s.v}</small>
+              </button>
+            ))}
+          </div>
+        </Field>
+      )}
       <Field label="Symptoms"><Chips multi options={[...new Set([...symptoms, ...(r.symptoms || [])])]} value={r.symptoms} onChange={(v) => set({ symptoms: v })} /></Field>
       <div class="row gap">
         <input class="input" placeholder="Other symptom" value={custom} onInput={(e) => setCustom(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && addSymptom()} />
@@ -80,7 +92,7 @@ function ReadingForm({ illnessId, initial, close }) {
       </div>
       {illnesses.length > 0 && (
         <Field label="Part of illness">
-          <Chips options={[{ value: '__none', label: 'None' }, ...illnesses.slice(0, 6).map((i) => ({ value: i.id, label: i.name }))]} value={r.illnessId || '__none'} onChange={(v) => set({ illnessId: v === '__none' || !v ? null : v })} />
+          <Chips options={[{ value: '__none', label: 'None' }, ...illnesses.slice(0, 6).map((i) => ({ value: i.id, label: i.name }))]} value={r.illnessId || '__none'} onChange={(v) => { const id = v === '__none' || !v ? null : v; set({ illnessId: id, severity: id ? (r.severity || 2) : r.severity }); }} />
         </Field>
       )}
       <Field label="Time"><input class="input" type="datetime-local" value={toLocalInput(r.t)} onInput={(e) => { const v = fromLocalInput(e.currentTarget.value); if (v) set({ t: v }); }} /></Field>
@@ -163,7 +175,7 @@ function IllnessCard({ ill, readings, delay }) {
           {rs.slice().reverse().map((r) => (
             <button type="button" class="list-row" key={r.id} onClick={() => openReading(ill.id, r)}>
               <span class="row-ico">{SEV_FACES[(r.severity || 1) - 1]}</span>
-              <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'} · {SEVERITY[(r.severity || 1) - 1].label}</span><span class="row-sub">{(r.symptoms || []).join(', ') || 'No symptoms'}{r.note ? ` · ${r.note}` : ''}</span></span>
+              <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'} · {SEVERITY[(r.severity || 1) - 1].label}{moodOf(r) ? ` · ${moodOf(r).face}` : ''}</span><span class="row-sub">{(r.symptoms || []).join(', ') || 'No symptoms'}{r.note ? ` · ${r.note}` : ''}</span></span>
               <span class="row-time">{fmtDateTime(r.t)}</span>
             </button>
           ))}
@@ -182,7 +194,7 @@ function Illness() {
   return (
     <>
       <div class="row gap">
-        <Btn class="grow" onClick={() => openReading(active[0]?.id ?? null)}><Icon name="thermo" size={18} /> Quick check</Btn>
+        <Btn class="grow" onClick={() => openReading(null)}><Icon name="thermo" size={18} /> Quick check</Btn>
         <Btn class="grow" kind="secondary" onClick={() => openIllness()}><Icon name="plus" size={18} /> New illness</Btn>
       </div>
       {!illnesses.length && !loose.length && <Empty icon="🩺" text="Hopefully this stays empty! Track temperatures, symptoms and severity whenever baby is under the weather." />}
@@ -192,8 +204,8 @@ function Illness() {
           <SectionTitle>Other checks</SectionTitle>
           {loose.slice(0, 20).map((r) => (
             <button type="button" class="list-row" key={r.id} onClick={() => openReading(null, r)}>
-              <span class="row-ico">{SEV_FACES[(r.severity || 1) - 1]}</span>
-              <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'}</span><span class="row-sub">{(r.symptoms || []).join(', ') || '—'}</span></span>
+              <span class="row-ico">{moodOf(r)?.face || SEV_FACES[(r.severity || 1) - 1]}</span>
+              <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'}{moodOf(r) ? ` · ${moodOf(r).label}` : ''}</span><span class="row-sub">{(r.symptoms || []).join(', ') || '—'}</span></span>
               <span class="row-time">{fmtDateTime(r.t)}</span>
             </button>
           ))}

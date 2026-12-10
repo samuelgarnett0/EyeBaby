@@ -1,10 +1,11 @@
 import { ChildChip } from './Children.jsx';
 import { useState } from 'preact/hooks';
-import { useStore, upsert, remove } from '../lib/store.js';
+import { useStore, upsert, remove, uid } from '../lib/store.js';
 import { fmtDate, fmtAge, todayIso } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, Segmented, SectionTitle, Empty, Btn, Field, Chips, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { LookBackCard, MomentThumb, PickMedia, addMomentFromFile } from './Moments.jsx';
 
 export const CATEGORIES = [
   { id: 'motor', label: 'Movement', icon: '🧸', color: '#86efac' },
@@ -80,11 +81,14 @@ function celebrate() {
 }
 
 function MilestoneForm({ initial, preset, close }) {
-  const [m, setM] = useState(() => initial || { cat: preset?.cat || 'motor', title: preset?.title || '', date: todayIso(), note: '', word: '' });
+  const [m, setM] = useState(() => initial || { id: uid(), cat: preset?.cat || 'motor', title: preset?.title || '', date: todayIso(), note: '', word: '' });
+  const [file, setFile] = useState(null);
+  const hasMoment = useStore((s) => (s.moments || []).some((x) => x.milestoneId === m.id));
   const set = (p) => setM((x) => ({ ...x, ...p }));
   const save = () => {
     if (!m.title.trim()) { toast('What happened?', 'warn'); return; }
     upsert('milestones', m, null);
+    if (file) addMomentFromFile(file, { title: m.note?.trim() || m.title, date: m.date, milestoneId: m.id }).catch(() => toast('Could not save that photo', 'warn'));
     if (!initial) celebrate();
     toast(initial ? 'Saved' : 'Milestone saved 🎉'); close();
   };
@@ -100,6 +104,9 @@ function MilestoneForm({ initial, preset, close }) {
       )}
       <Field label="Date"><input class="input" type="date" value={m.date} onInput={(e) => set({ date: e.currentTarget.value })} /></Field>
       <Field label="The story"><textarea class="input" rows="3" value={m.note} onInput={(e) => set({ note: e.currentTarget.value })} placeholder="Where were you? Who saw it?" /></Field>
+      {!hasMoment && (file
+        ? <p class="small">📎 {file.type.startsWith('video') ? 'Video' : 'Photo'} added. It goes on the Look back card when you save.</p>
+        : <PickMedia onPick={setFile} label="Add a photo or video" />)}
       <div class="row gap sticky-actions">
         {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this milestone?', () => { remove('milestones', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
         <Btn class="grow" onClick={save}>Save</Btn>
@@ -171,6 +178,7 @@ function Timeline({ items, birth }) {
           <button type="button" key={m.id} class="tl-item pop-in" style={{ '--d': `${Math.min(i, 12) * 45}ms`, '--c': cat.color }} onClick={() => openMilestone(m)}>
             <span class="tl-dot">{cat.icon}</span>
             <span class="tl-card glass">
+              <MomentThumb milestoneId={m.id} />
               <span class="tl-title">{m.title}{m.word ? <span class="word-bubble">“{m.word}”</span> : null}</span>
               <span class="muted small">{fmtDate(m.date)}{birth && m.date ? ` · at ${fmtAge(birth, new Date(m.date + 'T12:00:00').getTime())}` : ''}</span>
               {m.note && <span class="tl-note">{m.note}</span>}
@@ -266,6 +274,7 @@ export function MilestonesScreen() {
       <div class="tab-body" key={tab}>
         {tab === 'timeline' ? (
           <>
+            <LookBackCard />
             <Card>
               <div class="cat-scroll">
                 {CATEGORIES.map((c) => (

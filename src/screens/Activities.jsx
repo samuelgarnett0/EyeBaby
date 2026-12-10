@@ -12,6 +12,7 @@ import { Icon } from '../ui/icons.jsx';
 import { ProPill, openPro } from '../ui/pro.jsx';
 import { useIsPro, isPro } from '../lib/pro.js';
 import { ChildChip } from './Children.jsx';
+import { StoriesPanel } from './Stories.jsx';
 import { TimeRow } from './feedForms.jsx';
 import { groupByDay } from './Feed.jsx';
 import {
@@ -610,7 +611,8 @@ function BooksPanel() {
           <Btn kind="secondary" onClick={() => openBookForm()}>＋ Book</Btn>
         </div>
       </Card>
-      <Segmented small options={[{ value: 'library', label: 'Library' }, { value: 'history', label: 'Reading log' }]} value={tab} onChange={setTab} />
+      <Segmented small options={[{ value: 'library', label: 'Library' }, { value: 'stories', label: '🕊️ Stories' }, { value: 'history', label: 'Reading log' }]} value={tab} onChange={setTab} />
+      {tab === 'stories' && <StoriesPanel />}
       {tab === 'library' && (books.length ? (
         <Card>
           <Chips options={[{ value: 'recent', label: 'Recent' }, { value: 'most', label: 'Most read' }, { value: 'fav', label: 'Favourites' }, { value: 'az', label: 'A–Z' }]} value={sort} onChange={(v) => v && setSort(v)} />

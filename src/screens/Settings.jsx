@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
-  useStore, setState, updateSettings, childList, updateCustom, resetAll, loadDemoData, uid, quickDefaultFor,
+  useStore, setState, updateSettings, childList, updateCustom, resetAll, loadDemoData, uid, quickDefaultFor, updateChild,
 } from '../lib/store.js';
 import { GLOWS } from '../lib/themes.js';
 import { haptic } from '../lib/native.js';
@@ -15,7 +15,7 @@ import { openChildren } from './Children.jsx';
 import { openExport } from './Export.jsx';
 import { openDockEditor, Row, dockIds } from './More.jsx';
 import { navigate } from '../lib/nav.js';
-import { ProRow } from '../ui/pro.jsx';
+import { ProRow, proGate } from '../ui/pro.jsx';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
@@ -31,17 +31,42 @@ export function openSettings() {
 }
 
 export function GlowPicker() {
-  const glow = useStore((s) => s.settings.glow);
+  const s = useStore();
+  const kids = childList(s);
+  const [who, setWho] = useState('all');
+  const child = who === 'all' ? null : kids.find((k) => k.id === who);
+  const glow = child ? child.glow || null : s.settings.glow;
+  const pick = (id) => {
+    haptic('medium');
+    if (child) { updateChild(child.id, { glow: id }); if (child.id !== s.baby.id) toast(`${child.name || 'Their'} glow shows when you switch to them`); }
+    else updateSettings({ glow: id });
+  };
   return (
-    <div class="glow-grid">
-      {Object.entries(GLOWS).map(([id, g], i) => (
-        <button type="button" key={id} class={`glow-opt pop-in ${glow === id ? 'on' : ''}`} style={{ '--d': `${i * 30}ms` }}
-          onClick={() => { haptic('medium'); updateSettings({ glow: id }); }}>
-          <span class="glow-prev" style={{ background: `radial-gradient(circle at 30% 30%, ${g.blobs[0]}, transparent 60%), radial-gradient(circle at 75% 40%, ${g.blobs[1]}, transparent 55%), radial-gradient(circle at 45% 85%, ${g.blobs[2]}, transparent 60%), #0d0a1a` }} />
-          <span>{g.name}</span>
-        </button>
-      ))}
-    </div>
+    <>
+      {kids.length > 1 && (
+        <div class="glow-who">
+          <div class="chips">
+            <button type="button" class={`chip ${who === 'all' ? 'on' : ''}`} onClick={() => setWho('all')}>Everyone</button>
+            {kids.map((k) => <button type="button" key={k.id} class={`chip ${who === k.id ? 'on' : ''}`} onClick={() => setWho(k.id)}>{k.emoji || '👶'} {k.name || 'Baby'}{k.glow ? ' ✦' : ''}</button>)}
+          </div>
+          <p class="muted small">{child ? `Pick a glow just for ${child.name || 'them'}. It changes as you switch between children.` : 'The glow for everyone, unless a child has their own (✦).'}</p>
+        </div>
+      )}
+      <div class="glow-grid">
+        {child && (
+          <button type="button" class={`glow-opt pop-in ${!glow ? 'on' : ''}`} onClick={() => { haptic('light'); updateChild(child.id, { glow: null }); }}>
+            <span class="glow-prev same">=</span>
+            <span>Same as everyone</span>
+          </button>
+        )}
+        {Object.entries(GLOWS).map(([id, g], i) => (
+          <button type="button" key={id} class={`glow-opt pop-in ${glow === id ? 'on' : ''}`} style={{ '--d': `${i * 30}ms` }} onClick={() => pick(id)}>
+            <span class="glow-prev" style={{ background: `radial-gradient(circle at 30% 30%, ${g.blobs[0]}, transparent 60%), radial-gradient(circle at 75% 40%, ${g.blobs[1]}, transparent 55%), radial-gradient(circle at 45% 85%, ${g.blobs[2]}, transparent 60%), #0d0a1a` }} />
+            <span>{g.name}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -106,26 +131,36 @@ const sub = (title, Comp) => () => openSheet(({ close }) => <Comp close={close} 
 function Settings({ close }) {
   const s = useStore();
   const st = s.settings;
-  const extras = FEATURES.filter((f) => featureOn(s, f.id));
   const units = `${st.units === 'oz' ? 'fl oz' : 'ml'} · °${st.temp} · ${st.clock === '12' ? '12' : '24'} hour`;
   return (
     <div class="form settings">
-      <TrackersHero />
-
       <Card class="more-list">
-        <Row ico="👨‍👩‍👧" title="You & your children" sub={`${childList(s).length} child${childList(s).length === 1 ? '' : 'ren'} · your name · daily check-in`} onClick={sub('You & your children', YouSettings)} />
-        <Row ico="🎨" title="Look & feel" sub="Theme, colours, glass, animations, bottom bar" onClick={sub('Look & feel', LookSettings)} />
         <Row ico="🔔" title="Reminders" sub="Medicines, stock, feeds, growth – all in one place" onClick={sub('Reminders', ReminderSettings)} />
         <Row ico="📏" title="Units & time" sub={units} onClick={sub('Units & time', UnitSettings)} />
-        <Row ico="📱" title="Home-screen widgets" sub="Buttons, look and see-through" onClick={sub('Home-screen widgets', WidgetSettings)} />
-      </Card>
-
-      <Card class="more-list">
+        <Row ico="👨‍👩‍👧" title="You & your children" sub={`${childList(s).length} child${childList(s).length === 1 ? '' : 'ren'} · your name · daily check-in`} onClick={sub('You & your children', YouSettings)} />
         <Row ico="💾" title="Data & backup" sub="Export, share, back up, import, start again" onClick={sub('Data & backup', DataSettings)} />
-        <Row ico="✨" title="What's new" sub={`EveryCoo ${VERSION}`} onClick={openChangelog} />
-        {updatesSupported() && <Row ico="⬇️" title="Check for updates" sub="Downloads inside the app" onClick={() => { toast('Checking…'); checkNow(true); }} />}
       </Card>
+      <p class="muted small center disclaimer">Tracker settings (feeding, sleep, medicines and more) live in More → Trackers. Colours, glow and the bottom bar are in More → Customise.</p>
       <p class="muted small center disclaimer">EveryCoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
+    </div>
+  );
+}
+
+export function openCustomise() {
+  openSheet(({ close }) => <Customise close={close} />, { title: 'Customise' });
+}
+
+/** Everything about how the app looks and feels, in one place. */
+function Customise() {
+  const pro = useIsPro();
+  return (
+    <div class="form">
+      <LookSettings />
+      <Card class="more-list">
+        <Row ico="🧭" title="Bottom bar" sub="Pick the pages that sit one tap away" pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
+        <Row ico="📱" title="Home-screen widgets" sub="Buttons, look and see-through" pro={!pro} onClick={sub('Home-screen widgets', WidgetSettings)} />
+        <Row ico="🏠" title="Today screen" sub="Press and hold a card on Today to move, resize or hide it" pro={!pro} onClick={proGate('Arranging the Today screen', () => { closeAllSheets(); setTimeout(() => navigate('today'), 200); })} />
+      </Card>
     </div>
   );
 }
@@ -170,11 +205,7 @@ function LookSettings() {
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
         {pro ? <>
           <Toggle label="Moving background" sub="The glow slowly drifts. Turn off to save battery" value={st.bgAnim} onChange={(v) => set({ bgAnim: v })} />
-          <Btn kind="secondary" onClick={openDockEditor}>🧭 Customise the bottom bar</Btn>
-        </> : <>
-          <ProRow ico="🌊" title="Moving background" sub="The glow slowly drifts behind everything" />
-          <ProRow ico="🧭" title="Customise the bottom bar" sub="Pick the pages that sit one tap away" />
-        </>}
+        </> : <ProRow ico="🌊" title="Moving background" sub="The glow slowly drifts behind everything" />}
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
       </Card>
     </div>

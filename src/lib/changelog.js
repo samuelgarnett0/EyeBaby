@@ -1,9 +1,25 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.19.1-alpha';
+export const VERSION = '0.20.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.20.0', date: '2026-12-10', title: 'Sleep mode, key moments and Progress', was: null,
+    items: [
+      'Sleep sounds keep playing with the screen off. They now play from Android itself, with a "Sleep sounds" notification you can stop them from.',
+      'New Sleep mode (Sleep → Sleep sounds, or the 🌙 next to a playing sound): a true-black screen with a dim night clock, the sleep sound and big buttons for feed, nappy, sleep and medicine. Pick the clock colour, and the controls fade after a few seconds.',
+      'Sleep mode can show a slow, soft moving glow. On a folding phone stood up like a tent, it splits: the glow on one half and the clock and buttons on the other. Use Fold split, Swap and Flip to set it up.',
+      'Key moments: add photos and videos on Milestones. A Look back card lets you swipe through them, with the words you wrote on a frosted pill. Videos play silently on the card. Hold one to see it bigger with sound, or tap for full screen (tap again to show the words).',
+      'You can also add a photo or video when logging a milestone, and it shows on that milestone in the timeline.',
+      'New Progress page (More → Progress): growth centiles, milk, weaning, sleep, nappies, words and milestones week by week, so you can see how far they\'ve come.',
+      'Flick up or down on your child\'s name or picture to switch children, without opening the list.',
+      'Each child can have their own background glow (Customise → Ambient glow → pick the child).',
+      'Health quick checks now ask for mood with faces (happy, calm, normal, tired, grizzly, sad, angry). Severity is only asked for checks that are part of an illness.',
+      'More is tidier. Customise holds everything about how the app looks: colours, glow, glass, animations, bottom bar, widgets and the Today layout. Settings is just reminders, units, your children and your data. What\'s new and Check for updates are at the very bottom of More.',
+      'Stories with EveryCoo now live in the Books tracker (Activities → Books → Stories). Every story you finish goes in the reading log.',
+    ],
+  },
   {
     v: '0.19.1', date: '2026-12-09', title: 'One place for trackers', was: null,
     items: [

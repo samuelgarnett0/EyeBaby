@@ -15,18 +15,20 @@ import { HealthScreen } from './screens/Health.jsx';
 import { MilestonesScreen } from './screens/Milestones.jsx';
 import { NappyScreen } from './screens/Nappy.jsx';
 import { Onboarding } from './screens/Settings.jsx';
-import { openChildren, Avatar } from './screens/Children.jsx';
+import { openChildren, Avatar, useChildSwipe } from './screens/Children.jsx';
 import { fmtAge } from './lib/format.js';
 import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
 import { setNavigator } from './lib/nav.js';
+import { SleepModeHost } from './screens/SleepMode.jsx';
+import { DevelopmentScreen } from './screens/Development.jsx';
+import { MomentViewerHost } from './screens/Moments.jsx';
 import { ActivitiesScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
-import { StoriesScreen } from './screens/Stories.jsx';
 import { scheduleOccasionReminders } from './lib/occasions.js';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, stories: StoriesScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, progress: DevelopmentScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -84,7 +86,8 @@ export function App() {
   const [prev, setPrev] = useState(null);
   const scroller = useRef();
 
-  useEffect(() => { applyTheme(lookSettings(settings)); }, [settings.glow, settings.theme, settings.glass, settings.glowIntensity, settings.bgAnim, settings.pro]);
+  const childGlow = useStore((s) => s.baby.glow);
+  useEffect(() => { applyTheme(lookSettings(settings)); }, [childId, childGlow, settings.glow, settings.theme, settings.glass, settings.glowIntensity, settings.bgAnim, settings.pro]);
   // Pause the moving background while the app is in the background (saves battery).
   useEffect(() => {
     const v = () => { document.documentElement.dataset.hidden = document.hidden ? '1' : '0'; };
@@ -194,6 +197,8 @@ export function App() {
         </>
       )}
       {onboarded && <UpdatePrompt />}
+      {onboarded && <SleepModeHost />}
+      {onboarded && <MomentViewerHost />}
       <SheetHost />
     </>
   );
@@ -202,10 +207,11 @@ export function App() {
 // Compact header that slides in when scrolling back up: child, age and settings always within reach.
 function TopBar({ onTop }) {
   const baby = useStore((s) => s.baby);
+  const swipe = useChildSwipe();
   return (
     <div class="top-bar" aria-hidden="false">
       <div class="top-bar-in">
-        <button type="button" class="tb-kid" onClick={openChildren}>
+        <button type="button" class="tb-kid" onClick={openChildren} {...swipe}>
           <Avatar child={baby} size={36} ring />
           <span class="tb-name">{baby.name || 'Little one'}</span>
           {baby.birth && <span class="age-pill">{fmtAge(baby.birth)}</span>}
