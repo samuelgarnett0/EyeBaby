@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.24.0-alpha';
+export const VERSION = '0.25.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.25.0', date: '2026-12-10', title: 'A bottom bar for each child, and naps that started earlier', was: null,
+    items: [
+      'Each child now has their own bottom bar. In Customise → Bottom bar, pick a child at the top to set theirs. A child you have not set yet keeps the shared bar.',
+      'Adding a sleep: tap Now, 5, 10, 15, 20, 30 or 45 min ago for when they fell asleep. Choose Still asleep and the nap keeps running from that time, with the timer counting from when they actually dropped off.',
+      'Or choose Woke up at… to log a finished sleep with both times.',
+    ],
+  },
   {
     v: '0.24.0', date: '2026-12-10', title: 'Sleep mode on both screens of a fold', was: null,
     items: [

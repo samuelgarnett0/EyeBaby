@@ -3,7 +3,7 @@ import { anyFeature, featureOn } from './Activities.jsx';
 import { openChangelog } from './Changelog.jsx';
 import { openFamily } from './Family.jsx';
 import { VERSION } from '../lib/changelog.js';
-import { useStore, updateSettings, childList } from '../lib/store.js';
+import { useStore, updateSettings, childList, getState, switchChild } from '../lib/store.js';
 import { haptic } from '../lib/native.js';
 import { Card, Btn, SectionTitle, openSheet, toast } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
@@ -37,7 +37,8 @@ export const MAX_DOCK = 4;
 export const DOCK_DEFAULT = ['feed', 'sleep', 'health'];
 
 export function dockIds(s) {
-  const d = ((isPro(s) && s.settings.dock) || DOCK_DEFAULT).filter((id) => visiblePages(s).some((p) => p.id === id));
+  // each child can have their own bottom bar; children without one use the shared one
+  const d = ((isPro(s) && (s.settings.docks?.[s.baby.id] || s.settings.dock)) || DOCK_DEFAULT).filter((id) => visiblePages(s).some((p) => p.id === id));
   return d.slice(0, MAX_DOCK);
 }
 
@@ -120,7 +121,8 @@ export function openDockEditor() {
 function DockEditor() {
   const s = useStore();
   const dock = dockIds(s);
-  const set = (d) => { updateSettings({ dock: d }); haptic('light'); };
+  const kids = childList(s);
+  const set = (d) => { updateSettings(kids.length > 1 ? { docks: { ...(getState().settings.docks || {}), [s.baby.id]: d } } : { dock: d }); haptic('light'); };
   const toggle = (id) => {
     if (dock.includes(id)) set(dock.filter((x) => x !== id));
     else if (dock.length >= MAX_DOCK) toast(`Up to ${MAX_DOCK} – remove one first`, 'warn');
@@ -129,7 +131,12 @@ function DockEditor() {
   const move = (id, d) => { const i = dock.indexOf(id), j = i + d; if (j < 0 || j >= dock.length) return; const n = dock.slice(); [n[i], n[j]] = [n[j], n[i]]; set(n); };
   return (
     <div class="form">
-      <p class="muted small">Today and More are always there. Everything else lives in More, so nothing is ever lost.</p>
+      {kids.length > 1 && (
+        <div class="chips">
+          {kids.map((k) => <button type="button" key={k.id} class={`chip ${k.id === s.baby.id ? 'on' : ''}`} onClick={() => k.id !== s.baby.id && switchChild(k.id)}>{k.emoji || '👶'} {k.name || 'Baby'}</button>)}
+        </div>
+      )}
+      <p class="muted small">{kids.length > 1 ? `This bar is ${s.baby.name || 'this child'}'s. Pick another child above to set theirs. ` : ''}Today and More are always there. Everything else lives in More, so nothing is ever lost.</p>
       <div class="dock-preview glass">
         <span><Icon name="today" size={20} /><small>Today</small></span>
         {dock.map((id) => { const p = PAGES.find((x) => x.id === id); return <span key={id} class="pop-in"><Icon name={p.icon} size={20} /><small>{p.label}</small></span>; })}

@@ -44,16 +44,25 @@ function SleepForm({ initial, close }) {
   const set = (p) => setF((x) => ({ ...x, ...p }));
   const save = () => {
     if (f.end && f.end <= f.start) { toast('End must be after start', 'warn'); return; }
-    guardDouble('sleeps', f, () => { upsert('sleeps', f); haptic('success'); toast('Sleep saved'); close(); }, { editing: !!initial });
+    if (!f.end && f.start > Date.now() + 60e3) { toast("Can't fall asleep in the future", 'warn'); return; }
+    if (!f.end && getState().sleeps.some((x) => !x.end && x.id !== f.id)) { toast('Already asleep – wake up first', 'warn'); return; }
+    guardDouble('sleeps', f, () => { upsert('sleeps', f); haptic('success'); toast(f.end ? 'Sleep saved' : `${f.kind === 'night' ? 'Goodnight 🌙' : 'Nap started 💤'} · asleep since ${fmtTime(f.start)}`); close(); }, { editing: !!initial });
   };
   return (
     <div class="form">
       <Segmented options={[{ value: 'nap', label: 'Nap', icon: '💤' }, { value: 'night', label: 'Night sleep', icon: '🌙' }]} value={f.kind} onChange={(v) => set({ kind: v })} />
-      <Field label="Fell asleep"><input class="input" type="datetime-local" value={toLocalInput(f.start)} onInput={(e) => { const v = fromLocalInput(e.currentTarget.value); if (v) set({ start: v }); }} /></Field>
+      <Field label="Fell asleep">
+        <input class="input" type="datetime-local" value={toLocalInput(f.start)} onInput={(e) => { const v = fromLocalInput(e.currentTarget.value); if (v) set({ start: v }); }} />
+        <div class="chips ago-chips">
+          {[0, 5, 10, 15, 20, 30, 45].map((m) => <button type="button" key={m} class="chip" onClick={() => { haptic('light'); const t = Date.now() - m * 60e3; const open = getState().sleeps.some((x) => !x.end && x.id !== f.id); set({ start: t, ...(!open || (f.end && f.end <= t) ? { end: null } : {}) }); }}>{m ? `${m} min ago` : 'Now'}</button>)}
+        </div>
+      </Field>
       <Field label="Woke up">
+        <Segmented small options={[{ value: 'asleep', label: 'Still asleep', icon: '😴' }, { value: 'woke', label: 'Woke up at…', icon: '☀️' }]} value={f.end ? 'woke' : 'asleep'}
+          onChange={(v) => set({ end: v === 'asleep' ? null : Math.max(f.start + 5 * 60e3, Math.min(Date.now(), f.start + HOUR)) })} />
         {f.end ? (
           <input class="input" type="datetime-local" value={toLocalInput(f.end)} onInput={(e) => { const v = fromLocalInput(e.currentTarget.value); if (v) set({ end: v }); }} />
-        ) : <div class="muted">Still asleep</div>}
+        ) : <div class="muted small">The sleep timer starts from {fmtTime(f.start)} and keeps running – tap Wake up when they wake.</div>}
       </Field>
       {f.end && f.end > f.start && <div class="total-pill">{fmtDur(f.end - f.start)}</div>}
       <Field label="Where"><div class="chips">{['Cot', 'Pram', 'Car', 'Arms', 'Bed', 'Sling'].map((w) => <button type="button" key={w} class={`chip ${f.where === w ? 'on' : ''}`} onClick={() => set({ where: f.where === w ? null : w })}>{w}</button>)}</div></Field>
