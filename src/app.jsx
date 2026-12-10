@@ -25,11 +25,12 @@ import { MomentViewerHost } from './screens/Moments.jsx';
 import { StoryHost } from './screens/Stories.jsx';
 import { ActivitiesScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
+import { SchoolScreen } from './screens/School.jsx';
 import { scheduleOccasionReminders } from './lib/occasions.js';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, progress: DevelopmentScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, progress: DevelopmentScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },

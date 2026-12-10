@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CoverScreenPlugin.class);
         registerPlugin(InviteReferrerPlugin.class);
         registerPlugin(ReferralTokenPlugin.class);
+        registerPlugin(ClockAlarmPlugin.class);
         if ("store".equals(BuildConfig.FLAVOR)) {
             registerPlugin(StoreBuildPlugin.class);   // Play Store preview: no self-updater
         } else {

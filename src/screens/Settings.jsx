@@ -374,6 +374,7 @@ function TrackerSettings() {
 
       <h3 class="more-head">Extras</h3>
       {anyFeature(s) && <TrackerCard emoji="🧸" title="Activities" sub="Play, books, screen time and baths" page="activities" />}
+      {featureOn(s, 'school') && <TrackerCard emoji="🎒" title="School & nursery" sub="Days and times, holidays, days off and the bag checklist" page="school" />}
       {featureOn(s, 'occasions') && <TrackerCard emoji="🎁" title="Occasions" sub="Birthdays, Christmas, Easter and presents" page="occasions" />}
       <p class="muted small">Switch on the ones you'd like. Each adds a Quick log button and a tab on the Activities page.</p>
       <FeaturePicker />

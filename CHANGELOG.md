@@ -2,6 +2,17 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.28.0-alpha · School & nursery
+_2026-12-10_
+
+- New tracker: School & nursery (switch it on in Settings → Trackers). School-age children start with a typical week – Monday to Friday, 08:45 to 15:15. Younger ones start as nursery, where you pick the days they go and the times for each.
+- A calendar of days in, holidays, days off and events. Tap a day to mark them off sick (or for an appointment or holiday), add an event like a non-uniform day or trip, or mark the school closed. One tap adds the England & Wales bank holidays.
+- Days off this school year, with attendance and sick days counted for you.
+- A bag checklist: lunch, uniform or outfit, wellies, PE kit… Each item can be every day or only on certain days. Tick them off on the School page, from the Today card or from the new "School bag" Quick log button.
+- Reminders: the night before (what to pack, plus any events), and in the morning as a notification or as a real ringing alarm in your Clock app. Notifications skip holidays and days off.
+- Invites: each phone can only thank one person, even after reinstalling – a quick online check confirms it. Tokens opened offline count once your phone is next online.
+- Reward descriptions now say where the glow goes (the colour glow behind the whole app). If you already have Pro, the 5-friend reward is just the Golden hour glow.
+
 ## 0.27.0-alpha · Invites that can't be faked
 _2026-12-10_
 

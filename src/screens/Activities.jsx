@@ -28,6 +28,7 @@ export const FEATURES = [
   { id: 'books', label: 'Books', emoji: '📚', quick: 'book', desc: 'A little library of their books and every story read' },
   { id: 'tv', label: 'Screen time', tab: 'Screens', emoji: '📺', quick: 'tv', desc: 'Time the telly, with gentle nudges & alternatives' },
   { id: 'baths', label: 'Baths', emoji: '🛁', quick: 'bath', desc: 'Bath times and hair washes, with a one-tap log' },
+  { id: 'school', label: 'School & nursery', emoji: '🎒', quick: 'school', page: true, desc: 'Days and times, holidays, days off and a bag checklist with reminders' },
   { id: 'occasions', label: 'Occasions', emoji: '🎁', quick: 'present', page: true, desc: 'Birthdays, Christmas & Easter: reminders and present lists' },
 ];
 export const featureOn = (s, id) => !!s.settings.features?.[id] && isPro(s);

@@ -30,6 +30,7 @@ export const PAGES = [
   { id: 'milestones', label: 'Moments', icon: 'star', emoji: '⭐', desc: 'Milestones, first words & firsts' },
   { id: 'activities', label: 'Activities', icon: 'blocks', emoji: '🧸', desc: 'Play, books, screen time & baths', when: (s) => anyFeature(s) },
   { id: 'progress', label: 'Progress', icon: 'chart', emoji: '📈', desc: 'Every chart in one place: how far they\'ve come' },
+  { id: 'school', label: 'School', icon: 'school', emoji: '🎒', desc: 'Days & times, holidays, days off and the bag checklist', when: (s) => featureOn(s, 'school') },
   { id: 'occasions', label: 'Occasions', icon: 'gift', emoji: '🎁', desc: 'Birthdays, Christmas, Easter & presents', when: (s) => featureOn(s, 'occasions') },
 ];
 /** Pages that are switched on (Activities only shows when a tracker is enabled). */

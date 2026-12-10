@@ -1,7 +1,9 @@
 // More → Invite friends: share your code, open friends' thank-you tokens, unlock glows and Pro.
 import { useState } from 'preact/hooks';
 import { useStore, updateSettings } from '../lib/store.js';
-import { myCode, inviteMessage, redeemInvite, shareThanksToken, acceptToken, friendCount, TIERS, normInvite } from '../lib/invites.js';
+import { myCode, inviteMessage, redeemInvite, shareThanksToken, acceptToken, friendCount, pendingCount, confirmPending, tiersFor, normInvite } from '../lib/invites.js';
+import { useIsPro } from '../lib/pro.js';
+import { useEffect } from 'preact/hooks';
 import { GLOWS } from '../lib/themes.js';
 import { shareText, haptic, isNative } from '../lib/native.js';
 import { Card, Btn, SectionTitle, openSheet, toast } from '../ui/kit.jsx';
@@ -15,8 +17,8 @@ export async function openThanksToken(p) {
   try {
     const r = await acceptToken(p);
     haptic('success');
-    const got = r.fresh.length ? ` – you've unlocked ${r.fresh.map((t) => t.title).join(' and ')} 🎉` : '';
-    toast(`💛 ${r.who || 'Your friend'} counted! ${r.n} friend${r.n === 1 ? '' : 's'} so far${got}`, 'ok', { label: 'See', run: openInvite });
+    const got = r.fresh.length ? ` – you've unlocked a reward 🎉` : '';
+    toast(r.pending ? `💛 ${r.who || 'Your friend'}'s token checks out – it counts once your phone is next online` : `💛 ${r.who || 'Your friend'} counted! ${r.n} friend${r.n === 1 ? '' : 's'} so far${got}`, 'ok', { label: 'See', run: openInvite });
   } catch (e) { toast(e.message, 'warn'); }
 }
 
@@ -38,8 +40,12 @@ function Invite() {
   const s = useStore();
   const st = s.settings;
   const code = myCode();
-  const n = friendCount(s);
+  const pro = useIsPro();
+  const TIERS = tiersFor(pro);
+  const pend = pendingCount(s);
+  const n = friendCount(s) - pend;
   const [typed, setTyped] = useState('');
+  useEffect(() => { if (pend) confirmPending().then((x) => { if (x.dropped) toast(`${x.dropped} token${x.dropped === 1 ? ' was' : 's were'} already counted for someone else, so ${x.dropped === 1 ? "it doesn't" : "they don't"} count`, 'warn'); }); }, []);
   const r = st.rewards || {};
   const next = TIERS.find((t) => !r[t.id] && n < t.n);
   const share = async () => {
@@ -48,7 +54,7 @@ function Invite() {
     if (res === 'copied') toast('Invite copied – paste it to a friend 💛', 'ok');
   };
   const redeem = async () => {
-    try { await redeemInvite(typed); haptic('success'); toast('💛 Welcome! The Friendship glow is yours', 'ok'); setTyped(''); }
+    try { await redeemInvite(typed); haptic('success'); toast('💛 Welcome! The Friendship colour glow is yours – switch it on below', 'ok'); setTyped(''); }
     catch (e) { toast(e.message, 'warn'); }
   };
   const thanks = async () => { try { haptic('light'); await shareThanksToken(); } catch (e) { toast(e.message, 'warn'); } };
@@ -68,11 +74,11 @@ function Invite() {
         <div class="invite-glow" style={{ background: glowBg(GLOWS.friendship) }} />
         <div class="muted small">Your invite code</div>
         <div class="invite-code">{code.slice(0, 3)} {code.slice(3)}</div>
-        <p class="small">Friends who join with your code get the <b>Friendship glow</b>. Their phone then makes a thank-you token for you – open it and they count.</p>
+        <p class="small">Friends who join with your code get the <b>Friendship glow</b> – a peach-and-lilac colour theme for the app. Their phone then makes a thank-you token for you – open it and they count.</p>
         <Btn class="full" onClick={share}>💛 Share my invite</Btn>
       </div>
 
-      <SectionTitle>{n} friend{n === 1 ? '' : 's'} counted</SectionTitle>
+      <SectionTitle>{n} friend{n === 1 ? '' : 's'} counted{pend ? ` · ${pend} waiting to go online` : ''}</SectionTitle>
       <div class="invite-ladder">
         {TIERS.map((t) => {
           const got = !!r[t.id];
@@ -91,7 +97,7 @@ function Invite() {
       {next && <div class="invite-bar"><span style={{ width: `${Math.min(100, (n / next.n) * 100)}%` }} /></div>}
       {next && <p class="muted small center">{next.n - n} more to unlock: {next.title}</p>}
       <Btn kind="secondary" class="full" onClick={pickToken}>📥 Open a thank-you token</Btn>
-      <p class="muted small center">Each phone counts once, and only from the real app on a real phone – so rewards can't be faked.</p>
+      <p class="muted small center">Each phone can thank one person, once, and only from the real app on a real phone – so rewards can't be faked.</p>
 
       {!st.invitedBy ? (
         <Card>

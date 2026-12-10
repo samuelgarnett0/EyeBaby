@@ -32,6 +32,7 @@ import { allFoods } from '../lib/foods.js';
 import { feedStats } from '../lib/stats.js';
 import { TvLiveCard, toggleTv, openPlay, openRead, featureOn, FeaturePicker, quickBath, setFeature } from './Activities.jsx';
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
+import { SchoolTodayCard, openSchoolBag } from './School.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
@@ -106,6 +107,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
     book: ['books', { icon: '📖', label: 'Story', run: () => openRead() }],
     bath: ['baths', { icon: '🛁', label: 'Bath', run: () => quickBath() }],
     present: ['occasions', { icon: '🎁', label: 'Present', run: () => quickPresent() }],
+    school: ['school', { icon: '🎒', label: 'School bag', run: () => openSchoolBag() }],
     tv: ['tv', { icon: st.timers?.tv ? '⏹️' : '📺', label: st.timers?.tv ? 'TV off' : 'TV on', run: () => toggleTv() }],
   };
   Object.entries(extra).forEach(([k, [feature, item]]) => {
@@ -118,7 +120,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
   return cat;
 }
 
-const FEATURE_NAME = { play: 'Play tracker', books: 'Books tracker', baths: 'Baths tracker', occasions: 'Occasions & presents', tv: 'Screen-time tracker' };
+const FEATURE_NAME = { play: 'Play tracker', books: 'Books tracker', baths: 'Baths tracker', occasions: 'Occasions & presents', school: 'School & nursery', tv: 'Screen-time tracker' };
 
 function AddQuickSheet({ close }) {
   const st = useStore();
@@ -526,7 +528,7 @@ function TodaySleeps() {
 }
 
 function Coming({ size }) {
-  return <><UpcomingApptCard size={size} /><UpcomingOccasionCard size={size} /></>;
+  return <><SchoolTodayCard /><UpcomingApptCard size={size} /><UpcomingOccasionCard size={size} /></>;
 }
 
 // Everything that can live on the home screen, in its default order.
@@ -534,7 +536,7 @@ function Coming({ size }) {
 export const HOME_CARDS = [
   { id: 'alerts', label: 'Alerts & live timers', icon: '🔔', hideable: false, sizes: false, empty: 'Live feeds, due medicines and warnings appear here' },
   { id: 'quick', label: 'Quick log', icon: '⚡' },
-  { id: 'coming', label: 'Coming up', icon: '📅', empty: 'Birthdays, occasions and appointments in the next two weeks' },
+  { id: 'coming', label: 'Coming up', icon: '📅', empty: 'School days, birthdays, occasions and appointments coming up' },
   { id: 'tummy', label: 'Tummy', icon: '😋', empty: 'Turn on the tummy gauge in Settings → Feeding' },
   { id: 'sleep', label: 'Sleep timer', icon: '💤' },
   { id: 'upnext', label: 'Up next', icon: '⏭️', tall: true, empty: 'Estimates appear after a few logs' },
