@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(FileInboxPlugin.class);
         registerPlugin(SleepSoundPlugin.class);
+        registerPlugin(CoverScreenPlugin.class);
         if ("store".equals(BuildConfig.FLAVOR)) {
             registerPlugin(StoreBuildPlugin.class);   // Play Store preview: no self-updater
         } else {
