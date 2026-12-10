@@ -1672,9 +1672,9 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .list-row.dose-row .row-ico { background: rgba(255,255,255,.35); border-color: var(--mcG); }
 .list-row.dose-row .row-time { font-weight: 700; }
 /* Double-dose pop-up: over everything, hard to miss */
-.dose-alert-wrap { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 18px; background: rgba(60, 0, 12, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: fadeIn .2s ease; }
-.dose-alert { width: min(440px, 100%); max-height: calc(100vh - 36px); overflow: auto; text-align: center; padding: 22px 20px 16px; border-radius: 28px; background: #fff; color: #2a0a12; border: 3px solid #ff3b5c; box-shadow: 0 0 0 6px rgba(255,59,92,.25), 0 24px 70px rgba(0,0,0,.45); animation: daIn .45s cubic-bezier(.2,1.4,.4,1), daPulse 1.6s ease-in-out .5s 3; }
-.da-ico { font-size: 52px; line-height: 1; animation: shake .5s ease 2; }
+.dose-alert-wrap { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 18px; background: rgba(40, 0, 10, .78); animation: fadeIn .2s ease; contain: strict; }
+.dose-alert { position: relative; width: min(440px, 100%); max-height: calc(100vh - 36px); overflow: auto; text-align: center; padding: 22px 20px 16px; border-radius: 28px; background: #fff; color: #2a0a12; border: 3px solid #ff3b5c; box-shadow: 0 0 0 6px rgba(255,59,92,.3), 0 24px 70px rgba(0,0,0,.45); animation: daIn .35s ease-out both; }
+.da-ico { font-size: 52px; line-height: 1; }
 .da-kicker { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #d1193a; }
 .dose-alert h2 { margin: 4px 0 8px; font-size: 24px; line-height: 1.15; color: #b0102f; }
 .dose-alert p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
@@ -1683,8 +1683,7 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .da-stop { display: block; width: 100%; height: 58px; margin-top: 6px; border: 0; border-radius: 29px; background: #d1193a; color: #fff; font: inherit; font-size: 18px; font-weight: 800; box-shadow: 0 8px 22px rgba(209,25,58,.35); }
 .da-go { display: block; width: 100%; height: 48px; margin-top: 10px; border: 1.5px solid #e9b3bd; border-radius: 24px; background: transparent; color: #7a1026; font: inherit; font-size: 15px; font-weight: 700; }
 .da-help { margin-top: 10px !important; font-size: 12px !important; opacity: .7; }
-@keyframes daIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes daPulse { 50% { box-shadow: 0 0 0 14px rgba(255,59,92,.18), 0 24px 70px rgba(0,0,0,.45); } }
+@keyframes daIn { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 .alert.dose-warn { margin-top: 2px; }
 .double-ask { text-align: center; }
 .double-ico { font-size: 44px; }

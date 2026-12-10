@@ -2,6 +2,12 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.21.2-alpha · Medicine button fix
+_2026-12-10_
+
+- The Medicine button in Quick log now opens the Medicine page at the top, so you see every medicine's timer before giving anything. Buttons for one medicine still open its dose form.
+- The double-dose alert is lighter on the phone: no blur or pulsing glow behind it, and the warning behind it no longer shakes, which stops the flicker.
+
 ## 0.21.1-alpha · Safer doses and no double logging
 _2026-12-10_
 

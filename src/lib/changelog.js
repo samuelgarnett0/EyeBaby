@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.21.1-alpha';
+export const VERSION = '0.21.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.21.2', date: '2026-12-10', title: 'Medicine button fix', was: null,
+    items: [
+      'The Medicine button in Quick log now opens the Medicine page at the top, so you see every medicine\'s timer before giving anything. Buttons for one medicine still open its dose form.',
+      'The double-dose alert is lighter on the phone: no blur or pulsing glow behind it, and the warning behind it no longer shakes, which stops the flicker.',
+    ],
+  },
   {
     v: '0.21.1', date: '2026-12-10', title: 'Safer doses and no double logging', was: null,
     items: [

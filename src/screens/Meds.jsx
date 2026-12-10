@@ -240,7 +240,7 @@ function DoseForm({ medId, initial, close }) {
       </Field>
       {showAlert && <DoseAlert med={med} warnings={warnings.filter((w) => w.level === 'danger')} lastDose={lastDose} onStop={() => { haptic('light'); setSeenAlert(alertKey); close(); toast('Not logged. Good call to check.'); }} onChecked={() => setSeenAlert(alertKey)} />}
       {warnings.map((w, i) => (
-        <div key={i + w.title} class={`alert dose-warn ${w.level} ${w.level === 'danger' ? 'shake' : 'pop-in'}`}>
+        <div key={i + w.title} class={`alert dose-warn ${w.level} ${w.level === 'danger' && !showAlert ? 'shake' : 'pop-in'}`}>
           <Icon name="alert" size={22} />
           <div><b>{w.title}</b><p>{w.text}</p></div>
         </div>

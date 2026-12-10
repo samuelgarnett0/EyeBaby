@@ -11,6 +11,7 @@ import { requiredStatus, fmtDoseAmt } from '../lib/meds.js';
 import { switchChild } from '../lib/store.js';
 import { openChildren, Avatar, useChildSwipe } from './Children.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { navigate } from '../lib/nav.js';
 import { MedGlyph, medEmoji } from '../ui/medicon.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { useIsPro, isPro } from '../lib/pro.js';
@@ -78,7 +79,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
     nappy: { icon: '🧷', label: 'Nappy', run: () => openNappy('dirty') },
     wet: { icon: '💧', label: 'Wet nappy', run: () => quickNappy('wet') },
     dirty: { icon: '💩', label: 'Dirty nappy', run: () => openNappy('dirty') },
-    meds: { icon: '💊', label: 'Medicine', run: () => openDose() },
+    meds: { icon: '💊', label: 'Medicine', run: () => { window.__healthTab = 'meds'; navigate('health'); } },
     temp: { icon: '🌡️', label: 'Temp', run: () => openReading() },
     sign: { icon: '🤟', label: 'New sign', run: () => openWord(null, { mode: 'sign' }) },
     milestone: { icon: '⭐', label: 'Milestone', run: () => openSheet(({ close }) => <MilestonePicker close={close} />, { title: 'Something new?' }) },
