@@ -1307,8 +1307,17 @@ textarea.input { resize: none; }
   transform: translate(-50%, -160%) scale(.9); opacity: 0;
   transition: transform 460ms var(--spring-soft), opacity 220ms ease; will-change: transform, opacity; }
 html[data-topbar='1'] .top-bar { transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto; }
-html[data-topbar='home'] .top-bar { transform: translate(calc(-50% + var(--hx, 0px)), var(--hy, 0px)) scale(1.35); transform-origin: 0 50%; opacity: 0;
-  transition: transform 520ms cubic-bezier(.2,.8,.2,1), opacity 420ms ease-in 100ms; }
+/* back at the top: squash into a ball, then pop up and away */
+html[data-topbar='home'] .top-bar { transform: translate(-50%, 0); opacity: 0; transition: opacity 0s linear 600ms; pointer-events: none; }
+html[data-topbar='home'] .top-bar-pill { animation: pill-ball 600ms cubic-bezier(.3,.7,.3,1) forwards; background: color-mix(in srgb, var(--accent) 75%, transparent); transition: background 180ms ease; }
+html[data-topbar='home'] .top-bar-pill > * { animation: pill-fade 160ms ease-out forwards; }
+@keyframes pill-ball {
+  0% { transform: none; }
+  38% { transform: scale(var(--ball, .2), 1); border-radius: 99px; }
+  52% { transform: scale(calc(var(--ball, .2) * 1.15), 1.15); }
+  100% { transform: translateY(-140px) scale(calc(var(--ball, .2) * .4), .4); opacity: 0; }
+}
+@keyframes pill-fade { to { opacity: 0; } }
 html[data-boardedit='1'] .top-bar { transform: translate(-50%, -160%); opacity: 0; pointer-events: none; }
 .top-bar-pill { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 5px; border-radius: 99px; max-width: min(78vw, 360px);
   background: linear-gradient(180deg, var(--topbar-a), var(--topbar-b));
@@ -1909,3 +1918,8 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .story-tile.locked .st-text, .story-tile.locked > :not(.pro-pill) { opacity: .72; }
 .story-tile .pro-pill.corner { position: absolute; top: 8px; right: 8px; z-index: 2; }
 .free-tag { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #22c55e; color: #fff; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Google Drive sharing */
+.drive-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; }
+.drive-head { display: flex; gap: 12px; align-items: flex-start; }
+.drive-ico { font-size: 20px; flex: none; width: 34px; height: 34px; border-radius: 12px; background: var(--chip-bg); display: grid; place-items: center; }

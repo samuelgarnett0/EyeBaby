@@ -6,6 +6,7 @@ import { shareText, haptic } from '../lib/native.js';
 import { fmtTime } from '../lib/format.js';
 import { Btn, Field, Segmented, SectionTitle, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { SwapSection } from './Swap.jsx';
+import { DriveSection } from './DriveShare.jsx';
 
 export function openFamily() {
   openSheet(({ close }) => <Family close={close} />, { title: 'Family sharing' });
@@ -29,7 +30,10 @@ function Family({ close }) {
   if (!syncAvailable()) {
     return (
       <div class="form">
-        <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Swap updates by file to keep both phones the same. Nothing goes through a server.</div></div></div>
+        <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Keep both phones showing the same children, logs and medicines – live through your own Google Drive, or by swapping a file. Nothing goes through an EveryCoo server.</div></div></div>
+        <SectionTitle>Live sharing <span class="muted small">through your Google Drive</span></SectionTitle>
+        <DriveSection />
+        <SectionTitle>Swap by file <span class="muted small">no account needed</span></SectionTitle>
         <SwapSection />
       </div>
     );
@@ -92,7 +96,9 @@ function Family({ close }) {
 
   return (
     <div class="form">
-      <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Two ways to keep both phones showing the same children, logs and medicines.</div></div></div>
+      <div class="family-hero glass"><span>👨‍👩‍👧</span><div><b>Share with your partner</b><div class="muted small">Ways to keep both phones showing the same children, logs and medicines.</div></div></div>
+      <SectionTitle>Google Drive <span class="muted small">live, kept in your own Drive</span></SectionTitle>
+      <DriveSection />
       <SwapSection />
       <SectionTitle>Live sharing <span class="muted small">online, automatic</span></SectionTitle>
       <Btn class="full" disabled={busy} onClick={create}>{busy ? 'Setting up…' : `Start sharing ${getState().baby.name ? `${getState().baby.name}'s` : 'your'} logs`}</Btn>

@@ -1,6 +1,6 @@
 # EveryCoo: every feature, for deciding Free vs Pro
 
-EveryCoo is an Android baby and child tracker (UK-focused, NHS-based guidance), version 0.29.1. It's built with Preact and Capacitor.
+EveryCoo is an Android baby and child tracker (UK-focused, NHS-based guidance), version 0.30.0. It's built with Preact and Capacitor.
 
 **Current plan for Pro:** one payment of **£9.99**, kept forever. No subscription. All future Pro updates are included.
 
@@ -138,7 +138,8 @@ These tags show the *current* split, which is what's up for discussion.
 | One child | FREE |
 | **More than one child**, each with separate logs, buttons, bar and glow | PRO |
 | **Partner swap by file** (no server; small file through Quick Share, WhatsApp or email; merges entry by entry, carries deletes, duplicate review) | FREE |
-| Live family sharing with a family code (Firebase) | FREE today, but only in the personal build (the store build has no live sync server yet) |
+| **Live sharing through the family's own Google Drive** (one folder in one parent's Drive, shared with the partner; a file per phone; merges every minute while open; no EveryCoo server) | FREE (could be PRO) |
+| Live sharing with a family code (Firebase) | Personal build only; replaced by Google Drive in the store build |
 | Medicine reminders that follow doses synced from a partner | FREE |
 
 ## 10. Data, export and import

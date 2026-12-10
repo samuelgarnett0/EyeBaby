@@ -1,9 +1,19 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.29.1-alpha';
+export const VERSION = '0.30.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.30.0', date: '2026-12-10', title: 'Live sharing through Google Drive', was: null,
+    items: [
+      'New: live family sharing through your own Google Drive (More → Family sharing → Google Drive). One parent taps Start sharing and adds their partner\'s Google account. The other taps Join my partner\'s family. Logs, medicines and children then stay in step on both phones, usually within a minute.',
+      'Your data stays in your Google Drive, in a folder called "EveryCoo family". EveryCoo can only see the files it made there, nothing else in your Drive, and nothing goes through an EveryCoo server.',
+      'Each phone keeps its own file in the folder, so two phones can never overwrite each other. Edits and deletes merge entry by entry, and the newest change wins, just like swapping by file.',
+      'It syncs when the app opens, shortly after you log something and every minute while it\'s open. Sync now does it straight away. The parent who started sharing can see who it\'s shared with and remove them.',
+      'When you scroll back to the top, the name pill now shrinks into a little ball and pops up out of view.',
+    ],
+  },
   {
     v: '0.29.1', date: '2026-12-10', title: 'Free tasters', was: null,
     items: [

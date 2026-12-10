@@ -98,7 +98,7 @@ export function MoreScreen({ go }) {
       <h3 class="more-head">Help & sharing</h3>
       <Card class="more-list">
         <Row ico="🩺" title="Symptom helper" sub="Not sure what's wrong? Step-by-step, with NHS links" onClick={openSymptomHelper} />
-        <Row ico="💞" title="Family sharing" sub="Swap updates by file, or link phones live" onClick={openFamily} />
+        <Row ico="💞" title="Family sharing" sub="Live through your Google Drive, or swap by file" onClick={openFamily} />
         <Row ico="📤" title="Export, share & import" sub="PDFs for GP & nursery, spreadsheets, imports" onClick={openExport} />
         <Row ico="💛" title="Invite friends" sub="Share EveryCoo – unlock exclusive glows and free Pro" onClick={openInvite} />
       </Card>

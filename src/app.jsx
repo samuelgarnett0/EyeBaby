@@ -138,19 +138,14 @@ export function App() {
       else if (acc > 12) set('topbar', '0');
       else if (acc < -14) set('topbar', '1');
     };
-    // Back at the top: the pill glides back into the page's own name, then hides.
+    // Back at the top: the pill shrinks into a little ball and pops up out of sight.
     let homeT = 0;
     const home = () => {
       const pill = document.querySelector('.top-bar-pill');
-      const target = document.querySelector('.screen-head .baby-name, .screen-head h1');
-      if (pill && target) {
-        const a = pill.getBoundingClientRect(), b = target.getBoundingClientRect();
-        root.style.setProperty('--hx', `${Math.round(b.left - a.left)}px`);
-        root.style.setProperty('--hy', `${Math.round(b.top + b.height / 2 - (a.top + a.height / 2))}px`);
-      } else { root.style.setProperty('--hx', '0px'); root.style.setProperty('--hy', '0px'); }
+      if (pill) { const r = pill.getBoundingClientRect(); root.style.setProperty('--ball', String(Math.min(1, r.height / Math.max(1, r.width)))); }
       set('topbar', 'home');
       clearTimeout(homeT);
-      homeT = setTimeout(() => { if (root.dataset.topbar === 'home') set('topbar', '0'); }, 560);
+      homeT = setTimeout(() => { if (root.dataset.topbar === 'home') set('topbar', '0'); }, 640);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     el.addEventListener('scroll', on, { passive: true });

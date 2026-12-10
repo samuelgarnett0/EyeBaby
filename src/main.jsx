@@ -12,6 +12,7 @@ import('./screens/Swap.jsx').then((m) => m.initSwapInbox());
 
 // school & nursery: night-before and morning reminders
 import('./lib/school.js').then((m) => m.startSchoolReminders());
+import('./lib/drive.js').then((m) => m.startDriveSync());
 // medicine reminders follow every dose, including a partner's synced ones
 import('./lib/medReminders.js').then((m) => m.startMedReminders());
 
