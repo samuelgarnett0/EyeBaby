@@ -22,7 +22,7 @@ export function widgetIds(s, cat) {
 
 export function widgetData(s, cat) {
   const g = GLOWS[s.settings.glow] || GLOWS.aurora;
-  const act = (k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : '💊', label: cat[k].label });
+  const act = (k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊', label: cat[k].label });
   const lastFeed = s.feeds.find((f) => f.type !== 'pump');
   const lastNappy = s.nappies[0];
   const sleep = s.sleeps[0];

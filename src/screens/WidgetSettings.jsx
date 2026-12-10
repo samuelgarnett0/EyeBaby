@@ -65,10 +65,10 @@ export function WidgetSettings() {
       {!match && (
         <Field label="Widget buttons, in order" hint="Tap to add or remove. The first 4 go on the small widget.">
           <div class="chips">
-            {own.map((k, i) => <button type="button" key={k} class="chip on" onClick={() => toggle(k)}>{i + 1}. {typeof cat[k].icon === 'string' ? cat[k].icon : '💊'} {cat[k].label}</button>)}
+            {own.map((k, i) => <button type="button" key={k} class="chip on" onClick={() => toggle(k)}>{i + 1}. {typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊'} {cat[k].label}</button>)}
           </div>
           <div class="chips" style={{ marginTop: '8px' }}>
-            {Object.keys(cat).filter((k) => !own.includes(k)).map((k) => <button type="button" key={k} class="chip" onClick={() => toggle(k)}>{typeof cat[k].icon === 'string' ? cat[k].icon : '💊'} {cat[k].label} ＋</button>)}
+            {Object.keys(cat).filter((k) => !own.includes(k)).map((k) => <button type="button" key={k} class="chip" onClick={() => toggle(k)}>{typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊'} {cat[k].label} ＋</button>)}
           </div>
         </Field>
       )}

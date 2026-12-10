@@ -26,12 +26,12 @@ export const DEFAULT_MILK_COLOURS = [
 export const DEFAULT_MEDS = [
   {
     id: 'med-paracetamol', name: 'Infant Paracetamol', ingredient: 'paracetamol',
-    dose: '', unit: 'ml', minGapH: 4, max24: 4, color: '#7dd3fc',
+    dose: '', unit: 'ml', minGapH: 4, max24: 4, color: '#8b5cf6',
     notes: 'Template – check the dose for your baby’s age/weight on the label or with your pharmacist.',
   },
   {
     id: 'med-ibuprofen', name: 'Infant Ibuprofen', ingredient: 'ibuprofen',
-    dose: '', unit: 'ml', minGapH: 6, max24: 3, color: '#f9a8d4',
+    dose: '', unit: 'ml', minGapH: 6, max24: 3, color: '#f97316',
     notes: 'Template – check the dose for your baby’s age/weight on the label or with your pharmacist.',
   },
 ];
@@ -119,6 +119,8 @@ export const defaultState = () => ({
   checks: [],     // symptom-helper results { t, cat, urgency, conds, answers }
   moments: [],    // key moments { date, title, mediaId, type, w, h, milestoneId } – files live in IndexedDB
   appts: [],      // appointments { t, kind, title, with, place, notes, remind[], done, outcome }
+  storybooks: [], // shared: your own books { title, pages: [mediaId], ages } – page pictures live in IndexedDB
+  narrations: {}, // shared: { [storyId]: { by, pages: { [index]: mediaId }, at } }
   occasions: [],  // shared: other people's birthdays & custom events { name, kind, date MM-DD or ISO, year, emoji }
   presents: [],   // shared: { occ, year, dir: give|got, title, who, childId, status, price, thanked, egg }
   timers: { breast: null, sleep: null, pump: null, bottles: [], tv: null },
@@ -169,7 +171,19 @@ function normalise(parsed) {
   }
   // v1 entries could be saved without ids – give every record one.
   st.settings.features = { ...base.settings.features, ...(st.settings.features || {}) };
-  for (const k of ['occasions', 'presents']) if (!Array.isArray(st[k])) st[k] = [];
+  for (const k of ['occasions', 'presents', 'storybooks']) if (!Array.isArray(st[k])) st[k] = [];
+  if (!st.narrations || typeof st.narrations !== 'object') st.narrations = {};
+  // v0.21: paracetamol and ibuprofen take the colours people know them by, unless a look was chosen
+  if (!st.settings.medHues && Array.isArray(st.meds)) {
+    const pastel = ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fda4af', '#5eead4', '#fdba74'];
+    st.meds = st.meds.map((m) => {
+      if (m.icon || (m.color && !pastel.includes(m.color))) return m;
+      const t = `${m.name} ${m.ingredient || ''}`;
+      const c = /calpol|paracetamol/i.test(t) ? '#8b5cf6' : /nurofen|ibuprofen/i.test(t) ? '#f97316' : null;
+      return c ? { ...m, color: c } : m;
+    });
+    st.settings.medHues = true;
+  }
   for (const k of ['tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts', 'moments']) {
     if (!Array.isArray(st[k])) st[k] = [];
     Object.values(st.profiles).forEach((p) => { if (!Array.isArray(p[k])) p[k] = []; });

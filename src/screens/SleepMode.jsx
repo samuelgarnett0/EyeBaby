@@ -12,6 +12,7 @@ import { SOUNDS, toggleSound, stopSound } from '../lib/sounds.js';
 import { useSound } from './SleepSounds.jsx';
 import { quickCatalog } from './Today.jsx';
 import { feedMethods } from '../lib/feedMethods.js';
+import { onBack } from '../lib/nav.js';
 
 export const NIGHT_COLOURS = [
   { id: 'red', c: '#ff5a4f', label: 'Red' },
@@ -98,7 +99,8 @@ function SleepMode() {
     document.addEventListener('visibilitychange', vis);
     const back = (e) => { if (e.key === 'Escape') closeSleepMode(); };
     window.addEventListener('keydown', back);
-    return () => { lock?.release?.(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('keydown', back); };
+    const unBack = onBack(closeSleepMode);
+    return () => { unBack(); lock?.release?.(); document.removeEventListener('visibilitychange', vis); window.removeEventListener('keydown', back); };
   }, []);
 
   // controls fade to almost nothing after 12 s without a touch

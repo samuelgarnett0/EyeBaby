@@ -8,6 +8,7 @@ import { haptic } from '../lib/native.js';
 import { Card, Btn, Field, Chips, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { saveMedia, deleteMedia, useMediaUrl } from '../lib/media.js';
+import { onBack } from '../lib/nav.js';
 
 const sortMoments = (list) => list.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.added || 0) - (a.added || 0));
 const ageAt = (birth, date) => (birth && date ? fmtAge(birth, new Date(`${date}T12:00:00`).getTime()) : '');
@@ -136,7 +137,8 @@ function Viewer({ start, ids }) {
   useEffect(() => {
     const k = (e) => { if (e.key === 'Escape') setViewer(null); };
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    const unBack = onBack(() => setViewer(null));
+    return () => { unBack(); window.removeEventListener('keydown', k); };
   }, []);
   if (!list.length) { setTimeout(() => setViewer(null)); return null; }
   const m = list[Math.min(i, list.length - 1)];

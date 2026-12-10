@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'preact/hooks';
+import { Fragment } from 'preact';
 import { useStore, upsert, remove, getState, setState, uid, allDoses, childList } from '../lib/store.js';
 import { medStatus, doseWarnings, stockInfo, parseDose } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtDateTime, fmtDay, toLocalInput, fromLocalInput, until, ago, DAY, HOUR, MIN } from '../lib/format.js';
@@ -7,6 +8,7 @@ import { Card, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, Segmented,
 import { Icon } from '../ui/icons.jsx';
 import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus, earlyDoseWarning } from '../lib/meds.js';
 import { getSyncStatus } from '../lib/sync.js';
+import { MedGlyph, MED_HUES, MED_SHAPES, MED_EMOJIS, emojiColor, suggestMedLook, hexA, defaultShape } from '../ui/medicon.jsx';
 
 const cap = (x) => String(x || '').replace(/^\p{L}/u, (c) => c.toUpperCase());
 const MED_COLORS = ['#7dd3fc', '#f9a8d4', '#fcd34d', '#86efac', '#c4b5fd', '#fda4af', '#5eead4', '#fdba74'];
@@ -308,6 +310,37 @@ function GapPicker({ hours, onChange }) {
   );
 }
 
+function MedLook({ m, set }) {
+  const [tab, setTab] = useState(m.icon?.startsWith('e:') ? 'emoji' : 'icon');
+  const pickEmoji = (e) => { const c = emojiColor(e); haptic('light'); set({ icon: `e:${e}`, ...(c ? { color: c } : {}) }); };
+  return (
+    <Field label="Look" hint={tab === 'emoji' ? 'The colour follows the emoji. You can still change it below.' : 'The colour shows on its card, timers and in the dose history.'}>
+      <div class="med-look" style={{ '--mc': m.color, '--mcA': hexA(m.color, 0.2), '--mcG': hexA(m.color, 0.45) }}>
+        <div class="ml-preview"><MedGlyph m={{ ...m, photo: null }} size={46} /></div>
+        <div class="grow">
+          <Segmented small options={[{ value: 'icon', label: 'Icon' }, { value: 'emoji', label: 'Emoji' }]} value={tab} onChange={setTab} />
+        </div>
+      </div>
+      {tab === 'icon' ? (
+        <div class="ml-grid">
+          {MED_SHAPES.map((sh) => {
+            const on = (m.icon && !m.icon.startsWith('e:') ? m.icon : !m.icon ? defaultShape(m) : null) === sh.id;
+            return <button type="button" key={sh.id} class={`ml-opt ${on ? 'on' : ''}`} onClick={() => { haptic('light'); set({ icon: sh.id }); }}><MedGlyph m={{ color: m.color, icon: sh.id }} size={30} /><small>{sh.label}</small></button>;
+          })}
+        </div>
+      ) : (
+        <div class="ml-grid emoji">
+          {MED_EMOJIS.map((e) => <button type="button" key={e} class={`ml-opt ${m.icon === `e:${e}` ? 'on' : ''}`} onClick={() => pickEmoji(e)}>{e}</button>)}
+        </div>
+      )}
+      <div class="swatches med-hues">
+        {MED_HUES.map((h) => <button type="button" key={h.c} aria-label={h.n} class={`swatch ${m.color?.toLowerCase() === h.c ? 'on' : ''}`} style={{ '--sw': h.c }} onClick={() => set({ color: h.c })}><span /></button>)}
+        <label class={`swatch custom ${MED_HUES.some((h) => h.c === m.color?.toLowerCase()) ? '' : 'on'}`} style={{ '--sw': m.color }} aria-label="Any colour"><span>🎨</span><input type="color" value={/^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8b5cf6'} onInput={(e) => set({ color: e.currentTarget.value })} /></label>
+      </div>
+    </Field>
+  );
+}
+
 function MedEditor({ med, close }) {
   const kids = childList();
   const [m, setM] = useState(() => ({
@@ -321,6 +354,9 @@ function MedEditor({ med, close }) {
   const set = (p) => setM((x) => ({ ...x, ...p }));
   const setStock = (p) => setM((x) => ({ ...x, stock: { ...x.stock, ...p } }));
   const [newTime, setNewTime] = useState('08:00');
+  // new medicines pick up the colour people know them by (purple Calpol, orange Nurofen) until a look is chosen
+  const lookTouched = useRef(!!med);
+  const setName = (name) => { const sug = !lookTouched.current && suggestMedLook(name); set(sug ? { name, color: sug.color, icon: m.form === 'pill' ? m.icon : sug.icon } : { name }); };
   const save = () => {
     if (!m.name.trim()) { toast('Give it a name', 'warn'); return; }
     const nm = m.name.trim();
@@ -358,7 +394,8 @@ function MedEditor({ med, close }) {
   return (
     <div class="form">
       <PhotoPicker value={m.photo} onChange={(v) => set({ photo: v })} />
-      <Field label="Name"><input class="input" value={m.name} onInput={(e) => set({ name: e.currentTarget.value })} placeholder="e.g. Infant Paracetamol" /></Field>
+      <Field label="Name"><input class="input" value={m.name} onInput={(e) => setName(e.currentTarget.value)} placeholder="e.g. Infant Paracetamol" /></Field>
+      <MedLook m={m} set={(p) => { lookTouched.current = true; set(p); }} />
       <Field label="Active ingredient" hint="Medicines with the same ingredient are checked together for double dosing."><input class="input" value={m.ingredient} onInput={(e) => set({ ingredient: e.currentTarget.value })} placeholder="e.g. paracetamol" /></Field>
       <Field label="How is it taken?">
         <div class="kind-pick">
@@ -438,7 +475,6 @@ function MedEditor({ med, close }) {
           </div>
         </Field>
       )}
-      <Field label="Colour"><div class="swatches">{MED_COLORS.map((c) => <button type="button" key={c} class={`swatch ${m.color === c ? 'on' : ''}`} style={{ '--sw': c }} onClick={() => set({ color: c })}><span /></button>)}</div></Field>
       <Field label="Notes"><textarea class="input" rows="2" value={m.notes} onInput={(e) => set({ notes: e.currentTarget.value })} /></Field>
       <div class="row gap sticky-actions">
         {med && <Btn kind="ghost" onClick={() => confirmDelete(`Delete ${med.name}? Past doses keep its name in the history, and you can restore it from Settings.`, () => { deleteMed(med); close(); })}><Icon name="trash" size={18} /></Btn>}
@@ -481,7 +517,7 @@ export function MedCard({ med, compact, delay = 0 }) {
           {med.photo ? <img class="ring-photo" src={med.photo} alt="" /> : <span class="ring-txt">{st.safeNow ? '✓' : fmtDur(st.nextAllowed - now, { short: true })}</span>}
         </Ring>
         <div class="grow">
-          <div class="med-name"><span class="dot-col" style={{ background: med.color }} />{med.name}<span class={`tag ${req ? 'req' : ''}`}>{req ? 'required' : 'when needed'}</span></div>
+          <div class="med-name"><span class="med-name-ico"><MedGlyph m={med} photo={false} size={20} /></span>{med.name}<span class={`tag ${req ? 'req' : ''}`}>{req ? 'required' : 'when needed'}</span></div>
           {req ? (
             <div class={`med-state ${req.state === 'overdue' || req.state === 'due' ? 'due' : 'ok'}`}>{reqTxt}</div>
           ) : (
@@ -539,7 +575,7 @@ function StoppedMeds() {
         const last = s.doses.find((d) => d.medId === m.id);
         return (
           <div key={m.id} class="list-row stopped-row pop-in">
-            <span class="row-ico" style={{ color: m.color }}>{m.photo ? <img class="row-photo" src={m.photo} alt="" /> : '💊'}</span>
+            <span class="row-ico med-ico" style={{ '--mcA': hexA(m.color, 0.16) }}><MedGlyph m={m} size={28} /></span>
             <button type="button" class="row-main" onClick={() => openMedEditor(m)}>
               <span class="row-title">{m.name}</span>
               <span class="row-sub">Stopped {fmtDay(m.stopped)}{last ? ` · last dose ${fmtDateTime(last.t)}` : ''}</span>
@@ -560,7 +596,7 @@ export function LowStockBanner() {
     <div class="low-banner pop-in">
       {lows.map(({ m, i }) => (
         <div key={m.id} class="low-row">
-          {m.photo ? <img src={m.photo} alt="" class="low-thumb" /> : <span>{isPill(m) ? '💊' : '🧴'}</span>}
+          {m.photo ? <img src={m.photo} alt="" class="low-thumb" /> : <MedGlyph m={m} size={26} />}
           <span class="grow"><b>{m.name}</b> {i.expired ? 'is past its use-by' : i.empty ? 'has run out' : `running low · ${i.dosesLeft ?? '?'} dose${i.dosesLeft === 1 ? '' : 's'} left`}</span>
           <button type="button" class="mini-btn" onClick={() => restock(m)}>{isPill(m) ? '+ Pack' : 'Restocked'}</button>
         </div>
@@ -591,17 +627,22 @@ export function Meds() {
               <Icon name="chevron" size={18} />
             </button>
           )}
-          {doses.slice(0, 40).map((d, i) => {
+          {doses.slice(0, 40).map((d, i, arr) => {
             const m = s.meds.find((x) => x.id === d.medId);
+            const day = fmtDay(d.t), newDay = i === 0 || fmtDay(arr[i - 1].t) !== day;
+            const c = m?.color || '#94a3b8';
             return (
-              <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms` }} key={d.id} onClick={() => (m ? openDose(d.medId, d) : openFixDoses(d))}>
-                <span class="row-ico" style={{ color: m?.color }}>{m?.photo ? <img class="row-photo" src={m.photo} alt="" /> : '💊'}</span>
+              <Fragment key={d.id}>
+              {newDay && <div class="dose-day">{day}</div>}
+              <button type="button" class="list-row dose-row pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms`, '--mc': c, '--mcA': hexA(c, 0.16), '--mcG': hexA(c, 0.32) }} onClick={() => (m ? openDose(d.medId, d) : openFixDoses(d))}>
+                <span class="row-ico med-ico">{m ? <MedGlyph m={m} photo={!m.icon} size={28} /> : '💊'}</span>
                 <span class="row-main">
                   <span class="row-title">{m?.name || d.medName || 'Deleted medicine'}{(!m || m.deleted) && <span class="tag">deleted</span>}{m?.stopped && !m.deleted && <span class="tag">not needed now</span>}{d.overridden && <span class="tag danger">override</span>}{d.bottle === 'new' && <span class="tag">new bottle</span>}{d.bottle === 'last' && <span class="tag">last dose</span>}</span>
                   <span class="row-sub">{d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : 'dose not recorded'}{d.note ? ` · ${d.note}` : ''}</span>
                 </span>
-                <span class="row-time">{fmtDateTime(d.t)}</span>
+                <span class="row-time">{fmtTime(d.t)}</span>
               </button>
+              </Fragment>
             );
           })}
         </Card>

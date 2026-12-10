@@ -66,6 +66,14 @@ export async function saveMedia(file) {
   return { mediaId: id, type, w: info.w, h: info.h, secs: info.secs || 0 };
 }
 
+/** Store any blob (book pages, narration audio). Returns its id. */
+export async function saveBlob(blob, prefix = 'b') {
+  const id = `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+  await tx('readwrite', (s) => s.put(blob, id));
+  urls.set(id, URL.createObjectURL(blob));
+  return id;
+}
+
 export function deleteMedia(id) {
   if (!id) return Promise.resolve();
   const u = urls.get(id);

@@ -1,9 +1,21 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.20.0-alpha';
+export const VERSION = '0.21.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.21.0', date: '2026-12-10', title: 'Full-screen stories, your own books and narration', was: null,
+    items: [
+      'Stories now open full screen, with big page arrows. Sideways phones, folds and tablets get a bigger picture with the arrows at the sides.',
+      'Tapping is much more forgiving for little fingers. A tap near a star or animal counts, a small slide still counts, and a double tap only counts once.',
+      'Make your own books: design one in Canva (or anywhere), download it as a PDF or PNG pictures, then add it in Books → Stories → Your books. Zips of pages and pictures from the gallery work too.',
+      'Record yourself reading any story, page by page. Tap Stop · next page and the page turns and the next recording starts. Next time the book opens, choose Read it to me and the pages turn by themselves after each recording.',
+      'Medicines have their own look: a bottle, syringe, drops, tablets, capsule, sachet, cream or inhaler drawn in the medicine\'s colour, or any emoji. Picking an emoji sets the colour from it.',
+      'More colours for medicines, plus any colour you like. New Calpol and paracetamol medicines start purple, Nurofen and ibuprofen orange, and existing ones change too unless you picked a look.',
+      'Dose history is split by day, and each dose has its medicine\'s colour and a soft glow, so you can see what was given when at a glance.',
+    ],
+  },
   {
     v: '0.20.0', date: '2026-12-10', title: 'Sleep mode, key moments and Progress', was: null,
     items: [

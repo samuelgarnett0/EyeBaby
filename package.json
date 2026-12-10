@@ -26,9 +26,11 @@
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/local-notifications": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "fflate": "^0.8.4",
     "firebase": "^13.4.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
+    "pdfjs-dist": "^6.5.438",
     "preact": "^11.3.0"
   },
   "devDependencies": {

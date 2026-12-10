@@ -18,10 +18,11 @@ import { Onboarding } from './screens/Settings.jsx';
 import { openChildren, Avatar, useChildSwipe } from './screens/Children.jsx';
 import { fmtAge } from './lib/format.js';
 import { MoreScreen, GrowthScreen, AllergyScreen, PAGES, dockIds } from './screens/More.jsx';
-import { setNavigator } from './lib/nav.js';
+import { setNavigator, runBack } from './lib/nav.js';
 import { SleepModeHost } from './screens/SleepMode.jsx';
 import { DevelopmentScreen } from './screens/Development.jsx';
 import { MomentViewerHost } from './screens/Moments.jsx';
+import { StoryHost } from './screens/Stories.jsx';
 import { ActivitiesScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
 import { scheduleOccasionReminders } from './lib/occasions.js';
@@ -176,6 +177,7 @@ export function App() {
     if (!isNative) return;
     const h = CapApp.addListener('backButton', () => {
       if (hasOpenSheet()) closeSheet();
+      else if (runBack()) { /* closed a full-screen layer */ }
       else if (fromMore.current) go('more');
       else if (tabRef.current !== 'today') go('today');
       else CapApp.exitApp();
@@ -199,6 +201,7 @@ export function App() {
       {onboarded && <UpdatePrompt />}
       {onboarded && <SleepModeHost />}
       {onboarded && <MomentViewerHost />}
+      {onboarded && <StoryHost />}
       <SheetHost />
     </>
   );

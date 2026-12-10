@@ -11,6 +11,7 @@ import { requiredStatus, fmtDoseAmt } from '../lib/meds.js';
 import { switchChild } from '../lib/store.js';
 import { openChildren, Avatar, useChildSwipe } from './Children.jsx';
 import { Icon } from '../ui/icons.jsx';
+import { MedGlyph, medEmoji } from '../ui/medicon.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
 import { useIsPro, isPro } from '../lib/pro.js';
 import { openFeed, feedSummary } from './feedForms.jsx';
@@ -109,7 +110,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
     else if (all) cat[k] = { ...item, feature };
   });
   medsForChild(st).forEach((m) => {
-    cat[`med:${m.id}`] = { icon: m.photo ? <img class="quick-photo" src={m.photo} alt="" /> : '💊', label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
+    cat[`med:${m.id}`] = { icon: m.photo && !m.icon ? <img class="quick-photo" src={m.photo} alt="" /> : <MedGlyph m={m} photo={false} size={26} />, emoji: medEmoji(m), label: m.name.replace(/^infant\s+/i, ''), run: () => openDose(m.id) };
   });
   return cat;
 }
@@ -226,7 +227,7 @@ function UpNext({ size = 'normal' }) {
   if (isPro(st0) && !ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
   if (isPro(st0) && ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
   if (ns.nextChange) items.push({ icon: '🧷', title: 'Nappy check', time: ns.nextChange, sub: `usually every ${fmtDur(ns.avgGap)}`, warn: ns.nextChange < now - 30 * 60e3, onClick: () => openNappy('wet') });
-  lockedMeds.forEach(({ m, st }) => items.push({ icon: '💊', title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'can be given if needed' : st.limitHit ? '24h limit reached' : 'next dose allowed (if needed)', ok: st.safeNow, onClick: () => openDose(m.id) }));
+  lockedMeds.forEach(({ m, st }) => items.push({ icon: <MedGlyph m={m} photo={false} size={22} />, title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'can be given if needed' : st.limitHit ? '24h limit reached' : 'next dose allowed (if needed)', ok: st.safeNow, onClick: () => openDose(m.id) }));
   items.sort((a, b) => a.time - b.time);
   if (!items.length) return null;
   const shown = size === 'compact' ? items.slice(0, 2) : items;
@@ -291,7 +292,7 @@ function Recent({ size = 'normal' }) {
     ...sleeps.slice(0, 10).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
     ...useStore((s) => s.nappies).slice(0, 10).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
     ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x) })),
-    ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)) }; }),
+    ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: m ? <MedGlyph m={m} photo={false} size={22} /> : '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)) }; }),
   ].sort((a, b) => b.t - a.t).slice(0, size === 'compact' ? 4 : size === 'big' ? 16 : 8);
   if (!events.length) return null;
   return (
@@ -349,7 +350,7 @@ function RequiredMeds() {
     <>
       {dueRows.map(({ m, r }) => (
         <div key={m.id} class={`req-alert ${r.state} ${r.state === 'overdue' ? 'shake' : 'pop-in'}`}>
-          <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : '💊'}</div>
+          <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : <MedGlyph m={m} photo={false} size={30} />}</div>
           <div class="grow">
             <div class="req-kicker">{r.state === 'overdue' ? 'Required dose overdue' : 'Required dose due'}</div>
             <b class="req-name">{m.name}{m.dose ? ` · ${fmtDoseAmt(m, m.dose)}` : ''}</b>
@@ -360,7 +361,7 @@ function RequiredMeds() {
       ))}
       {starts.map(({ m }) => (
         <div key={m.id} class="req-alert start pop-in">
-          <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : '💊'}</div>
+          <div class="req-ico">{m.photo ? <img src={m.photo} alt="" /> : <MedGlyph m={m} photo={false} size={30} />}</div>
           <div class="grow">
             <div class="req-kicker">Set up {m.name}</div>
             <div class="small">Not due until we know the last dose. Log it with the time it was given.</div>
