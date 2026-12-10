@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EveryCoo – decluttering categories (mockup)</title>
+<style>
+  :root { --accent: #5c4ea5; --text: #1f1a33; --muted: #6b6485; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, 'Nunito', system-ui, sans-serif; color: var(--text);
+    background: radial-gradient(60% 50% at 15% 10%, #bdf3fb 0, transparent 70%), radial-gradient(50% 50% at 90% 30%, #ddd2ff 0, transparent 70%), radial-gradient(50% 40% at 30% 100%, #ffd6ea 0, transparent 70%), #f4f1fb; padding: 28px; }
+  h1 { margin: 0 0 4px; font-size: 26px; } .lead { margin: 0 0 22px; color: var(--muted); max-width: 900px; line-height: 1.45; }
+  .row { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .cap { font-weight: 800; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .cap.now { color: #9a91b8; }
+  .phone { width: 300px; height: 620px; border-radius: 38px; padding: 14px 14px 0; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #e3f8fc, #efe9ff 55%, #fde8f3); box-shadow: 0 18px 50px rgba(40, 20, 90, .18), inset 0 0 0 7px #1d1530; }
+  .scr { padding: 16px 10px; height: 100%; overflow: hidden; }
+  .h { font-size: 24px; font-weight: 800; margin: 2px 4px 12px; }
+  .glass { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.8); border-radius: 18px; box-shadow: 0 4px 14px rgba(60,40,120,.08); }
+  .kid { display: flex; gap: 10px; align-items: center; padding: 10px; margin-bottom: 12px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: #ffe2b8; display: grid; place-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); } .grid.two .tile { aspect-ratio: 1.25; }
+  .tile { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; text-align: center; }
+  .tile b { font-size: 12px; } .tile small { font-size: 9.5px; color: var(--muted); line-height: 1.15; }
+  .tile .e { font-size: 24px; }
+  .tile.new { box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(60,40,120,.12); }
+  .row-card { padding: 10px 12px; margin-top: 10px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+  .bar { position: absolute; left: 22px; right: 22px; bottom: 16px; height: 52px; border-radius: 26px; display: flex; justify-content: space-around; align-items: center; font-size: 10px; font-weight: 700; color: var(--muted); }
+  .bar span { display: flex; flex-direction: column; align-items: center; gap: 2px; } .bar i { font-style: normal; font-size: 16px; }
+  .bar .on { color: var(--text); }
+  .tabs { display: flex; gap: 6px; overflow: hidden; margin: 0 0 12px; white-space: nowrap; }
+  .chip { padding: 6px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); }
+  .chip.on { background: #d9f4fb; box-shadow: inset 0 0 0 1.5px #67c9de; }
+  .card { padding: 12px; margin-bottom: 10px; font-size: 12px; }
+  .card b { font-size: 13px; }
+  .tl { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(80,60,140,.08); }
+  .tl:first-of-type { border-top: 0; }
+  .muted { color: var(--muted); }
+  .note { max-width: 330px; padding: 16px 18px; font-size: 13px; line-height: 1.5; }
+  .note h3 { margin: 0 0 8px; font-size: 15px; }
+  .note ul { margin: 6px 0 0; padding-left: 18px; } .note li { margin: 4px 0; }
+  .arrow { align-self: center; font-size: 34px; color: var(--accent); }
+  .map { margin-top: 26px; padding: 18px 20px; max-width: 1060px; }
+  .map table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .map td, .map th { text-align: left; padding: 7px 10px; border-top: 1px solid rgba(80,60,140,.1); vertical-align: top; }
+  .map th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-top: 0; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: rgba(92,78,165,.1); margin: 2px 3px 2px 0; font-size: 12px; }
+</style></head>
+<body>
+<h1>Decluttering categories <span class="muted" style="font-weight:600;font-size:16px">mockup, not built yet</span></h1>
+<p class="lead">Sixteen categories become <b>seven</b>. Nothing is removed: everything moves into a tab of a bigger page. Any tab can still be pinned to the bottom bar on its own, for example Baths or School, so people who use something every day keep it one tap away.</p>
+
+<div class="row">
+  <div class="col"><div class="cap now">Now · More page</div>
+    <div class="phone"><div class="scr">
+      <div class="h">More</div>
+      <div class="glass kid"><div class="av">👶</div><div><b>Ada</b><div class="muted" style="font-size:11px">6m 2w · switch or edit</div></div></div>
+      <div class="grid">
+        <div class="glass tile"><span class="e">🧷</span><b>Nappy</b></div>
+        <div class="glass tile"><span class="e">🛡️</span><b>Allergy</b></div>
+        <div class="glass tile"><span class="e">📏</span><b>Growth</b></div>
+        <div class="glass tile"><span class="e">⭐</span><b>Moments</b></div>
+        <div class="glass tile"><span class="e">📈</span><b>Progress</b></div>
+        <div class="glass tile"><span class="e">🌈</span><b>Everyday</b></div>
+        <div class="glass tile"><span class="e">🧸</span><b>Play</b></div>
+        <div class="glass tile"><span class="e">📚</span><b>Books</b></div>
+        <div class="glass tile"><span class="e">📺</span><b>Screens</b></div>
+        <div class="glass tile"><span class="e">🛁</span><b>Baths</b></div>
+        <div class="glass tile"><span class="e">🎒</span><b>School</b></div>
+        <div class="glass tile"><span class="e">🎁</span><b>Occasions</b></div>
+      </div>
+      <div class="glass row-card">✏️ Customise categories</div>
+    </div>
+    <div class="glass bar"><span class="on"><i>🏠</i>Today</span><span><i>🍼</i>Feed</span><span><i>💤</i>Sleep</span><span><i>💊</i>Health</span><span><i>▦</i>More</span></div></div>
+  </div>
+
+  <div class="arrow">→</div>
+
+  <div class="col"><div class="cap">Proposed · More page</div>
+    <div class="phone"><div class="scr">
+      <div class="h">More</div>
+      <div class="glass kid"><div class="av">👶</div><div><b>Ada</b><div class="muted" style="font-size:11px">6m 2w · switch or edit</div></div></div>
+      <div class="grid two">
+        <div class="glass tile"><span class="e">🧷</span><b>Nappy</b><small>wet, dirty, colours</small></div>
+        <div class="glass tile new"><span class="e">🌱</span><b>Growing</b><small>growth, milestones, progress</small></div>
+        <div class="glass tile new"><span class="e">🌈</span><b>Everyday</b><small>play, books, screens, baths</small></div>
+        <div class="glass tile new"><span class="e">🏡</span><b>Family life</b><small>school & occasions</small></div>
+      </div>
+      <div class="glass row-card">✏️ Customise categories</div>
+      <div class="glass row-card">💞 Family sharing</div>
+      <div class="glass row-card">📤 Export, share & import</div>
+      <div class="glass row-card">⚙️ Settings</div>
+    </div>
+    <div class="glass bar"><span class="on"><i>🏠</i>Today</span><span><i>🍼</i>Feed</span><span><i>💤</i>Sleep</span><span><i>💊</i>Health</span><span><i>▦</i>More</span></div></div>
+  </div>
+
+  <div class="col"><div class="cap">Inside · Growing</div>
+    <div class="phone"><div class="scr">
+      <div class="h">Growing</div>
+      <div class="tabs"><span class="chip on">⭐ Milestones</span><span class="chip">📏 Growth</span><span class="chip">🗣️ Words</span><span class="chip">📈 Progress</span></div>
+      <div class="glass card"><b>📸 Look back</b><div class="muted" style="margin-top:4px">First smile · 3 photos</div><div style="height:90px;border-radius:12px;margin-top:8px;background:linear-gradient(135deg,#ffd6a8,#f9a8d4)"></div></div>
+      <div class="glass card"><b>Latest milestones</b>
+        <div class="tl" style="margin-top:6px">😊 <span>Social smile</span><span class="muted" style="margin-left:auto">6w</span></div>
+        <div class="tl">🤲 <span>Reaches for toys</span><span class="muted" style="margin-left:auto">4m</span></div>
+        <div class="tl">🔄 <span>Rolls over</span><span class="muted" style="margin-left:auto">5m</span></div>
+      </div>
+      <div class="glass card"><b>Next up for 6 months</b><div class="muted" style="margin-top:4px">Sitting with support · babbling · passing toys hand to hand</div></div>
+    </div>
+    <div class="glass bar"><span><i>🏠</i>Today</span><span><i>🍼</i>Feed</span><span><i>💤</i>Sleep</span><span><i>💊</i>Health</span><span class="on"><i>▦</i>More</span></div></div>
+  </div>
+
+  <div class="col"><div class="cap">Inside · Family life</div>
+    <div class="phone"><div class="scr">
+      <div class="h">Family life</div>
+      <div class="tabs"><span class="chip on">🎒 School & nursery</span><span class="chip">🎁 Occasions</span></div>
+      <div class="glass card"><b>Tomorrow: nursery 08:00–17:30</b><div class="muted" style="margin-top:4px">Bag: spare clothes ✓ · wellies · bottle</div></div>
+      <div class="glass card"><b>December</b>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;font-size:10px;text-align:center">
+          <span class="muted">M</span><span class="muted">T</span><span class="muted">W</span><span class="muted">T</span><span class="muted">F</span><span class="muted">S</span><span class="muted">S</span>
+          <span style="background:#d9f4fb;border-radius:6px">1</span><span>2</span><span style="background:#d9f4fb;border-radius:6px">3</span><span>4</span><span style="background:#d9f4fb;border-radius:6px">5</span><span class="muted">6</span><span class="muted">7</span>
+          <span style="background:#d9f4fb;border-radius:6px">8</span><span>9</span><span style="background:#ffe1e1;border-radius:6px">10</span><span>11</span><span style="background:#d9f4fb;border-radius:6px">12</span><span class="muted">13</span><span class="muted">14</span>
+        </div></div>
+      <div class="glass card"><b>🎄 Christmas in 15 days</b><div class="muted" style="margin-top:4px">4 of 6 presents bought · £48 of £80</div></div>
+    </div>
+    <div class="glass bar"><span><i>🏠</i>Today</span><span><i>🍼</i>Feed</span><span><i>💤</i>Sleep</span><span><i>💊</i>Health</span><span class="on"><i>▦</i>More</span></div></div>
+  </div>
+</div>
+
+<div class="glass map">
+  <table>
+    <tr><th>New page</th><th>Tabs inside it</th><th>Replaces</th></tr>
+    <tr><td><b>🍼 Feed</b></td><td><span class="pill">Insights</span><span class="pill">Solids</span><span class="pill">Pump</span><span class="pill">Milk stock (new)</span><span class="pill">Guide</span></td><td>Feed (unchanged, plus the new formula & pumped-milk stock)</td></tr>
+    <tr><td><b>💊 Health</b></td><td><span class="pill">Medicine</span><span class="pill">Sick</span><span class="pill">Illness</span><span class="pill">Vaccines</span><span class="pill">Appointments</span><span class="pill">Allergies & milk ladder</span></td><td>Health + <b>Allergy</b></td></tr>
+    <tr><td><b>🌱 Growing</b></td><td><span class="pill">Milestones & photos</span><span class="pill">Growth</span><span class="pill">Words & signs</span><span class="pill">Progress</span></td><td><b>Growth + Moments + Progress</b></td></tr>
+    <tr><td><b>🌈 Everyday</b></td><td><span class="pill">Play</span><span class="pill">Books & stories</span><span class="pill">Screens</span><span class="pill">Baths</span></td><td>Everyday + <b>Play, Books, Stories, Screens, Baths</b> tiles</td></tr>
+    <tr><td><b>🏡 Family life</b></td><td><span class="pill">School & nursery</span><span class="pill">Occasions</span></td><td><b>School + Occasions</b></td></tr>
+    <tr><td><b>💤 Sleep</b>, <b>🧷 Nappy</b></td><td>as now</td><td>—</td></tr>
+  </table>
+  <p class="muted" style="font-size:12.5px;margin:12px 4px 0">
+    <b>Still possible:</b> pin any single tab (say Baths or School) to the bottom bar; hide tabs you never use; reorder tabs like the Health ones. Tabs for extras you haven't switched on don't show, so most people see 2–3 tabs per page, not all of them.<br>
+    <b>Name ideas:</b> "Growing" could be "Development" or "Little milestones". "Family life" could be "Plans" or "Out & about". "Everyday" could stay, or become "Daily life" or "Routines".
+  </p>
+</div>
+</body></html>
