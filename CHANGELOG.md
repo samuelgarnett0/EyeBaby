@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.22.1-alpha · Tidier Quick log buttons
+_2026-12-10_
+
+- Quick log buttons have more space between the emoji and the name, and sit centred in the button, so the spacing looks even above and below.
+
 ## 0.22.0-alpha · Move cards anywhere
 _2026-12-10_
 

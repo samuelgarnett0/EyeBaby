@@ -1,9 +1,15 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.22.0-alpha';
+export const VERSION = '0.22.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.22.1', date: '2026-12-10', title: 'Tidier Quick log buttons', was: null,
+    items: [
+      'Quick log buttons have more space between the emoji and the name, and sit centred in the button, so the spacing looks even above and below.',
+    ],
+  },
   {
     v: '0.22.0', date: '2026-12-10', title: 'Move cards anywhere', was: null,
     items: [
