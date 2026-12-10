@@ -214,6 +214,9 @@ function LookSettings() {
       <Card>
         <Field label="Glass" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Liquid' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>
         <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
+        <Field label="Two-column scrolling" hint="On tablets and unfolded phones. Each side: swipe one column and only that side moves. Classic: the whole page scrolls together.">
+          <Segmented options={[{ value: 'split', label: 'Each side' }, { value: 'classic', label: 'Classic' }]} value={st.colScroll === 'classic' ? 'classic' : 'split'} onChange={(v) => set({ colScroll: v })} />
+        </Field>
         {pro ? <>
           <Toggle label="Moving background" sub="The glow slowly drifts. Turn off to save battery" value={st.bgAnim} onChange={(v) => set({ bgAnim: v })} />
         </> : <ProRow ico="🌊" title="Moving background" sub="The glow slowly drifts behind everything" />}

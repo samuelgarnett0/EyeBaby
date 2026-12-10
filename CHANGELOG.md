@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.31.0-alpha · Each side scrolls on its own
+_2026-12-10_
+
+- On tablets and unfolded phones, the two columns now scroll separately. Swipe the history on Feed, Sleep or Nappies, or either side of Today, and only that side moves. Once a column reaches its end, the page carries on scrolling.
+- Prefer the old way? Customise → Two-column scrolling → Classic scrolls the whole page together.
+- While you're moving cards around, the page scrolls as one so you can drag cards anywhere.
+
 ## 0.30.1-alpha · Health tabs in your order
 _2026-12-10_
 

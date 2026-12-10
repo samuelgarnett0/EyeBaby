@@ -1925,3 +1925,21 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .drive-ico { font-size: 20px; flex: none; width: 34px; height: 34px; border-radius: 12px; background: var(--chip-bg); display: grid; place-items: center; }
 .scroll-tabs .tab-order { flex: none; min-width: 40px; justify-content: center; opacity: .75; }
 .order-row .mini-btn:disabled { opacity: .3; }
+
+/* tablets & unfolded phones: each column scrolls on its own (Settings → Two-column scrolling → Each side).
+   The columns stick under the top of the screen once the page header has scrolled away; swiping a column
+   scrolls just that column, and carries on to the page at its ends. */
+@media (min-width: 720px) {
+  html[data-colscroll='split'] .card-board.wide:not(.editing) .cb-col,
+  html[data-colscroll='split'] .split-wide > .split-main,
+  html[data-colscroll='split'] .split-wide > .split-side {
+    position: sticky; top: calc(var(--safe-top) + 6px);
+    max-height: calc(100dvh - var(--safe-top) - 12px);
+    overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+    padding: 6px 8px calc(var(--safe-bottom) + 108px); margin: -6px -8px 0;
+  }
+  /* the page itself only needs to scroll the header away */
+  html[data-colscroll='split'] .scroller:has(.card-board.wide:not(.editing)),
+  html[data-colscroll='split'] .scroller:has(.split-wide) { padding-bottom: 8px; }
+  html[data-colscroll='split'] .cb-col::-webkit-scrollbar, html[data-colscroll='split'] .split-main::-webkit-scrollbar, html[data-colscroll='split'] .split-side::-webkit-scrollbar { display: none; }
+}

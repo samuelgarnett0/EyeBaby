@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.30.1-alpha';
+export const VERSION = '0.31.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.31.0', date: '2026-12-10', title: 'Each side scrolls on its own', was: null,
+    items: [
+      'On tablets and unfolded phones, the two columns now scroll separately. Swipe the history on Feed, Sleep or Nappies, or either side of Today, and only that side moves. Once a column reaches its end, the page carries on scrolling.',
+      'Prefer the old way? Customise → Two-column scrolling → Classic scrolls the whole page together.',
+      'While you\'re moving cards around, the page scrolls as one so you can drag cards anywhere.',
+    ],
+  },
   {
     v: '0.30.1', date: '2026-12-10', title: 'Health tabs in your order', was: null,
     items: [

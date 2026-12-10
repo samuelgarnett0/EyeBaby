@@ -161,6 +161,8 @@ export function App() {
     return () => { mq.removeEventListener?.('change', on); document.removeEventListener('visibilitychange', on); };
   }, []);
   useEffect(() => { applyMotion(settings.motion); }, [settings.motion]);
+  // Tablets & unfolded phones: each column scrolls on its own ('split', default) or the page scrolls as one ('classic').
+  useEffect(() => { document.documentElement.dataset.colscroll = settings.colScroll === 'classic' ? 'classic' : 'split'; }, [settings.colScroll]);
   useEffect(() => { initWidgets((s) => quickCatalog(s)); }, []);
   // Birthday / Christmas / Easter reminders: refresh once a day-ish and whenever the app opens.
   useEffect(() => {
