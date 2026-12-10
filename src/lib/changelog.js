@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.31.1-alpha';
+export const VERSION = '0.31.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.31.2', date: '2026-12-10', title: 'Made bottle: set the time', was: null,
+    items: [
+      'Forgot to log a bottle when you made it? Made bottle now has a 🕐 Set time button next to the "min ago" options. Type when it was made and the countdown starts from then. A time later than now counts as last night.',
+      'If a bottle made at that time would already be past its time, EveryCoo says so and suggests making a fresh one instead of starting a countdown.',
+    ],
+  },
   {
     v: '0.31.1', date: '2026-12-10', title: 'Smoother two-column scrolling', was: null,
     items: [

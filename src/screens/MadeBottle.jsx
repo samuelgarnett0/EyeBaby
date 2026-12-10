@@ -8,6 +8,8 @@ import { haptic, scheduleReminder, cancelReminder } from '../lib/native.js';
 import { Card, Btn, Chips, Field, Stepper, Segmented, openSheet, toast, useNow } from '../ui/kit.jsx';
 import { MILK_TYPES, openFeed } from './feedForms.jsx';
 
+const fmtClockInput = (t) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
 export const BOTTLE_LIFE_OPTIONS = [60, 90, 120, 180, 240];
 
 const bottles = (s = getState()) => s.timers?.bottles || [];
@@ -55,11 +57,21 @@ function MadeBottleForm({ close }) {
   const unit = volUnit();
   const [b, setB] = useState({ amount: toDisplayVol(last?.amount || s.custom.bottleAmounts[2] || 120), milk: last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0 });
   const set = (p) => setB((x) => ({ ...x, ...p }));
-  const made = Date.now() - b.agoMin * MIN;
+  // made: "x min ago" chips, or a time typed in (for a bottle someone forgot to log until later)
+  const madeAt = () => {
+    if (b.agoMin !== 'time' || !b.at) return Date.now() - (b.agoMin === 'time' ? 0 : b.agoMin) * MIN;
+    const [h, m] = b.at.split(':').map(Number);
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    if (d.getTime() > Date.now() + MIN) d.setDate(d.getDate() - 1);   // a time later than now means last night
+    return d.getTime();
+  };
+  const made = madeAt();
   const expires = made + bottleLife(b.fridge, { settings });
+  const gone = expires <= Date.now();
   const save = () => {
     const amount = Math.round(fromDisplayVol(b.amount));
     if (!amount) { toast('Add an amount', 'warn'); return; }
+    if (gone) { toast(`A bottle made at ${fmtTime(made)} is already past its time – best to make a fresh one`, 'warn'); return; }
     const item = { id: uid(), made, expires, amount, milk: b.milk, milkTop: b.milk === 'cow' ? b.milkTop : undefined, fridge: b.fridge };
     setBottles((list) => [...list, item]);
     remind(item);
@@ -78,13 +90,15 @@ function MadeBottleForm({ close }) {
         <Segmented options={[{ value: false, label: 'Ready to use', icon: '🌡️' }, { value: true, label: 'In the fridge', icon: '❄️' }]} value={b.fridge} onChange={(v) => set({ fridge: v })} />
       </Field>
       <Field label="Made">
-        <Chips options={[{ value: 0, label: 'Just now' }, { value: 10, label: '10 min ago' }, { value: 20, label: '20 min ago' }, { value: 30, label: '30 min ago' }]} value={b.agoMin} onChange={(v) => set({ agoMin: v || 0 })} />
+        <Chips options={[{ value: 0, label: 'Just now' }, { value: 10, label: '10 min ago' }, { value: 20, label: '20 min ago' }, { value: 30, label: '30 min ago' }, { value: 'time', label: '🕐 Set time' }]} value={b.agoMin}
+          onChange={(v) => set(v === 'time' ? { agoMin: 'time', at: b.at || fmtClockInput(Date.now() - 60 * MIN) } : { agoMin: v || 0 })} />
+        {b.agoMin === 'time' && <input class="input bottle-time pop-in" type="time" value={b.at} onInput={(e) => set({ at: e.currentTarget.value })} aria-label="Time the bottle was made" />}
       </Field>
-      <div class="bottle-until glass">
-        <span>⏳</span>
-        <div><b>Good until {fmtTime(expires)}</b><div class="muted small">{b.fridge ? `${settings.bottleFridgeH || 24} h in the fridge` : `${fmtDur(bottleLife(false, { settings }))} at room temperature`}, or {fmtDur(openedLife({ settings }))} once they've drunk from it · change in Settings</div></div>
+      <div class={`bottle-until glass ${gone ? 'gone' : ''}`}>
+        <span>{gone ? '⚠️' : '⏳'}</span>
+        <div><b>{gone ? `Past its time – was good until ${fmtTime(expires)}` : `Good until ${fmtTime(expires)}`}</b><div class="muted small">{b.fridge ? `${settings.bottleFridgeH || 24} h in the fridge` : `${fmtDur(bottleLife(false, { settings }))} at room temperature`}, or {fmtDur(openedLife({ settings }))} once they've drunk from it · change in Settings</div></div>
       </div>
-      <Btn class="full" onClick={save}>Start countdown</Btn>
+      <Btn class="full" disabled={gone} onClick={save}>Start countdown</Btn>
     </div>
   );
 }

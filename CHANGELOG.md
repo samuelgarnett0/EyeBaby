@@ -2,6 +2,12 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.31.2-alpha · Made bottle: set the time
+_2026-12-10_
+
+- Forgot to log a bottle when you made it? Made bottle now has a 🕐 Set time button next to the "min ago" options. Type when it was made and the countdown starts from then. A time later than now counts as last night.
+- If a bottle made at that time would already be past its time, EveryCoo says so and suggests making a fresh one instead of starting a countdown.
+
 ## 0.31.1-alpha · Smoother two-column scrolling
 _2026-12-10_
 
