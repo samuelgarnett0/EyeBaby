@@ -1793,3 +1793,14 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .invite-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s; }
 .invite-in { text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
 .row-flex { display: flex; gap: 8px; align-items: center; }
+
+/* update: a small pill until tapped */
+.update-pill { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; padding: 6px 6px 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; cursor: pointer; position: relative; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(20, 10, 50, .18), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.update-pill:active { transform: scale(.96); }
+.update-pill-ico { font-size: 14px; }
+.update-pill-x { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--chip-bg); color: var(--muted); }
+.update-pill-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+.update-pill-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
+.update-wrap:has(.update-pill) { justify-content: flex-end; top: calc(var(--safe-top) + 8px); }
+.update-pill { font-size: 12.5px; }

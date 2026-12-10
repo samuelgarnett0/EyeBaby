@@ -53,6 +53,7 @@ export function WhoPill({ x, force }) {
   const n = whoName(x, s);
   if (!n) return null;
   const me = n === 'Me';
+  if (me && !force) return null;   // yours need no label – only other people's entries get a name
   return <span class={`who-pill ${me ? 'me' : ''}`} style={me ? undefined : { '--wh': hue(x.by) }} title={me ? 'Logged on this phone' : `Logged by ${n}`}>{n.length > 10 ? `${n.slice(0, 9)}…` : n}</span>;
 }
 

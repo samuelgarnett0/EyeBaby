@@ -177,7 +177,7 @@ function YouSettings() {
     <div class="form">
       <Card>
         <Field label="Your name"><input class="input" value={st.parentName} placeholder="So EveryCoo can say hello" onInput={(e) => updateSettings({ parentName: e.currentTarget.value })} /></Field>
-        <Field label="Show who logged it" hint={`A little name above the time on each entry – “Me” for yours. ${(st.loggedBy || 'auto') === 'auto' ? (isShared(s) ? 'Showing, because this log is shared.' : 'Hidden until you share this log with someone.') : ''}`}>
+        <Field label="Show who logged it" hint={`A little name above the time on entries someone else logged. ${(st.loggedBy || 'auto') === 'auto' ? (isShared(s) ? 'Showing, because this log is shared.' : 'Hidden until you share this log with someone.') : ''}`}>
           <Segmented options={[{ value: 'auto', label: 'Auto' }, { value: 'always', label: 'Always' }, { value: 'never', label: 'Never' }]} value={st.loggedBy || 'auto'} onChange={(v) => updateSettings({ loggedBy: v })} />
         </Field>
         <Toggle label="Daily check-in for you" sub="A quick 'how are you doing?' on the Today screen" value={st.wellbeing} onChange={(v) => updateSettings({ wellbeing: v })} />

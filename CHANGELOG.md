@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.26.1-alpha · Quieter updates
+_2026-12-10_
+
+- Updates now show as a small "Update available" pill in the top corner instead of a big card. Tap it for the details and the Update button; Later folds it back into the pill, and its ✕ hides it until next time.
+- While downloading, the pill shows the progress, then "Update ready – tap to install".
+- Your own entries no longer get a "Me" pill – only entries someone else logged show a name.
+
 ## 0.26.0-alpha · Who logged it, safer imports and invite friends
 _2026-12-10_
 

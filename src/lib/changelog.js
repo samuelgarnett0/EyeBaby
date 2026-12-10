@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.26.0-alpha';
+export const VERSION = '0.26.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.26.1', date: '2026-12-10', title: 'Quieter updates', was: null,
+    items: [
+      'Updates now show as a small "Update available" pill in the top corner instead of a big card. Tap it for the details and the Update button; Later folds it back into the pill, and its ✕ hides it until next time.',
+      'While downloading, the pill shows the progress, then "Update ready – tap to install".',
+      'Your own entries no longer get a "Me" pill – only entries someone else logged show a name.',
+    ],
+  },
   {
     v: '0.26.0', date: '2026-12-10', title: 'Who logged it, safer imports and invite friends', was: null,
     items: [
