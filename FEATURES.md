@@ -1,0 +1,222 @@
+# EveryCoo: every feature, for deciding Free vs Pro
+
+EveryCoo is an Android baby and child tracker (UK-focused, NHS-based guidance), version 0.29.0. It's built with Preact and Capacitor.
+
+**Current plan for Pro:** one payment of **£9.99**, kept forever. No subscription. All future Pro updates are included.
+
+**Where the split applies:** only in the Play Store build ("EveryCoo store"). The personal test build has everything unlocked.
+
+**Tags:**
+- **[FREE]**: free today.
+- **[PRO]**: Pro today.
+- **[REWARD]**: earned by inviting friends.
+
+These tags show the *current* split, which is what's up for discussion.
+
+---
+
+## 1. Today (home screen)
+
+| Feature | Tier |
+|---|---|
+| Greeting with your name and the child's name; age pill beside the name | FREE |
+| Tap the name to open children; flick up or down on the name or picture to switch child | FREE (but more than one child is PRO) |
+| **Quick log** buttons with one-tap logging (feeds, bottle, made bottle, pump, nappy, sleep, medicine, temperature, solids, milestone, word, sign, appointment, sleep sounds, send to partner, school bag, and so on); each child has their own set and age-based defaults | FREE |
+| Editing, adding, removing and rearranging Quick log buttons | PRO |
+| "Optional extras" in Quick log + (Play, Story, Bath, Present, TV, School): adding one switches its category on | PRO (the categories are Pro) |
+| **Cards** on Today: Tummy (energy-bar style fullness), Up next, Today so far, Recent, Sleep, Coming up, medicine alerts, health alerts, made-bottle countdown, TV live timer, bath live timer, sleep sounds mini player, school day card, vaccines due card | FREE |
+| Card board editing: hold to wobble, drag to reorder, hide (eye), S/M/L sizes (large cards show more detail), Reset | PRO |
+| Two-column layout on tablets and unfolded foldables | FREE |
+| Up next: estimates for next feed, nap and medicine from your own last 7 days | FREE |
+| Up next: nap sweet spot, likely bedtime and likely wake time | PRO |
+| "Logged by" pills showing who logged an entry (when shared with a partner); setting auto/always/never | FREE |
+| "Already logged?" warning when a partner logged the same thing minutes ago | FREE |
+| Once-a-day parent check-in (five faces, gentle support for low days) | FREE |
+| Slim header pill that drops in on scroll-up and glides back on reaching the top | FREE |
+
+## 2. Feeding
+
+| Feature | Tier |
+|---|---|
+| Breastfeeding timer (left/right, last side), bottle feeds (ml or fl oz, milk type: formula, breast, mixed, cows' milk with UK bottle-top colours, lactose-free, other), pumping (L/R amounts), solids | FREE |
+| Hide ways of feeding you don't use (single wide button if only one) | FREE |
+| Day view of feeds with totals; step back through days; full history | FREE |
+| Feeding guide: usual ranges for age, labelled scale with traffic lights; top-ups within 45 min count as one feed | FREE |
+| Hunger hints | FREE |
+| **Made bottle** countdown (2 h at room temperature, 24 h in the fridge, 1 h once started, all adjustable), "Drinking it", leftovers, reminders | FREE |
+| Trends and charts (milk and feeds day by day) | PRO |
+| Solids: food pictures, nutrition, weaning guide, allergen warnings | FREE |
+
+## 3. Sleep
+
+| Feature | Tier |
+|---|---|
+| Sleep timer, naps vs night, add a past sleep with "X min ago" chips, "Still asleep" or "Woke up at…" | FREE |
+| Sleep predictions (wake windows, nap sweet spots, likely wake and bedtime) | PRO |
+| Week view (seven days of sleep and feeds side by side) | PRO |
+| **Sleep sounds**, generated on the phone, keep playing with the screen off, with a volume control and a fade-out timer. White noise and Shush are free | FREE (2 sounds) |
+| All sleep sounds: pink, brown, rain, waves, heartbeat, womb, fan | PRO |
+| **Sleep mode**: true-black night screen, dim clock with a choice of colours, big buttons for feed, nappy, sleep and medicine, controls fade | FREE |
+| Sleep mode moving glow | PRO |
+| Foldables: "Fold split" (glow on one half, clock on the other), and a cover-screen mode with one-tap Wet, Dirty, Asleep/Woke and Sound | FREE (glow part is PRO) |
+
+## 4. Nappies
+
+| Feature | Tier |
+|---|---|
+| Wet, dirty, mixed and dry, with wet amount, poo size, colour, consistency, bypass or blowout, rash and notes | FREE |
+| Nappy chart (wet and dirty per day) | PRO |
+
+## 5. Health
+
+| Feature | Tier |
+|---|---|
+| **Medicines**: as-needed, required (scheduled) or no longer needed; dose, unit, strength, minimum gap, maximum per 24 h | FREE |
+| Double-dose protection: big red alert, who gave the last dose, 3-second hold to override; "Not due yet" warning for required meds | FREE |
+| Scheduled medicine reminders, overdue alerts, and reminders that follow a partner's logged doses | FREE |
+| Medicine photos, icons (bottle, syringe, drops, tablets…), colours, tinted dose history | FREE |
+| Stock tracking (bottle volume or tablet count), low-stock and opened-expiry warnings, Restocked button | FREE |
+| Medicines shared between siblings, with double-dose checks per child | PRO (needs more than one child) |
+| Deleted-medicine undo and restore; reassign orphaned doses | FREE |
+| **Vaccines** (new in 0.29): NHS schedule from the birthday, one-tap logging per appointment, date, place, reactions, notes, NHS links, reminder two weeks before, Today card when due, catch-up "mark earlier as done", BCG and Hep B extras | FREE |
+| Paracetamol-after-MenB guide (3 doses) with reminders for doses 2 and 3 | FREE |
+| Sick tracker (vomits and similar) | FREE |
+| Illness tracking with temperatures, symptoms, mood faces, severity and temperature advice | FREE |
+| **Symptom helper** (yes/no questions, emergency signs first, NHS links, saved checks to show a GP) | FREE |
+| Doctor's appointments (GP, health visitor, jabs, hospital, dentist), reminders, questions to ask, notes afterwards | FREE |
+| Allergies: allergens, severity, reactions, warnings when logging foods | FREE |
+| Milk ladder (iMAP, six steps) | FREE |
+
+## 6. Growth and progress
+
+| Feature | Tier |
+|---|---|
+| Log weight, length and head size | FREE |
+| UK-WHO and WHO centile charts | PRO |
+| **Progress** page: every chart in one place, week by week (growth, milk, weaning, sleep, nappies, words, milestones) | PRO |
+| Milestones with categories (including Languages & signing) | FREE |
+| Words and signs (Makaton, BSL, baby sign, ASL, ISL, Auslan, Signalong, custom), multiple languages, vocabulary counter | FREE |
+| **Key moments**: photos and videos on milestones, a Look back card with swipe, full screen | FREE |
+
+## 7. Optional categories (switched on per user; all Pro today)
+
+| Feature | Tier |
+|---|---|
+| **Play**: tummy time, outdoor, messy, music and more; WHO-based daily goal; ideas by age; who they played with | PRO |
+| **Books**: personal library with covers (now searched online with real covers), favourites, read counts, reading log, story streak | PRO |
+| **Stories with EveryCoo** (inside Books): seven built-in picture books starring Coo the dove, interactive for toddlers (hide and seek, animal sounds, counting), full-screen reader | PRO (inside Books) |
+| Your own books: import Canva PDFs, PNGs or ZIPs | PRO (inside Books) |
+| Parent narration: record each page, auto page-turn playback | PRO (inside Books) |
+| **Screen time**: TV timer, daily goal (WHO: none under 2, up to 1 h for ages 2–4, or your own), over-limit nudges, alternatives, tips | PRO |
+| **Baths**: bath timer, type (bath, baby bath, sink, shower, top & tail, swim), products (bubbles, gel, oatmeal, emollient, antiseptic such as TCP, salts, bath bomb), toys, hair wash, enjoyment faces, "enjoys most with…", NHS safety tips | PRO |
+| **School & nursery**: default UK school week, or nursery days and times; calendar of days in, holidays, closures and events; absences (sick, appointment, holiday) with attendance %; England & Wales bank holidays; bag checklist (per-day items); night-before and morning reminders or a real Clock alarm | PRO |
+| **Occasions**: children's birthdays, Christmas, Easter, other birthdays, Mother's and Father's Day, custom events; reminders; present lists (idea, bought, wrapped, given, prices, budget); received presents and thank-yous; Easter egg counter | PRO |
+| Everyday page combining Play, Books, Screens and Baths with scrolling tabs; each also has its own page | PRO |
+
+## 8. Navigation and customising
+
+| Feature | Tier |
+|---|---|
+| Bottom bar with thumb glide (slide along to magnify, release to open) | FREE |
+| Choose the bottom bar pages, different per child | PRO |
+| More page: grid of category tiles (anything not on the bar), Customise categories (hide categories you'll never use, turn extras on or off) | FREE (hiding); extras PRO |
+| Category settings (feeding methods, units, bottle times, etc.) | FREE |
+| Arranging cards on every page (Feed, Sleep, Nappies, Health, Milestones, Growth, Allergies, Solids, the Everyday pages, Progress) | PRO |
+| Light, dark or system theme | FREE |
+| Colours and ambient glow (several palettes), glow intensity, moving background | PRO |
+| A different glow for each child | PRO |
+| Reward glows: Friendship (1 friend), Golden hour (5 friends) | REWARD (usable without Pro) |
+| Glass and animation settings, reduced motion | FREE |
+| **Home-screen widgets** (small with 4 buttons, large with 8 plus latest times; clear, glassy or solid; match the glow) | PRO |
+| Child avatars (lots of styles) and emoji | FREE |
+
+## 9. Children and family
+
+| Feature | Tier |
+|---|---|
+| One child | FREE |
+| **More than one child**, each with separate logs, buttons, bar and glow | PRO |
+| **Partner swap by file** (no server; small file through Quick Share, WhatsApp or email; merges entry by entry, carries deletes, duplicate review) | FREE |
+| Live family sharing with a family code (Firebase) | FREE today, but only in the personal build (the store build has no live sync server yet) |
+| Medicine reminders that follow doses synced from a partner | FREE |
+
+## 10. Data, export and import
+
+| Feature | Tier |
+|---|---|
+| Quick summary of the last 24 hours as text | FREE |
+| Spreadsheet (CSV) export | FREE |
+| PDF reports: health summary for GP or health visitor, "All about me" carer handover for nursery, full record | PRO |
+| **Backup & restore** (own page in Settings): back up now, last-backup date, monthly reminder, restore by merge (with duplicate review) or replace | FREE |
+| **Import from other apps**: Huckleberry, Baby Tracker, Glow Baby, Baby Connect, Nara Baby, Baby Daybook, Hatch Baby, Sprout Baby, any CSV; several files at once; date order auto-detected; known medicines set up automatically | FREE |
+| Duplicate review on import (exact repeats skipped, "maybe" duplicates ticked or crossed) | FREE |
+| Demo week data, erase all | FREE |
+
+## 11. Reminders and notifications
+
+All FREE:
+- Medicine schedule
+- Overdue medicines
+- Low stock
+- Made bottles
+- Appointments
+- Vaccines
+- Paracetamol after MenB
+- School: night before, morning notification or alarm
+- Occasions
+- Backup nudge
+- TV over limit (inside a Pro category)
+
+## 12. Invites and referrals
+
+| Feature | Tier |
+|---|---|
+| Invite friends with a code and Play Store link | FREE |
+| Thank-you token signed by the friend's phone's secure chip (hardware key attestation), verified offline; one inviter per phone (Firestore claims register) | — |
+| Rewards: 1 friend gives the Friendship glow; 5 friends give **Pro for life** plus the Golden hour glow (already-Pro users get only the glow) | REWARD |
+
+## 13. App and updates
+
+| Feature | Tier |
+|---|---|
+| In-app updates as a small "Update available" pill (personal build only; the store build updates through Play) | FREE |
+| What's new changelog, check for updates | FREE |
+| Onboarding: name, child, choose categories, demo week | FREE |
+| Privacy: everything stored on the phone, with sharing only if you turn it on | FREE |
+
+---
+
+## Promised as always free (on the Pro screen)
+
+These are listed there as always free:
+- logging;
+- medicine safety checks and reminders;
+- the symptom helper;
+- partner file swap;
+- backups;
+- spreadsheet export;
+- imports.
+
+## What's in Pro today (the list on the Pro screen)
+
+1. More than one child, including medicines shared between siblings.
+2. Make it yours:
+   - Today board layout;
+   - Quick log editing;
+   - bottom bar;
+   - colours and moving background.
+3. Insights: sleep sweet spots, nap predictions, trends, charts, week view, centile charts and the Progress page.
+4. PDF reports.
+5. Home-screen widgets.
+6. All sleep sounds, and the sleep-mode glow.
+7. Extra categories: Play, Books (including Stories and narration), Screen time, Baths, School & nursery, Occasions.
+
+## Questions to think about
+
+- Should **more than one child** be Pro? It's a big deal for twins or siblings and could feel like a penalty, but it's also a strong reason to pay.
+- Should **School & nursery** and **Vaccines** sit in the same tier? Vaccines are currently free (health-related); School is Pro.
+- Should the **Stories** books be a separate free taster (for example, one free story)?
+- Should **widgets** be free as a hook, since they increase daily use?
+- Should **centile charts** be free, since growth is health-related, alongside a free "Health summary" PDF?
+- A free trial of Pro (for example, 7 days), versus the referral route (5 friends gives Pro for life).
+- Is the price right: £9.99 one-off, against competitors' subscriptions (Huckleberry, Glow and others charge monthly or yearly)?
