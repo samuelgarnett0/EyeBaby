@@ -143,7 +143,7 @@ export function UpcomingApptCard({ size = 'normal' }) {
   const appts = useStore((s) => s.appts || []);
   useNow(60e3);
   const now = Date.now();
-  const soon = appts.filter((a) => !a.done && a.t > now - 3600e3 && a.t - now < 7 * DAY).sort((x, y) => x.t - y.t).slice(0, size === 'compact' ? 1 : 3);
+  const soon = appts.filter((a) => !a.done && a.t > now - 3600e3 && a.t - now < (size === 'big' ? 21 : 7) * DAY).sort((x, y) => x.t - y.t).slice(0, size === 'compact' ? 1 : size === 'big' ? 8 : 3);
   if (!soon.length) return null;
   return (
     <>

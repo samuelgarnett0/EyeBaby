@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
+import { Fragment } from 'preact';
 import { useStore, getState, setState, childList, quickDefaultFor, updateSettings } from '../lib/store.js';
 import { predictFeeds, predictSleep, medStatus, nappyStats } from '../lib/stats.js';
-import { fmtTime, fmtDur, fmtClock, fmtAge, fmtVol, ago, until, DAY } from '../lib/format.js';
+import { fmtTime, fmtDur, fmtClock, fmtAge, fmtVol, fmtDay, ago, until, DAY } from '../lib/format.js';
 import { Card, SectionTitle, Stat, DayRibbon, Btn, useNow, openSheet, toast } from '../ui/kit.jsx';
 import { QuickGrid } from '../ui/QuickGrid.jsx';
 import { haptic } from '../lib/native.js';
@@ -224,6 +225,12 @@ function UpNext({ size = 'normal' }) {
   const lockedMeds = medsForChild(st0).filter((m) => m.kind !== 'required').map((m) => ({ m, st: medStatus(m, meds, doses, now) })).filter((x) => x.st.last && x.st.last.t > now - DAY);
   const items = [];
   if (pf) items.push({ icon: '🍼', title: 'Next feed', time: pf.dueAt, sub: pf.next?.amount ? `≈ ${fmtVol(pf.next.amount)}` : pf.next?.duration ? `≈ ${fmtDur(pf.next.duration)}` : '', warn: pf.overdue });
+  // big: the feeds after that too, so the whole afternoon or night is in view
+  if (pf && size === 'big') (pf.upcoming || []).filter((u) => u.t > pf.dueAt + 30 * 60e3).slice(0, 3).forEach((u, i) => items.push({ icon: '🍼', title: i === 0 ? 'Feed after' : 'Then a feed', time: u.t, sub: u.amount ? `≈ ${fmtVol(u.amount)}` : 'estimate', key: `feed${i}` }));
+  if (size === 'big') medsForChild(st0).filter((m) => m.schedule?.length).forEach((m) => {
+    const next = m.schedule.map((hm) => { const [h, mi] = hm.split(':').map(Number); const d = new Date(now); d.setHours(h, mi, 0, 0); if (d.getTime() < now) d.setDate(d.getDate() + 1); return d.getTime(); }).sort((a, b) => a - b)[0];
+    if (next && next - now < DAY) items.push({ icon: <MedGlyph m={m} photo={false} size={22} />, title: m.name, time: next, sub: 'scheduled dose', key: `sched${m.id}`, onClick: () => openDose(m.id) });
+  });
   if (isPro(st0) && !ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
   if (isPro(st0) && !ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
   if (isPro(st0) && ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
@@ -236,7 +243,7 @@ function UpNext({ size = 'normal' }) {
     <Card class={`upnext up-${size}`} delay={80}>
       <SectionTitle>Up next <span class="muted small">{size === 'compact' && items.length > 2 ? `+${items.length - 2} more` : 'smart estimates'}</span></SectionTitle>
       {shown.map((it, i) => (
-        <div class="next-row pop-in" key={it.title} style={{ '--d': `${100 + i * 50}ms` }} onClick={it.onClick}>
+        <div class="next-row pop-in" key={it.key || it.title} style={{ '--d': `${100 + i * 50}ms` }} onClick={it.onClick}>
           <span class="row-ico">{it.icon}</span>
           <span class="row-main"><span class="row-title">{it.title}</span><span class="row-sub">{it.sub}</span></span>
           <span class="next-time">
@@ -246,6 +253,44 @@ function UpNext({ size = 'normal' }) {
         </div>
       ))}
     </Card>
+  );
+}
+
+/** How today compares with the last 7 days at the same time of day. */
+function UsualByNow({ feeds, sleeps, nappies, start, today }) {
+  const now = Date.now(), into = now - start;
+  const days = [];
+  for (let k = 1; k <= 7; k++) {
+    const a = start - k * DAY, b = a + into;
+    const f = feeds.filter((x) => x.start >= a && x.start < b && (x.type === 'bottle' || x.type === 'breast'));
+    const n = nappies.filter((x) => x.t >= a && x.t < b && x.kind !== 'dry');
+    const sl = sleeps.reduce((t, x) => t + Math.max(0, Math.min(x.end || now, b) - Math.max(x.start, a)), 0);
+    if (f.length || n.length || sl) days.push({ feeds: f.length, ml: f.filter((x) => x.type === 'bottle').reduce((t, x) => t + (x.amount || 0), 0), sleep: sl, nappies: n.length });
+  }
+  if (days.length < 2) return null;
+  const avg = (k) => days.reduce((t, d) => t + d[k], 0) / days.length;
+  const rows = [
+    { k: 'feeds', label: 'Milk feeds', fmt: (v) => v.toFixed(v < 10 && v % 1 ? 1 : 0) },
+    { k: 'ml', label: 'Bottle', fmt: (v) => fmtVol(v), hide: !avg('ml') && !today.ml },
+    { k: 'sleep', label: 'Sleep', fmt: (v) => fmtDur(v) },
+    { k: 'nappies', label: 'Nappies', fmt: (v) => v.toFixed(v % 1 ? 1 : 0) },
+  ].filter((r) => !r.hide);
+  return (
+    <div class="usual">
+      <div class="tum-feeds-head"><b>By now on a usual day</b><span class="muted small">last {days.length} days, same time</span></div>
+      {rows.map((r) => {
+        const u = avg(r.k), t = today[r.k], diff = u ? (t - u) / u : 0;
+        const tag = Math.abs(diff) < 0.15 ? 'about usual' : diff > 0 ? 'more than usual' : 'less than usual';
+        return (
+          <div key={r.k} class="usual-row">
+            <span class="grow">{r.label}</span>
+            <span class="muted small">usually {r.fmt(u)}</span>
+            <b class={`usual-tag ${Math.abs(diff) < 0.15 ? 'same' : diff > 0 ? 'up' : 'down'}`}>{Math.abs(diff) < 0.15 ? '≈' : diff > 0 ? '↑' : '↓'} {r.fmt(t)}</b>
+            <span class="sr-only">{tag}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -277,6 +322,7 @@ function TodaySummary({ size = 'normal' }) {
         blocks={sleeps.filter((s) => (s.end || Date.now()) > start).map((s) => ({ start: Math.max(s.start, start), end: s.end || Date.now(), kind: s.kind }))}
         ticks={today.filter((f) => f.type !== 'pump').map((f) => ({ t: f.start, kind: 'feed' }))} />
       {size !== 'compact' && <div class="wr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>}
+      {size === 'big' && <UsualByNow feeds={feeds} sleeps={sleeps} nappies={nappies} start={start} today={{ feeds: milk.length, ml, sleep: sleepMs, nappies: ns.todayWet + ns.todayDirty }} />}
     </Card>
   );
 }
@@ -287,22 +333,25 @@ function Recent({ size = 'normal' }) {
   const doses = useStore((s) => s.doses);
   const meds = useStore((s) => s.meds);
   const events = [
-    ...feeds.slice(0, 18).map((f) => { const s = feedSummary(f); return { t: f.start, icon: s.icon, title: s.title, sub: s.detail, open: () => openFeed(f.type, f) }; }),
-    ...sleeps.slice(0, 10).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
-    ...useStore((s) => s.nappies).slice(0, 10).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
+    ...feeds.slice(0, size === 'big' ? 40 : 18).map((f) => { const s = feedSummary(f); return { t: f.start, icon: s.icon, title: s.title, sub: s.detail, open: () => openFeed(f.type, f) }; }),
+    ...sleeps.slice(0, size === 'big' ? 20 : 10).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s) })),
+    ...useStore((s) => s.nappies).slice(0, size === 'big' ? 20 : 10).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n) }; }),
     ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x) })),
-    ...doses.slice(0, 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: m ? <MedGlyph m={m} photo={false} size={22} /> : '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)) }; }),
-  ].sort((a, b) => b.t - a.t).slice(0, size === 'compact' ? 4 : size === 'big' ? 16 : 8);
+    ...doses.slice(0, size === 'big' ? 10 : 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: m ? <MedGlyph m={m} photo={false} size={22} /> : '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)) }; }),
+  ].sort((a, b) => b.t - a.t).slice(0, size === 'compact' ? 4 : size === 'big' ? 30 : 8);
   if (!events.length) return null;
   return (
     <Card class={`list-card rec-${size}`} delay={200}>
       <SectionTitle>Recent</SectionTitle>
       {events.map((e, i) => (
+        <Fragment key={i}>
+        {size === 'big' && (i === 0 || fmtDay(events[i - 1].t) !== fmtDay(e.t)) && <div class="rec-day" key={`d${i}`}>{fmtDay(e.t)}</div>}
         <button type="button" class="list-row pop-in" key={i} style={{ '--d': `${220 + i * 35}ms` }} onClick={e.open}>
           <span class="row-ico">{e.icon}</span>
           <span class="row-main"><span class="row-title">{e.title}</span><span class="row-sub">{e.sub}</span></span>
-          <span class="row-time">{ago(e.t)}</span>
+          <span class="row-time">{size === 'big' ? fmtTime(e.t) : ago(e.t)}</span>
         </button>
+        </Fragment>
       ))}
     </Card>
   );
@@ -381,6 +430,28 @@ function RequiredMeds() {
   );
 }
 
+function TummyFeeds({ feeds }) {
+  const list = feeds.filter((f) => f.type !== 'pump' && f.start > Date.now() - DAY).slice(0, 8);
+  if (!list.length) return null;
+  const ml = list.filter((f) => f.type === 'bottle').reduce((a, f) => a + (f.amount || 0), 0);
+  return (
+    <div class="tum-feeds">
+      <div class="tum-feeds-head"><b>Last 24 hours</b><span class="muted small">{list.length} feed{list.length === 1 ? '' : 's'}{ml ? ` · ${fmtVol(ml)} bottle` : ''}</span></div>
+      {list.map((f, i) => {
+        const x = feedSummary(f); const prev = list[i + 1];
+        return (
+          <button type="button" key={f.id} class="tum-feed" onClick={() => openFeed(f.type, f)}>
+            <span class="tf-time">{fmtTime(f.start)}</span>
+            <span class="tf-ico">{x.icon}</span>
+            <span class="row-main"><span class="row-title">{x.title}</span><span class="row-sub">{x.detail}</span></span>
+            <span class="tf-gap muted small">{prev ? `+${fmtDur(f.start - prev.start, { short: true })}` : ''}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function TummyCard({ size = 'normal' }) {
   const s = useStore();
   useNow(60e3);
@@ -410,6 +481,7 @@ function TummyCard({ size = 'normal' }) {
           : ''}
         Fills with each feed and slowly empties towards the next one (usually every {fmtDur(t.gap)}).
       </div>}
+      {size === 'big' && <TummyFeeds feeds={s.feeds} />}
     </Card>
   );
 }
@@ -426,6 +498,29 @@ function Alerts() {
       <LowStockBanner />
       <TrackersIntro />
     </>
+  );
+}
+
+function TodaySleeps() {
+  const sleeps = useStore((s) => s.sleeps);
+  useNow(60e3);
+  const since = Date.now() - DAY;
+  const list = sleeps.filter((x) => (x.end || Date.now()) > since).slice(0, 8);
+  if (!list.length) return null;
+  const total = list.reduce((a, x) => a + Math.max(0, (x.end || Date.now()) - Math.max(x.start, since)), 0);
+  const longest = list.reduce((m, x) => Math.max(m, (x.end || Date.now()) - x.start), 0);
+  return (
+    <Card class="today-sleeps">
+      <div class="tum-feeds-head"><b>Last 24 hours</b><span class="muted small">{fmtDur(total)} asleep · longest {fmtDur(longest)}</span></div>
+      {list.map((x) => (
+        <button type="button" key={x.id} class="tum-feed" onClick={() => openSleepForm(x)}>
+          <span class="tf-time">{fmtTime(x.start)}</span>
+          <span class="tf-ico">{x.kind === 'night' ? '🌙' : '💤'}</span>
+          <span class="row-main"><span class="row-title">{x.kind === 'night' ? 'Night sleep' : 'Nap'}</span><span class="row-sub">{x.end ? `until ${fmtTime(x.end)}` : 'asleep now'}</span></span>
+          <span class="tf-gap"><b>{fmtDur((x.end || Date.now()) - x.start)}</b></span>
+        </button>
+      ))}
+    </Card>
   );
 }
 
@@ -451,7 +546,7 @@ const RENDER = {
   quick: (size) => <HomeActions size={size} />,
   coming: (size) => <Coming size={size} />,
   tummy: (size) => <TummyCard size={size} />,
-  sleep: (size) => <div class={`sleepcard-${size}`}><SleepTimerCard /></div>,
+  sleep: (size) => <div class={`sleepcard-${size}`}><SleepTimerCard />{size === 'big' && <TodaySleeps />}</div>,
   upnext: (size) => <UpNext size={size} />,
   summary: (size) => <TodaySummary size={size} />,
   recent: (size) => <Recent size={size} />,

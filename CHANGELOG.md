@@ -2,6 +2,15 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.23.0-alpha · Smoother scrolling and bigger large cards
+_2026-12-10_
+
+- Scrolling is smoother, especially on Today. Cards keep their frosted look without redrawing the blur behind every card on every frame. The bottom bar, sheets and pop-ups keep the real blur.
+- Large cards now show more, not just bigger text. Tummy lists every feed in the last 24 hours with the gap between them.
+- Large Up next shows the next few feeds and today's scheduled medicine times as well as the next one.
+- Large Today so far compares today with a usual day by this time (feeds, bottle, sleep and nappies), with ↑ ↓ arrows.
+- Large Recent shows up to 30 logs grouped by day, with clock times. Large Sleep lists the last 24 hours of sleep with the total and the longest stretch. Large Coming up shows appointments up to three weeks ahead.
+
 ## 0.22.1-alpha · Tidier Quick log buttons
 _2026-12-10_
 

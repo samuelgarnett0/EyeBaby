@@ -1712,3 +1712,29 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 /* short items (banners, buttons) get room for their move controls */
 .card-board.editing .cb-card { min-height: 58px; }
 .card-board.editing .cb-card + .cb-card { margin-top: 10px; }
+
+/* Smooth scrolling: cards that scroll get a frosted look without a live blur (the blur had to be redrawn
+   for every card on every frame). The fixed bars, sheets and pop-ups keep the real blur. */
+.scroller .glass, .scroller .glass-strong { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.scroller .glass { background: linear-gradient(140deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.1)); }
+:root[data-theme='light'] .scroller .glass { background: linear-gradient(140deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.6) 60%, rgba(255, 255, 255, 0.72)); }
+:root[data-theme='light'] .scroller .glass-strong { background: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(250, 246, 255, 0.8)); }
+
+/* Large cards show more, not just bigger text */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tum-feeds, .usual { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--track); }
+.tum-feeds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.tum-feed { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 2px; text-align: left; border-radius: 12px; }
+.tum-feed .tf-time { width: 64px; flex: none; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.tum-feed .tf-ico { width: 28px; flex: none; text-align: center; font-size: 18px; }
+.tum-feed .tf-gap { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.today-sleeps { margin-top: 14px; }
+.today-sleeps .tum-feeds-head { margin-bottom: 0; }
+.rec-day { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; opacity: .55; margin: 10px 8px 0; }
+.rec-day:first-of-type { margin-top: 0; }
+.usual-row { display: flex; align-items: center; gap: 10px; padding: 5px 2px; font-weight: 700; font-size: 14px; }
+.usual-tag { min-width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+.usual-tag.up { color: #1fa37a; }
+.usual-tag.down { color: #d9822b; }
+:root[data-theme='dark'] .usual-tag.up { color: #6ee7b7; }
+:root[data-theme='dark'] .usual-tag.down { color: #fdba74; }
