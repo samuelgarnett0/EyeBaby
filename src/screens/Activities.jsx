@@ -1,4 +1,5 @@
 // Optional trackers: play, books (a little library) and screen time.
+import { Board } from '../ui/Board.jsx';
 // Each one is switched on in onboarding or Settings; nothing here shows up unless it's enabled.
 import { useState, useEffect } from 'preact/hooks';
 import { getState, setState, useStore, upsert, remove, uid } from '../lib/store.js';
@@ -234,8 +235,8 @@ function TvPanel() {
   const rec = tvGuidance(s.baby.birth, null);
   const [tab, setTab] = useState('today');
   return (
-    <>
-      <Card class="glow-card">
+    <Board id="act-tv" title="TV">
+      <Card key="card" class="glow-card">
         <div class="row gap center-v">
           <Ring progress={goal ? total / goal : total ? 1 : 0} size={78} color={total > goal ? 'var(--warn, #f59e0b)' : 'var(--accent)'}>
             <b>{Math.round(total)}</b><small>min</small>
@@ -250,7 +251,7 @@ function TvPanel() {
           <Btn kind="secondary" onClick={() => openTv()}>＋ Add</Btn>
         </div>
       </Card>
-      <Segmented small options={[{ value: 'today', label: 'Week' }, { value: 'ideas', label: 'Ideas' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
+      <Segmented key="segmented" small options={[{ value: 'today', label: 'Week' }, { value: 'ideas', label: 'Ideas' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
       {tab === 'today' && (
         <>
           <Card>
@@ -267,7 +268,7 @@ function TvPanel() {
           </Card>
         </>
       )}
-      {tab === 'ideas' && <TvIdeas />}
+      {tab === 'ideas' && <TvIdeas key="tv-ideas" />}
       {tab === 'history' && (list.length ? groupByDay(list.slice(0, 200), 'start').map((g, gi) => (
         <Card key={g.day} delay={gi * 40} class="list-card">
           <SectionTitle>{fmtDay(g.day)} <span class="muted small">{fmtMin(g.items.reduce((a, x) => a + (x.end - x.start) / MIN, 0))}</span></SectionTitle>
@@ -279,8 +280,8 @@ function TvPanel() {
             </button>
           ))}
         </Card>
-      )) : <Empty icon="📺" text="No screen time logged. Start the timer when the telly goes on." />)}
-    </>
+      )) : <Empty key="empty" icon="📺" text="No screen time logged. Start the timer when the telly goes on." />)}
+    </Board>
   );
 }
 
@@ -373,8 +374,8 @@ function PlayPanel() {
   const kindRows = Object.entries(kinds).sort((a, b) => b[1] - a[1]);
   const ideas = pick(playIdeas(s.baby.birth), 3);
   return (
-    <>
-      <Card class="glow-card">
+    <Board id="act-play" title="Play">
+      <Card key="card" class="glow-card">
         <div class="row gap center-v">
           <Ring progress={done / g.goal} size={78} color="var(--c4, var(--accent))"><b>{Math.round(done)}</b><small>/{g.goal}</small></Ring>
           <div class="grow">
@@ -385,7 +386,7 @@ function PlayPanel() {
         </div>
         <Btn class="full" style={{ marginTop: '12px' }} onClick={() => openPlay()}>＋ Log play</Btn>
       </Card>
-      <Segmented small options={[{ value: 'today', label: 'Week' }, { value: 'ideas', label: 'Ideas & help' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
+      <Segmented key="segmented" small options={[{ value: 'today', label: 'Week' }, { value: 'ideas', label: 'Ideas & help' }, { value: 'history', label: 'History' }]} value={tab} onChange={setTab} />
       {tab === 'today' && (
         <>
           <Card key={seed}>
@@ -427,8 +428,8 @@ function PlayPanel() {
             </button>
           ))}
         </Card>
-      )) : <Empty icon="🧸" text="No play logged yet. Tummy time, a walk to the park, singing – it all counts." />)}
-    </>
+      )) : <Empty key="empty" icon="🧸" text="No play logged yet. Tummy time, a walk to the park, singing – it all counts." />)}
+    </Board>
   );
 }
 
@@ -597,8 +598,8 @@ function BooksPanel() {
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
   const topBook = top && books.find((b) => b.id === top[0]);
   return (
-    <>
-      <Card class="glow-card">
+    <Board id="act-books" title="Books">
+      <Card key="card" class="glow-card">
         <div class="stats-grid">
           <Stat label="stories today" value={reads.filter((r) => r.t >= d0).length} />
           <Stat label="this week" value={week} />
@@ -611,8 +612,8 @@ function BooksPanel() {
           <Btn kind="secondary" onClick={() => openBookForm()}>＋ Book</Btn>
         </div>
       </Card>
-      <Segmented small options={[{ value: 'library', label: 'Library' }, { value: 'stories', label: '🕊️ Stories' }, { value: 'history', label: 'Reading log' }]} value={tab} onChange={setTab} />
-      {tab === 'stories' && <StoriesPanel />}
+      <Segmented key="segmented" small options={[{ value: 'library', label: 'Library' }, { value: 'stories', label: '🕊️ Stories' }, { value: 'history', label: 'Reading log' }]} value={tab} onChange={setTab} />
+      {tab === 'stories' && <StoriesPanel key="stories-panel" />}
       {tab === 'library' && (books.length ? (
         <Card>
           <Chips options={[{ value: 'recent', label: 'Recent' }, { value: 'most', label: 'Most read' }, { value: 'fav', label: 'Favourites' }, { value: 'az', label: 'A–Z' }]} value={sort} onChange={(v) => v && setSort(v)} />
@@ -625,7 +626,7 @@ function BooksPanel() {
             ))}
           </div>
         </Card>
-      ) : <Empty icon="📚" text={`Build ${who()}'s library – add the books on their shelf, then log each story you read together.`} action={<Btn onClick={() => openBookForm()}>＋ Add a book</Btn>} />)}
+      ) : <Empty key="empty" icon="📚" text={`Build ${who()}'s library – add the books on their shelf, then log each story you read together.`} action={<Btn onClick={() => openBookForm()}>＋ Add a book</Btn>} />)}
       {tab === 'history' && (reads.length ? groupByDay(reads.slice(0, 300), 't').map((g, gi) => (
         <Card key={g.day} delay={gi * 40} class="list-card">
           <SectionTitle>{fmtDay(g.day)} <span class="muted small">{g.items.length} {g.items.length === 1 ? 'story' : 'stories'}</span></SectionTitle>
@@ -640,8 +641,8 @@ function BooksPanel() {
             );
           })}
         </Card>
-      )) : <Empty icon="📖" text="No stories logged yet." />)}
-    </>
+      )) : <Empty key="empty-2" icon="📖" text="No stories logged yet." />)}
+    </Board>
   );
 }
 
@@ -701,8 +702,8 @@ function BathPanel() {
   const series = lastDays().map((d) => ({ label: d.label, values: [list.filter((b) => b.t >= d.start && b.t < d.start + DAY).length] }));
   const m = ageInMonths(s.baby.birth);
   return (
-    <>
-      <Card class="glow-card">
+    <Board id="act-baths" title="Baths">
+      <Card key="card" class="glow-card">
         <div class="stats-grid">
           <Stat label="last bath" value={last ? since(last.t) : '—'} sub={last ? fmtTime(last.t) : ''} />
           <Stat label="hair wash" value={lastHair ? since(lastHair.t) : '—'} />
@@ -713,11 +714,11 @@ function BathPanel() {
           <Btn kind="secondary" onClick={() => openBath()}>＋ Add</Btn>
         </div>
       </Card>
-      <Card>
+      <Card key="card-2">
         <SectionTitle>Last 7 days</SectionTitle>
         <Bars data={series} colors={['var(--c2)']} />
       </Card>
-      <Card>
+      <Card key="card-3">
         <SectionTitle>Good to know</SectionTitle>
         <ul class="tip-list">
           {m != null && m < 12 && <li>Babies don't need a bath every day – 2 or 3 times a week is plenty. Topping and tailing (face, neck, hands and bottom) is fine in between.</li>}
@@ -738,8 +739,8 @@ function BathPanel() {
             </button>
           ))}
         </Card>
-      )) : <Empty icon="🛁" text="No baths logged yet. One tap on Bath logs it now." />}
-    </>
+      )) : <Empty key="empty" icon="🛁" text="No baths logged yet. One tap on Bath logs it now." />}
+    </Board>
   );
 }
 

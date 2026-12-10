@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { Board } from '../ui/Board.jsx';
 import { useState } from 'preact/hooks';
 import { useStore, upsert, remove, uid } from '../lib/store.js';
 import { fmtDate, fmtAge, todayIso } from '../lib/format.js';
@@ -273,9 +274,9 @@ export function MilestonesScreen() {
       <Segmented options={[{ value: 'timeline', label: 'Milestones', icon: '⭐' }, { value: 'words', label: 'Words & signs', icon: '🗣️' }]} value={tab} onChange={setTab} />
       <div class="tab-body" key={tab}>
         {tab === 'timeline' ? (
-          <>
-            <LookBackCard />
-            <Card>
+          <Board id="milestones" title="Milestones">
+            <LookBackCard key="look-back-card" />
+            <Card key="card">
               <div class="cat-scroll">
                 {CATEGORIES.map((c) => (
                   <button type="button" key={c.id} class={`cat-pill ${cat === c.id ? 'on' : ''}`} style={{ '--c': c.color }} onClick={() => { haptic('light'); setCat(c.id); }}>
@@ -294,8 +295,8 @@ export function MilestonesScreen() {
                 ))}
               </div>
             </Card>
-            <Timeline items={milestones} birth={birth} />
-          </>
+            <Timeline key="timeline" items={milestones} birth={birth} />
+          </Board>
         ) : <Words words={words} birth={birth} />}
       </div>
     </div>

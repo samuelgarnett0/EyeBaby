@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { Board } from '../ui/Board.jsx';
 import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
 import { useWide } from '../ui/CardBoard.jsx';
@@ -152,9 +153,9 @@ function Insights({ nappies }) {
   const totalCol = colours.reduce((a, [, n]) => a + n, 0);
   if (!nappies.length) return <Empty icon="🧷" text="No nappies yet. Tap Wet or Dirty above – one tap logs a wet nappy instantly." />;
   return (
-    <>
+    <Board id="nappy-insights" title="Nappy insights">
       {tips.map((t) => <div class="alert info pop-in" key={t}><Icon name="alert" size={20} /><div><p>{t}</p></div></div>)}
-      <Card class="glow-card">
+      <Card key="card" class="glow-card">
         <SectionTitle>Today</SectionTitle>
         <div class="stats-grid">
           <Stat label="wet" value={st.todayWet} />
@@ -164,7 +165,7 @@ function Insights({ nappies }) {
         {st.nextChange && <div class="hint-pill">🧷 Next change usually around <b>{fmtTime(st.nextChange)}</b> ({until(st.nextChange)})</div>}
         {st.lastDirty && <div class="muted small">Last dirty nappy {ago(st.lastDirty.t)}</div>}
       </Card>
-      <Card delay={60}>
+      <Card key="card-2" delay={60}>
         <SectionTitle>7-day averages <span class="muted small">per day</span></SectionTitle>
         <div class="stats-grid">
           <Stat label="changes / day" value={st.perDay.toFixed(1)} />
@@ -180,12 +181,12 @@ function Insights({ nappies }) {
           </div>
         )}
       </Card>
-      {!isPro() ? <ProLockCard feature="Trends & charts" emoji="📈" text="A day-by-day chart of wet and dirty nappies." /> :
-      <Card delay={120}>
+      {!isPro() ? <ProLockCard key="pro-lock-card" feature="Trends & charts" emoji="📈" text="A day-by-day chart of wet and dirty nappies." /> :
+      <Card key="card-3" delay={120}>
         <SectionTitle>Nappies per day <span class="legend inline"><span><i style={{ background: 'var(--c2)' }} />wet</span><span><i style={{ background: '#c08a3e' }} />dirty</span><span><i style={{ background: 'var(--c3)' }} />both</span></span></SectionTitle>
         <Bars data={st.series.map((d) => ({ label: d.label, values: [d.wet, d.dirty, d.mixed] }))} colors={['var(--c2)', '#c08a3e', 'var(--c3)']} />
       </Card>}
-    </>
+    </Board>
   );
 }
 

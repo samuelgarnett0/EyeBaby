@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { Board } from '../ui/Board.jsx';
 import { useState, useRef } from 'preact/hooks';
 import { useStore } from '../lib/store.js';
 import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
@@ -125,10 +126,10 @@ function Overview({ feeds, onSeeAll }) {
   const st = feedStats(feeds);
   const unit = volUnit();
   return (
-    <>
-      <Prediction feeds={feeds} />
-      <DayFeeds feeds={feeds} onSeeAll={onSeeAll} />
-      <Card delay={60}>
+    <Board id="feed-insights" title="Feeding insights">
+      <Prediction key="prediction" feeds={feeds} />
+      <DayFeeds key="day-feeds" feeds={feeds} onSeeAll={onSeeAll} />
+      <Card key="card" delay={60}>
         <SectionTitle>7-day averages <span class="muted small">per day</span></SectionTitle>
         <div class="stats-grid">
           <Stat label="feeds / day" value={st.feedsPerDay.toFixed(1)} />
@@ -165,17 +166,17 @@ function Overview({ feeds, onSeeAll }) {
           </div>
         )}
       </Card>
-      {!isPro() ? <ProLockCard feature="Trends & charts" emoji="📈" text="Day-by-day charts of milk and feeds, so you can spot patterns." /> : <>
-      <Card delay={120}>
+      {!isPro() ? <ProLockCard key="pro-lock-card" feature="Trends & charts" emoji="📈" text="Day-by-day charts of milk and feeds, so you can spot patterns." /> : <>
+      <Card key="card-2" delay={120}>
         <SectionTitle>Bottle milk per day</SectionTitle>
         <Bars data={st.series.map((d) => ({ label: d.label, values: [d.bottleMl] }))} colors={['var(--accent)']} format={(v) => toDisplayVol(v)} />
       </Card>
-      <Card delay={160}>
+      <Card key="card-3" delay={160}>
         <SectionTitle>Feeds per day</SectionTitle>
         <Bars data={st.series.map((d) => ({ label: d.label, values: [d.feeds] }))} colors={['var(--accent2)']} />
       </Card>
       </>}
-    </>
+    </Board>
   );
 }
 
@@ -186,8 +187,8 @@ function Pumping({ feeds }) {
   if (!pumps.length) return <Empty icon="💧" text="No pumping sessions yet. Log a few and you'll see daily averages, your best time of day to pump and a projected weekly stash." action={<Btn onClick={() => openFeed('pump')}>Log pump</Btn>} />;
   const maxBlock = Math.max(1, ...ps.blocks.map((b) => b.avg));
   return (
-    <>
-      <Card class="glow-card">
+    <Board id="feed-pump" title="Pumping">
+      <Card key="card" class="glow-card">
         <SectionTitle>Pumping · 7-day averages</SectionTitle>
         <div class="stats-grid">
           <Stat label={`${unit} / day`} value={toDisplayVol(ps.mlPerDay)} />
@@ -198,7 +199,7 @@ function Pumping({ feeds }) {
           <Stat label="projected / week" value={toDisplayVol(ps.projectedWeek)} sub={unit} />
         </div>
       </Card>
-      <Card delay={60}>
+      <Card key="card-2" delay={60}>
         <SectionTitle>Estimated pump plan</SectionTitle>
         <p class="muted small">Typical times found by clustering this week's sessions, with expected output from a time-of-day weighted average.</p>
         {ps.schedule.map((s, i) => (
@@ -206,7 +207,7 @@ function Pumping({ feeds }) {
         ))}
         {ps.best && <div class="hint-pill">⭐ Best output: {String(ps.best.from).padStart(2, '0')}:00–{String(ps.best.from + 3).padStart(2, '0')}:00 (avg {fmtVol(ps.best.avg)})</div>}
       </Card>
-      <Card delay={100}>
+      <Card key="card-3" delay={100}>
         <SectionTitle>Average output by time of day</SectionTitle>
         <div class="heat">
           {ps.blocks.map((b) => (
@@ -217,11 +218,11 @@ function Pumping({ feeds }) {
           ))}
         </div>
       </Card>
-      <Card delay={140}>
+      <Card key="card-4" delay={140}>
         <SectionTitle>Pumped per day</SectionTitle>
         <Bars data={feedStats(feeds).series.map((d) => ({ label: d.label, values: [d.pumpMl] }))} colors={['var(--c2)']} format={(v) => toDisplayVol(v)} />
       </Card>
-    </>
+    </Board>
   );
 }
 

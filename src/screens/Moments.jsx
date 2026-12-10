@@ -98,7 +98,7 @@ export function LookBackCard() {
       </div>
       <div class="lb-track" ref={track} onScroll={onScroll}>
         {list.map((m, i) => (
-          <div key={m.id} class="lb-slide" onPointerDown={down(m, i)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { clearTimeout(press.current?.timer); press.current = null; setPeek(null); }} onContextMenu={(e) => e.preventDefault()}>
+          <div key={m.id} class="lb-slide no-board-hold" onPointerDown={down(m, i)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { clearTimeout(press.current?.timer); press.current = null; setPeek(null); }} onContextMenu={(e) => e.preventDefault()}>
             <Media m={m} play={Math.abs(i - idx) === 0 && !peek} />
             {m.type === 'video' && <span class="lb-vid">▶ hold for sound</span>}
             <Pill m={m} birth={birth} />

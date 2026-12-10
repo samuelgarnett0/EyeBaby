@@ -1,9 +1,21 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.21.2-alpha';
+export const VERSION = '0.22.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.22.0', date: '2026-12-10', title: 'Move cards anywhere', was: null,
+    items: [
+      'Hold any card to move it on Feeding, Sleep, Nappies, Health (Medicine, Sick and Appointments), Milestones, Growth, Allergies, Solids, TV, Play, Books, Baths and Progress, not just Today. Each page remembers its own layout.',
+      'While moving cards, every card has ▲ ▼ buttons in its top-left corner, if you\'d rather not drag.',
+      'The back button or back swipe now finishes moving cards. Your changes are already saved.',
+      'Holding a card to move it no longer makes the page jump. The card stays under your finger until you move it.',
+      'Small cards keep their details: Up next, Recent and Today so far show them to the right instead of hiding them, Sleep shows its wake window beside the clock, and Tummy keeps a one-line summary.',
+      'Quick log buttons no longer run off the right edge of the screen, and long names wrap neatly.',
+      'What\'s new and Check for updates at the bottom of More are now proper buttons, easy to see in light mode.',
+    ],
+  },
   {
     v: '0.21.2', date: '2026-12-10', title: 'Medicine button fix', was: null,
     items: [

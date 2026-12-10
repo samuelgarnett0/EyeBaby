@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { Board } from '../ui/Board.jsx';
 import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
 import { useWide } from '../ui/CardBoard.jsx';
@@ -182,9 +183,9 @@ export function SleepScreen() {
       <Segmented options={[{ value: 'insights', label: 'Insights' }, { value: 'week', label: 'Week' }, ...(wide ? [] : [{ value: 'history', label: 'History' }])]} value={cur} onChange={setTab} />
       <div class="tab-body" key={cur}>
         {cur === 'insights' && (
-          <>
-            {isPro() ? <SleepPredict sleeps={sleeps} birth={birth} /> : <ProLockCard feature="Sleep predictions" emoji="🔮" text="Nap sweet spots from their wake windows, likely wake-up and bedtime." />}
-            <Card delay={80}>
+          <Board id="sleep-insights" title="Sleep insights">
+            {isPro() ? <SleepPredict key="sleep-predict" sleeps={sleeps} birth={birth} /> : <ProLockCard feature="Sleep predictions" emoji="🔮" text="Nap sweet spots from their wake windows, likely wake-up and bedtime." />}
+            <Card key="card" delay={80}>
               <SectionTitle>7-day averages</SectionTitle>
               <div class="stats-grid">
                 <Stat label="total / day" value={fmtDur(st.totalPerDay)} />
@@ -198,11 +199,11 @@ export function SleepScreen() {
                 <Stat label="age guide" value={fmtDur(st.ageWakeWindow)} sub="wake window" />
               </div>
             </Card>
-            {isPro() && <Card delay={130}>
+            {isPro() && <Card key="card-2" delay={130}>
               <SectionTitle>Sleep per day <span class="legend inline"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />naps</span></span></SectionTitle>
               <Bars data={st.series.map((d) => ({ label: d.label, values: [d.nightMs, d.napMs] }))} colors={['var(--c1)', 'var(--c2)']} format={(v) => fmtDur(v, { short: true })} />
             </Card>}
-          </>
+          </Board>
         )}
         {cur === 'week' && !isPro() && <ProLockCard feature="The week view" emoji="🗓️" text="Seven days of sleep and feeds side by side, so patterns jump out." />}
         {cur === 'week' && isPro() && (

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Board } from '../ui/Board.jsx';
 import { useStore, upsert, remove, getState, updateSettings } from '../lib/store.js';
 import { CENTILES, MEASURES, valueAtZ, centileOf, fmtCentile, growthFlags } from '../lib/growth.js';
 import { fmtDate, fmtDay, fmtAge, ageMonths, toLocalInput, fromLocalInput, DAY } from '../lib/format.js';
@@ -127,12 +128,12 @@ export function GrowthPanel() {
   const flags = growthFlags(growth, measure, baby.sex, baby.birth);
   const due = growthDue(s);
   return (
-    <>
-      {!baby.birth && <div class="alert info"><Icon name="alert" size={20} /><div><b>Add a birthday</b><p>Centiles need {baby.name || 'baby'}'s date of birth.</p><button class="link" onClick={() => openChildEditor(baby)}>Edit child</button></div></div>}
-      {!baby.sex && <div class="alert info"><Icon name="alert" size={20} /><div><b>Boy or girl charts?</b><p>Growth charts differ by sex. Until it's set we average both.</p><button class="link" onClick={() => openChildEditor(baby)}>Set in child profile</button></div></div>}
-      {due && <div class="alert info pop-in"><span style={{ fontSize: '22px' }}>📏</span><div><b>Time for a new measurement</b><p>{due.never ? 'No measurements yet.' : `Last one was ${fmtDay(due.since)}.`} Reminder every {s.settings.growthReminderDays} days.</p></div></div>}
-      <Btn class="full" onClick={() => openGrowth()}><Icon name="plus" size={18} /> Add weight / height</Btn>
-      <Segmented options={[{ value: 'weight', label: 'Weight' }, { value: 'length', label: 'Height' }, { value: 'head', label: 'Head' }]} value={measure} onChange={setMeasure} />
+    <Board id="growth" title="Growth">
+      {!baby.birth && <div key="div" class="alert info"><Icon name="alert" size={20} /><div><b>Add a birthday</b><p>Centiles need {baby.name || 'baby'}'s date of birth.</p><button class="link" onClick={() => openChildEditor(baby)}>Edit child</button></div></div>}
+      {!baby.sex && <div key="div-2" class="alert info"><Icon name="alert" size={20} /><div><b>Boy or girl charts?</b><p>Growth charts differ by sex. Until it's set we average both.</p><button class="link" onClick={() => openChildEditor(baby)}>Set in child profile</button></div></div>}
+      {due && <div key="div-3" class="alert info pop-in"><span style={{ fontSize: '22px' }}>📏</span><div><b>Time for a new measurement</b><p>{due.never ? 'No measurements yet.' : `Last one was ${fmtDay(due.since)}.`} Reminder every {s.settings.growthReminderDays} days.</p></div></div>}
+      <Btn key="btn" class="full" onClick={() => openGrowth()}><Icon name="plus" size={18} /> Add weight / height</Btn>
+      <Segmented key="segmented" options={[{ value: 'weight', label: 'Weight' }, { value: 'length', label: 'Height' }, { value: 'head', label: 'Head' }]} value={measure} onChange={setMeasure} />
       <Card class="glow-card" key={measure}>
         <SectionTitle>{MEASURES[measure].label} <span class="muted small">WHO / UK-WHO centiles{baby.sex ? ` · ${baby.sex}` : ''}</span></SectionTitle>
         {latest ? (
@@ -145,7 +146,7 @@ export function GrowthPanel() {
         <p class="muted small">Shaded bands: 25th–75th, 9th–91st, 2nd–98th centiles. Most babies follow roughly one line; crossing two lines is worth discussing with your health visitor.</p>
       </Card>
       {flags.map((f) => <div class="alert info pop-in" key={f}><Icon name="alert" size={20} /><div><p>{f}</p></div></div>)}
-      <Card>
+      <Card key="card">
         <SectionTitle>Reminder</SectionTitle>
         <Field label={`Remind me to measure every ${s.settings.growthReminderDays || '—'} days`} hint="0 turns reminders off. Health visitors often suggest monthly up to 6 months, then less often.">
           <Stepper value={s.settings.growthReminderDays} step={7} min={0} max={180} unit="days" onChange={(v) => { updateSettings({ growthReminderDays: +v || 0 }); setTimeout(scheduleGrowthReminder, 50); }} />
@@ -167,6 +168,6 @@ export function GrowthPanel() {
           ))}
         </Card>
       )}
-    </>
+    </Board>
   );
 }

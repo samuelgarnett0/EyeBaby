@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'preact/hooks';
+import { Board } from '../ui/Board.jsx';
 import { Fragment } from 'preact';
 import { createPortal } from 'preact/compat';
 import { whoLogged } from '../ui/double.jsx';
@@ -642,11 +643,12 @@ export function Meds() {
   const orphans = doses.filter((d) => !s.meds.some((m) => m.id === d.medId));
   return (
     <>
-      <p class="muted small shield-line"><Icon name="shield" size={15} /> Double-dose protection is on for {s.baby.name || 'baby'}</p>
-      <LowStockBanner />
+    <p class="muted small shield-line"><Icon name="shield" size={15} /> Double-dose protection is on for {s.baby.name || 'baby'}</p>
+    <Board id="health-meds" title="Medicine">
+      <LowStockBanner key="low-stock-banner" />
       {meds.map((m, i) => <MedCard key={m.id} med={m} delay={i * 60} />)}
-      <Btn kind="ghost" class="full" onClick={() => openMedEditor()}><Icon name="plus" size={18} /> Add medicine</Btn>
-      <StoppedMeds />
+      <Btn key="btn" kind="ghost" class="full" onClick={() => openMedEditor()}><Icon name="plus" size={18} /> Add medicine</Btn>
+      <StoppedMeds key="stopped-meds" />
       {doses.length > 0 && (
         <Card class="list-card" delay={120}>
           <SectionTitle>Dose history</SectionTitle>
@@ -677,6 +679,7 @@ export function Meds() {
           })}
         </Card>
       )}
+    </Board>
     </>
   );
 }

@@ -1,4 +1,5 @@
 // Progress: every chart in one place, over weeks and months, so you can see how far they've come.
+import { Board } from '../ui/Board.jsx';
 import { useState } from 'preact/hooks';
 import { useStore } from '../lib/store.js';
 import { ageMonths, fmtAge, fmtDur, toDisplayVol, volUnit, DAY } from '../lib/format.js';
@@ -120,24 +121,25 @@ export function DevelopmentScreen() {
 
       <Segmented small options={[{ value: 4, label: '4 weeks' }, { value: 8, label: '8 weeks' }, { value: 16, label: '16 weeks' }]} value={span} onChange={setSpan} />
 
+      <Board id="progress" title="Progress">
       <Section title="Growth" sub="on the UK-WHO centiles" go="growth" delay={40}>
         {growth.length && baby.birth ? (
           <>
             <Segmented small options={[{ value: 'weight', label: 'Weight' }, { value: 'length', label: 'Height' }, { value: 'head', label: 'Head' }]} value={measure} onChange={setMeasure} />
             <CentileChart measure={measure} sex={baby.sex} birth={baby.birth} entries={growth} />
           </>
-        ) : <Empty icon="📏" text="Add a weight or height and their centile chart appears here." />}
+        ) : <Empty key="empty" icon="📏" text="Add a weight or height and their centile chart appears here." />}
       </Section>
 
       <Section title="Milk" sub="average a day, by week" go="feed" delay={80}>
-        <Bars data={milk.map((d) => ({ label: d.label, values: [d.ml] }))} colors={['var(--accent)']} format={(v) => toDisplayVol(v)} />
-        <div class="muted small center">{unit} of bottle milk a day</div>
-        <Bars data={milk.map((d) => ({ label: d.label, values: [d.feeds] }))} colors={['var(--accent2)']} height={90} format={(v) => v.toFixed(1)} />
-        <div class="muted small center">milk feeds a day</div>
+        <Bars key="bars" data={milk.map((d) => ({ label: d.label, values: [d.ml] }))} colors={['var(--accent)']} format={(v) => toDisplayVol(v)} />
+        <div key="div" class="muted small center">{unit} of bottle milk a day</div>
+        <Bars key="bars-2" data={milk.map((d) => ({ label: d.label, values: [d.feeds] }))} colors={['var(--accent2)']} height={90} format={(v) => v.toFixed(1)} />
+        <div key="div-2" class="muted small center">milk feeds a day</div>
       </Section>
 
       {(foodsTotal > 0 || (months != null && months >= 5)) && (
-        <Section title="Weaning" sub={`${foodsTotal} food${foodsTotal === 1 ? '' : 's'} tried so far`} go="feed" delay={110}>
+        <Section key="section" title="Weaning" sub={`${foodsTotal} food${foodsTotal === 1 ? '' : 's'} tried so far`} go="feed" delay={110}>
           {foodsTotal ? <Bars data={wean.map((d) => ({ label: d.label, values: [d.n] }))} colors={['#fdba74']} format={(v) => `+${v}`} />
             : <Empty icon="🥣" text="Log solids and you'll see new foods tried, week by week." />}
           {foodsTotal > 0 && <div class="muted small center">new foods tried each week</div>}
@@ -145,22 +147,22 @@ export function DevelopmentScreen() {
       )}
 
       <Section title="Sleep" sub="average a day, by week" go="sleep" delay={140}>
-        <Bars data={sleep.map((d) => ({ label: d.label, values: [d.night, d.nap] }))} colors={['var(--c1)', 'var(--c2)']} format={(v) => fmtDur(v, { short: true })} />
-        <div class="legend center"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />naps</span></div>
+        <Bars key="bars-3" data={sleep.map((d) => ({ label: d.label, values: [d.night, d.nap] }))} colors={['var(--c1)', 'var(--c2)']} format={(v) => fmtDur(v, { short: true })} />
+        <div key="div-3" class="legend center"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />naps</span></div>
       </Section>
 
       <Section title="Nappies" sub="average a day, by week" go="nappy" delay={170}>
-        <Bars data={nap.map((d) => ({ label: d.label, values: [d.wet, d.dirty, d.mixed] }))} colors={['var(--c2)', '#c08a3e', 'var(--c3)']} format={(v) => v.toFixed(1)} />
-        <div class="legend center"><span><i style={{ background: 'var(--c2)' }} />wet</span><span><i style={{ background: '#c08a3e' }} />dirty</span><span><i style={{ background: 'var(--c3)' }} />both</span></div>
+        <Bars key="bars-4" data={nap.map((d) => ({ label: d.label, values: [d.wet, d.dirty, d.mixed] }))} colors={['var(--c2)', '#c08a3e', 'var(--c3)']} format={(v) => v.toFixed(1)} />
+        <div key="div-4" class="legend center"><span><i style={{ background: 'var(--c2)' }} />wet</span><span><i style={{ background: '#c08a3e' }} />dirty</span><span><i style={{ background: 'var(--c3)' }} />both</span></div>
       </Section>
 
       <Section title="Words & signs" sub={`${words.length} so far`} go="milestones" delay={200}>
-        {wordPts.length > 1 ? <LineChart points={wordPts} yMin={0} yMax={Math.max(5, wordPts.length + 1)} format={(v) => `${v}`} />
+        {wordPts.length > 1 ? <LineChart key="line-chart" points={wordPts} yMin={0} yMax={Math.max(5, wordPts.length + 1)} format={(v) => `${v}`} />
           : <Empty icon="🗣️" text="Log their words and signs to watch their vocabulary grow." />}
       </Section>
 
       <Section title="Milestones" sub="the suggested ones reached" go="milestones" delay={230}>
-        <div class="dev-areas">
+        <div key="div-5" class="dev-areas">
           {areas.map((a) => (
             <div key={a.id} class="dev-area">
               <span class="dev-area-ico">{a.icon}</span>
@@ -171,8 +173,9 @@ export function DevelopmentScreen() {
             </div>
           ))}
         </div>
-        <p class="muted small">Every child goes at their own pace. These are a loose guide, not a test.</p>
+        <p key="p" class="muted small">Every child goes at their own pace. These are a loose guide, not a test.</p>
       </Section>
+      </Board>
     </div>
   );
 }

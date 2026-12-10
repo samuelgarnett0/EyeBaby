@@ -2,8 +2,10 @@
 // hold any card → everything wobbles → drag to move, 👁 to hide/show, S · M · L to resize.
 // On wide screens (foldables, tablets) cards sit in two columns – drag across to change side.
 import { Component } from 'preact';
+import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { haptic } from '../lib/native.js';
+import { onBack } from '../lib/nav.js';
 
 const LONG_MS = 450;   // hold to start editing
 const EDIT_MS = 140;   // hold to pick up a card while editing
@@ -50,8 +52,9 @@ class CardBody extends Component {
 const EDGE = 110;           // px from the top/bottom of the screen where dragging scrolls the page
 const MAX_SPEED = 22;       // px per frame
 
-export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen', locked }) {
-  const wide = useWide();
+export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen', locked, columns = true }) {
+  const wideScreen = useWide();
+  const wide = columns && wideScreen;
   const L = resolveLayout(cards, layout);
   const [live, setLive] = useState(L);
   const [dragId, setDragId] = useState(null);
@@ -68,7 +71,25 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
 
   useEffect(() => {
     document.documentElement.dataset.boardedit = editing ? '1' : '0';
-    return () => { document.documentElement.dataset.boardedit = '0'; };
+    // Android back button / back swipe finishes editing (changes are already saved)
+    const off = editing ? onBack(() => { haptic('success'); setEditing(false); }) : null;
+    return () => { document.documentElement.dataset.boardedit = '0'; off?.(); };
+  }, [editing]);
+
+  // Entering edit mode adds placeholders for empty cards: keep the held card exactly where it was on screen.
+  const anchor = useRef(null);
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    if (!a) return;
+    anchor.current = null;
+    const el = els.current[a.id];
+    const sc = board.current?.closest('.scroller');
+    if (!el || !sc) return;
+    const prevT = el.style.transform; el.style.transform = '';
+    const dy = el.getBoundingClientRect().top - a.top;
+    el.style.transform = prevT;
+    if (Math.abs(dy) > 0.5) sc.scrollTop += dy;
+    placeLifted();
   }, [editing]);
 
   const key = JSON.stringify(L);
@@ -171,7 +192,7 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
     if (!editRef.current && locked) { suppress.current = true; cleanup(); locked(); return; }   // free: explain Pro instead
     const rect = el.getBoundingClientRect();
     suppress.current = true;
-    if (!editRef.current) setEditing(true);
+    if (!editRef.current) { anchor.current = { id: p.id, top: rect.top }; setEditing(true); }
     haptic('medium');
     el.style.transition = 'none';
     el.style.translate = '';
@@ -210,8 +231,8 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
 
   const onDown = (id) => (e) => {
     if (e.button > 0 || drag.current) return;
-    if (!editRef.current && e.target.closest?.('.quick-grid .quick, input, textarea, select, .no-board-hold')) return;
-    if (e.target.closest?.('.cb-eye, .cb-sizes, .cb-lock')) return;
+    if (!editRef.current && e.target.closest?.('.quick-grid .quick, input, textarea, select, .no-board-hold, .hold-btn, .cat-scroll')) return;
+    if (e.target.closest?.('.cb-eye, .cb-sizes, .cb-lock, .cb-arrows')) return;
     cleanup();
     pending.current = { id, cx: e.clientX, cy: e.clientY, timer: setTimeout(pickUp, editRef.current ? EDIT_MS : LONG_MS) };
     window.addEventListener('pointermove', onMove);
@@ -227,6 +248,20 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
     onChange({ ...live, hidden });
   };
   const setSize = (id, v) => { haptic('light'); onChange({ ...live, size: { ...live.size, [id]: v } }); };
+  // ↑ ↓ for people who'd rather not drag: swap with the neighbour in the same column
+  const nudge = (id, dir) => {
+    const cur = liveRef.current;
+    const same = cur.order.filter((x) => (!wideRef.current || cur.side[x] === cur.side[id]) && (editRef.current || !cur.hidden.includes(x)) && byId[x]);
+    const i = same.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= same.length) return;
+    const other = same[j];
+    const order = [...cur.order];
+    const a = order.indexOf(id), b = order.indexOf(other);
+    [order[a], order[b]] = [order[b], order[a]];
+    haptic('light');
+    const nl = { ...cur, order };
+    liveRef.current = nl; setLive(nl); onChange(nl);
+  };
 
   const renderCard = (id, i) => {
     const c = byId[id];
@@ -235,6 +270,8 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
     if (hidden && !editing) return null;
     const size = live.size[id] || 'normal';
     const sizeIdx = SIZES.findIndex((s) => s.value === size);
+    const colIds = live.order.filter((x) => (!wide || live.side[x] === live.side[id]) && byId[x]);
+    const pos = colIds.indexOf(id);
     return (
       <div key={id} class={`cb-card size-${size} ${editing ? 'editing' : ''} ${hidden ? 'cb-hidden' : ''} ${dragId === id ? 'lifted' : ''}`}
         ref={(el) => { if (el) els.current[id] = el; else delete els.current[id]; }}
@@ -243,6 +280,10 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
         {editing && <div class="cb-ph"><span>{c.icon}</span><b>{c.label}</b><small>{c.empty || 'Shows here when there\'s something to show'}</small></div>}
         {editing && (
           <div class="cb-overlay">
+            <span class="cb-arrows">
+              <button type="button" aria-label={`Move ${c.label} up`} disabled={pos <= 0} onClick={() => nudge(id, -1)}>▲</button>
+              <button type="button" aria-label={`Move ${c.label} down`} disabled={pos >= colIds.length - 1} onClick={() => nudge(id, 1)}>▼</button>
+            </span>
             {c.hideable !== false
               ? <button type="button" class={`cb-eye ${hidden ? 'off' : ''}`} aria-label={hidden ? `Show ${c.label}` : `Hide ${c.label}`} onClick={() => toggleHide(id)}><EyeIcon off={hidden} /></button>
               : <span class="cb-lock" title={`${c.label} is always shown`}>🔒</span>}
@@ -261,12 +302,13 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
   const col = (side) => live.order.filter((id) => live.side[id] === side);
   return (
     <div ref={board} class={`card-board ${wide ? 'wide' : ''} ${editing ? 'editing' : ''} ${dragId ? 'dragging' : ''}`}>
-      {editing && (
+      {editing && createPortal(
         <div class="cb-bar glass-strong pop-in">
-          <div class="grow"><b>Editing {title}</b><small>Hold & drag to move{wide ? ' (left or right)' : ''}</small></div>
+          <div class="grow"><b>Editing {title}</b><small>Drag{wide ? ' (left or right)' : ''} or use ▲▼ · back to finish</small></div>
           <button type="button" class="link small" onClick={() => { haptic('light'); onChange({}); }}>Reset</button>
           <button type="button" class="btn btn-primary cb-done" onClick={() => { haptic('success'); setEditing(false); }}>Done</button>
-        </div>
+        </div>,
+        document.body,
       )}
       {wide ? (
         <div class="cb-cols">

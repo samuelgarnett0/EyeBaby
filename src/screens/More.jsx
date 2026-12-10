@@ -105,8 +105,8 @@ export function MoreScreen({ go }) {
       </Card>
 
       <div class="more-foot-links">
-        <button type="button" class="link small" onClick={openChangelog}>✨ What's new</button>
-        {updatesSupported() && <button type="button" class="link small" onClick={() => { toast('Checking…'); checkNow(true); }}>⬇️ Check for updates</button>}
+        <button type="button" class="foot-pill" onClick={openChangelog}>✨ What's new</button>
+        {updatesSupported() && <button type="button" class="foot-pill" onClick={() => { toast('Checking…'); checkNow(true); }}>⬇️ Check for updates</button>}
       </div>
       <p class="muted small center more-foot">EveryCoo {VERSION}</p>
     </div>

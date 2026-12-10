@@ -273,12 +273,10 @@ function TodaySummary({ size = 'normal' }) {
         <Stat label="wet / dirty" value={`${ns.todayWet} / ${ns.todayDirty}`} sub={ns.last ? `changed ${ago(ns.last.t)}` : ''} />
         {pumped > 0 && <Stat label="pumped" value={fmtVol(pumped)} />}
       </div>
-      {size !== 'compact' && <>
       <DayRibbon dayStart={start}
         blocks={sleeps.filter((s) => (s.end || Date.now()) > start).map((s) => ({ start: Math.max(s.start, start), end: s.end || Date.now(), kind: s.kind }))}
         ticks={today.filter((f) => f.type !== 'pump').map((f) => ({ t: f.start, kind: 'feed' }))} />
-      <div class="wr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      </>}
+      {size !== 'compact' && <div class="wr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>}
     </Card>
   );
 }
@@ -405,6 +403,7 @@ function TummyCard({ size = 'normal' }) {
         <b class="tummy-pct">{pct}%</b>
       </div>
       <FullnessBar ratio={t.level} small={size !== 'big'} />
+      {size === 'compact' && <div class="muted tum-note">usually every {fmtDur(t.gap)}{t.sitting ? ` · this feed ${unit(t.sitting.total, t.sitting.type)} so far` : ''}</div>}
       {size !== 'compact' && <div class="muted small">
         {t.sitting
           ? `This feed so far: ${unit(t.sitting.total, t.sitting.type)} over ${t.sitting.n} goes${t.sitting.ratio ? ` (${Math.round(t.sitting.ratio * 100)}% of usual)` : ''}. `

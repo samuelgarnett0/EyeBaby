@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Board } from '../ui/Board.jsx';
 import { useStore, getState, updateCustom } from '../lib/store.js';
 import { allFoods, findFood, nutritionOf, FOOD_CATS, ALLERGENS, NUTRIENTS, newFoodId, searchFoodIcons, iconToDataUrl } from '../lib/foods.js';
 import { foodCapacity, mealFullness, fullnessLabel } from '../lib/hunger.js';
@@ -271,15 +272,15 @@ export function SolidsPanel({ onLog }) {
   const { seenAllergens } = seenBefore(s.feeds, foods, Infinity);
   const reactions = solids.filter((f) => f.reaction === 'reaction');
   return (
-    <>
-      <Card class="glow-card">
+    <Board id="solids" title="Solids">
+      <Card key="card" class="glow-card">
         <SectionTitle>Today's nutrition <span class="muted small">{today.length} meal{today.length === 1 ? '' : 's'}</span></SectionTitle>
         <div class="stats-grid">
           {NUTRIENTS.slice(0, 6).map((n) => <Stat key={n.k} label={`${n.label} (${n.unit})`} value={todayNut[n.k].toFixed(n.dp)} sub={`avg ${(weekNut[n.k] / days).toFixed(n.dp)}/day`} />)}
         </div>
         <p class="muted small">Approximate – from typical food values and the portions you log. For 7–12 months the UK reference for iron is about 7.8 mg a day (milk counts too).</p>
       </Card>
-      <Card delay={60}>
+      <Card key="card-2" delay={60}>
         <SectionTitle>Foods tried <span class="pill">{tried}</span></SectionTitle>
         <div class="tried-bar"><span style={{ width: `${Math.min(100, tried)}%` }} /></div>
         <div class="muted small">{tried < 100 ? `${100 - tried} to go for "100 foods before 1" 🎯` : '100 foods! Amazing 🎉'}</div>
@@ -289,18 +290,18 @@ export function SolidsPanel({ onLog }) {
           ); })}
         </div>
       </Card>
-      <Card delay={100}>
+      <Card key="card-3" delay={100}>
         <SectionTitle>Allergens introduced</SectionTitle>
         <div class="allergen-grid">
           {Object.entries(ALLERGENS).map(([k, label]) => <span key={k} class={`allergen ${seenAllergens.has(k) ? 'on' : ''}`}>{seenAllergens.has(k) ? '✓' : '○'} {label}</span>)}
         </div>
         {reactions.length > 0 && <div class="alert danger"><Icon name="alert" size={20} /><div><b>Possible reactions logged</b><p>{reactions.slice(0, 3).map((r) => `${fmtDay(r.start)}: ${solidsItems(r, foods).map((i) => findFood(foods, i.food)?.name || i.food).join(', ')}`).join(' · ')}</p></div></div>}
       </Card>
-      <Card class="list-card" delay={140}>
+      <Card key="card-4" class="list-card" delay={140}>
         <SectionTitle>Recent meals</SectionTitle>
         {solids.slice(0, 15).map((f) => <MealRow key={f.id} f={f} foods={foods} />)}
       </Card>
-    </>
+    </Board>
   );
 }
 

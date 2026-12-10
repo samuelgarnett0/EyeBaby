@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Board } from '../ui/Board.jsx';
 import { useStore, setState, upsert, remove, uid } from '../lib/store.js';
 import { ALLERGENS, allFoods, findFood } from '../lib/foods.js';
 import { fmtDay, toLocalInput, fromLocalInput, todayIso, fmtDate } from '../lib/format.js';
@@ -242,7 +243,7 @@ export function AllergyPanel() {
     ...((s.ladder?.log) || []).filter((l) => l.reaction && l.reaction !== 'none').map((l) => ({ t: l.t, icon: '🪜', text: `Milk ladder step ${l.step} – ${LADDER_REACTIONS.find((r) => r.value === l.reaction)?.label.replace(/^\S+\s/, '')}`, note: l.note })),
   ].sort((a, b) => b.t - a.t);
   return (
-    <>
+    <Board id="allergy" title="Allergies">
       {serious.map((a) => (
         <div key={a.id} class="alert danger big pop-in">
           <Icon name="alert" size={24} />
@@ -250,7 +251,7 @@ export function AllergyPanel() {
             <p>{a.plan || 'Add what to do if they react, so carers know.'}</p></div>
         </div>
       ))}
-      <Card>
+      <Card key="card">
         <SectionTitle>Allergies</SectionTitle>
         {!active.length && <p class="muted">No allergies recorded. Add any your GP or allergy clinic has confirmed (or that you suspect) – EveryCoo will warn you when a meal contains them.</p>}
         {active.map((a, i) => {
@@ -268,7 +269,7 @@ export function AllergyPanel() {
         })}
         <Btn kind="ghost" class="full" onClick={() => openAllergy()}><Icon name="plus" size={18} /> Add allergy</Btn>
       </Card>
-      <LadderCard />
+      <LadderCard key="ladder-card" />
       {reactions.length > 0 && (
         <Card class="list-card">
           <SectionTitle>Reactions</SectionTitle>
@@ -287,8 +288,8 @@ export function AllergyPanel() {
           {outgrown.map((a) => <button type="button" key={a.id} class="chip" onClick={() => openAllergy(a)}>{allergenLabel(a)}{a.since ? ` · since ${fmtDate(a.since)}` : ''}</button>)}
         </Card>
       )}
-      <p class="muted small center disclaimer">If your baby has swelling of the lips, face or tongue, or difficulty breathing after eating, call 999.</p>
-    </>
+      <p key="p" class="muted small center disclaimer">If your baby has swelling of the lips, face or tongue, or difficulty breathing after eating, call 999.</p>
+    </Board>
   );
 }
 

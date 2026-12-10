@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Board } from '../ui/Board.jsx';
 import { useStore, upsert, remove } from '../lib/store.js';
 import { fmtDateTime, toLocalInput, fromLocalInput, ago, ageMonths, DAY } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
@@ -123,8 +124,8 @@ export function SickPanel() {
   const day = sick.filter((x) => x.t > now - DAY).length;
   const week = sick.filter((x) => x.t > now - 7 * DAY).length;
   return (
-    <>
-      <Btn class="full" onClick={() => openSick()}><Icon name="plus" size={18} /> Log sick</Btn>
+    <Board id="health-sick" title="Sick">
+      <Btn key="btn" class="full" onClick={() => openSick()}><Icon name="plus" size={18} /> Log sick</Btn>
       {alerts.map((a) => <SickAlert key={a.title} a={a} />)}
       {sick.length ? (
         <>
@@ -154,9 +155,9 @@ export function SickPanel() {
             })}
           </Card>
         </>
-      ) : <Empty icon="🤮" text="No sick logged. Spit-up is common – log it if you want to spot patterns or a worrying colour." />}
-      <p class="muted small center disclaimer">Guidance based on NHS advice for babies. If you're worried, trust your instincts and call 111 or 999.</p>
-    </>
+      ) : <Empty key="empty" icon="🤮" text="No sick logged. Spit-up is common – log it if you want to spot patterns or a worrying colour." />}
+      <p key="p" class="muted small center disclaimer">Guidance based on NHS advice for babies. If you're worried, trust your instincts and call 111 or 999.</p>
+    </Board>
   );
 }
 

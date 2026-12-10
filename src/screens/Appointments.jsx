@@ -1,4 +1,5 @@
 // Doctor's, health visitor, hospital and jab appointments – with reminders,
+import { Board } from '../ui/Board.jsx';
 // a "questions to ask" list and somewhere to jot down what was said.
 import { useState } from 'preact/hooks';
 import { getState, useStore, upsert, remove, uid } from '../lib/store.js';
@@ -112,8 +113,8 @@ export function AppointmentsPanel() {
   const upcoming = appts.filter((a) => !a.done && a.t > now - 2 * 3600e3).sort((x, y) => x.t - y.t);
   const past = appts.filter((a) => !upcoming.includes(a)).sort((x, y) => y.t - x.t);
   return (
-    <>
-      <Btn class="full" onClick={() => openAppt()}><Icon name="plus" size={18} /> Add appointment</Btn>
+    <Board id="health-appts" title="Appointments">
+      <Btn key="btn" class="full" onClick={() => openAppt()}><Icon name="plus" size={18} /> Add appointment</Btn>
       {upcoming.length > 0 && (
         <Card class="list-card">
           <SectionTitle>Coming up</SectionTitle>
@@ -132,8 +133,8 @@ export function AppointmentsPanel() {
           {past.slice(0, 40).map((a, i) => <ApptRow key={a.id} a={a} i={i} />)}
         </Card>
       )}
-      {!appts.length && <Empty icon="🩺" text="Doctor's, health visitor, jabs or hospital – add them here for reminders and a list of questions to ask." />}
-    </>
+      {!appts.length && <Empty key="empty" icon="🩺" text="Doctor's, health visitor, jabs or hospital – add them here for reminders and a list of questions to ask." />}
+    </Board>
   );
 }
 
