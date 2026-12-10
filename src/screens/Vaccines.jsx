@@ -87,7 +87,7 @@ export function VaccinesPanel() {
           <Btn kind="secondary" onClick={() => logExtra('hepb')}>＋ Hepatitis B</Btn>
         </div>
       </Card>
-      <p class="muted small center">Schedule from the NHS website (England). Your GP or health visitor is the best person to ask about your child's vaccines.</p>
+      <p class="muted small center">Based on the NHS vaccination schedule for England, with links to official NHS guidance. EveryCoo is a personal tracker, not medical advice – always check with your GP, health visitor or NHS 111.</p>
     </>
   );
 }

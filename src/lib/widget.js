@@ -50,8 +50,15 @@ function push(getCatalog) {
   const s = getState();
   if (!s.onboarded) return;
   let data = widgetData(s, getCatalog(s));
-  // Free: the widget becomes a single "Get Pro" button that explains Pro in the app.
-  if (!isPro(s)) data = { ...data, actions: [{ id: 'pro', emoji: '⭐', label: 'Get Pro' }], title: 'Widgets are part of Pro', sub: 'Tap to see what Pro includes' };
+  // Free: the small widget works with the first 4 Quick log buttons in the standard look;
+  // the large one becomes a "Get Pro" button that explains Pro in the app.
+  if (!isPro(s)) {
+    const cat = getCatalog(s);
+    const g = GLOWS.aurora;
+    data = { ...data, actions: s.quick.filter((k) => cat[k]).slice(0, 4).map((k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊', label: cat[k].label })),
+      blobs: g.blobs, accent: g.accent, glow: 1, alpha: 'glass' };
+    data.locked = { ...data, actions: [{ id: 'pro', emoji: '⭐', label: 'Get Pro' }], title: 'The big widget is part of Pro', sub: 'Tap to see what Pro includes' };
+  }
   const json = JSON.stringify(data);
   if (json === last) return;
   last = json;
@@ -64,7 +71,7 @@ function handle(url, getCatalog) {
   const id = decodeURIComponent(m[2]);
   closeAllSheets();
   navigate('today');
-  if (m[1] === 'quick' && (id === 'pro' || !isPro())) { setTimeout(() => openPro('Home-screen widgets'), 380); return; }
+  if (m[1] === 'quick' && id === 'pro') { setTimeout(() => openPro('Home-screen widgets'), 380); return; }
   if (m[1] === 'quick') setTimeout(() => getCatalog(getState())[id]?.run(), 380);
 }
 

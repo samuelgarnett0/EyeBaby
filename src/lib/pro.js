@@ -19,7 +19,7 @@ export const PRO_LIST = [
   ['🎨', 'Make it yours', 'Rearrange and resize the Today board, edit Quick log, pick the bottom bar, colours and moving background'],
   ['📈', 'Insights', 'Sleep sweet spots and nap predictions, trends, patterns and centile charts'],
   ['📄', 'PDF reports', 'Health summaries for the GP or health visitor, carer handovers, full records'],
-  ['📱', 'Home-screen widgets', 'Log a feed or nappy without opening the app'],
+  ['📱', 'The big widget', '8 buttons plus the latest feed, nappy and sleep, your own buttons and styles (the small widget is free)'],
   ['🎵', 'All sleep sounds', 'Rain, waves, heartbeat, fan and more'],
   ['🧸', 'Extra trackers', 'TV time, play, books, baths, birthdays & presents'],
 ];

@@ -3,7 +3,7 @@
 // makes a "thank-you token" for the inviter: a hardware-backed attestation that a genuine EveryCoo on a
 // real, unmodified phone joined with that code. The inviter opens it, and each phone counts once.
 import { registerPlugin } from '@capacitor/core';
-import { getState, updateSettings } from './store.js';
+import { getState, updateSettings, DEVICE_ID } from './store.js';
 import { isNative } from './native.js';
 
 export const PLAY_ID = 'app.eyebaby.tracker.store';   // the Play Store listing's application id
@@ -62,11 +62,22 @@ export async function redeemInvite(raw) {
  * The friend's thank-you token: proof from this phone's secure hardware that a real, unmodified EveryCoo
  * on a real phone joined with that code. Shared as a small .everycoo file for the inviter to open.
  */
+/** A thank-you only counts once the friend has really used the app: entries logged on this phone on 2+ days. */
+export const USE_NEEDED = { entries: 5, days: 2 };
+export function realUse(s = getState()) {
+  const kids = [s, ...Object.values(s.profiles || {})];
+  const mine = kids.flatMap((k) => ['feeds', 'sleeps', 'nappies', 'doses', 'readings', 'growth'].flatMap((key) => (k[key] || []).filter((x) => x.by === DEVICE_ID && !x.imported)));
+  const days = new Set(mine.map((x) => new Date(x.start || x.t || 0).toDateString()));
+  return { entries: mine.length, days: days.size, ok: mine.length >= USE_NEEDED.entries && days.size >= USE_NEEDED.days };
+}
+
 export async function shareThanksToken() {
   const s = getState();
   const code = s.settings.invitedBy;
   if (!code) throw new Error('Join with a friend\'s code first.');
   if (!Token) throw new Error('Thank-you tokens are made in the Android app.');
+  const use = realUse(s);
+  if (!use.ok) throw new Error(`Use EveryCoo for a couple of days first: log ${USE_NEEDED.entries} things on ${USE_NEEDED.days} different days (you're on ${use.entries} on ${use.days} day${use.days === 1 ? '' : 's'}). Then your thank-you can count.`);
   const { aid, chain } = await Token.create({ code });
   // lock this phone to this inviter (if we're online now; otherwise their phone does it)
   if ((await claimPhone(await phoneId(aid), code)) === 'taken') throw new Error('This phone has already thanked someone else, so it can\'t count for a second person.');

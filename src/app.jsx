@@ -22,7 +22,7 @@ import { setNavigator, runBack } from './lib/nav.js';
 import { SleepModeHost } from './screens/SleepMode.jsx';
 import { DevelopmentScreen } from './screens/Development.jsx';
 import { MomentViewerHost } from './screens/Moments.jsx';
-import { StoryHost } from './screens/Stories.jsx';
+import { StoryHost, StoriesScreen } from './screens/Stories.jsx';
 import { ActivitiesScreen, PlayScreen, BooksScreen, TvScreen, BathsScreen } from './screens/Activities.jsx';
 import { OccasionsScreen } from './screens/Occasions.jsx';
 import { SchoolScreen } from './screens/School.jsx';
@@ -30,7 +30,7 @@ import { scheduleOccasionReminders } from './lib/occasions.js';
 
 const SCREENS = {
   today: TodayScreen, feed: FeedScreen, sleep: SleepScreen, nappy: NappyScreen, health: HealthScreen,
-  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, play: PlayScreen, books: BooksScreen, tv: TvScreen, baths: BathsScreen, progress: DevelopmentScreen, more: MoreScreen,
+  milestones: MilestonesScreen, growth: GrowthScreen, allergy: AllergyScreen, activities: ActivitiesScreen, occasions: OccasionsScreen, school: SchoolScreen, play: PlayScreen, books: BooksScreen, tv: TvScreen, baths: BathsScreen, stories: StoriesScreen, progress: DevelopmentScreen, more: MoreScreen,
 };
 const tabsFor = (dock) => [
   { id: 'today', label: 'Today', icon: 'today' },

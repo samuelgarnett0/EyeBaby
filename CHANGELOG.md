@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.29.1-alpha · Free tasters
+_2026-12-10_
+
+- The small home-screen widget is now free, with your first 4 Quick log buttons. The big widget (8 buttons plus the latest feed, nappy and sleep), picking the widget's own buttons and widget styles come with Pro.
+- One Coo story is free for everyone: Goodnight, Coo. Without the Books category switched on, Stories has its own tile in More. The other stories, making your own books and recording yourself reading come with Pro.
+- Invites: a thank-you token can only be sent once the friend has used EveryCoo for real, with 5 things logged on 2 different days, so spare phones can't be used to earn rewards.
+- Clearer wording on the Vaccines page: EveryCoo links to official NHS guidance and is a personal tracker, not medical advice.
+
 ## 0.29.0-alpha · Categories, vaccines & bath time
 _2026-12-10_
 

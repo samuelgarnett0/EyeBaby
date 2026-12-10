@@ -1,7 +1,7 @@
 // More → Invite friends: share your code, open friends' thank-you tokens, unlock glows and Pro.
 import { useState } from 'preact/hooks';
 import { useStore, updateSettings } from '../lib/store.js';
-import { myCode, inviteMessage, redeemInvite, shareThanksToken, acceptToken, friendCount, pendingCount, confirmPending, tiersFor, normInvite } from '../lib/invites.js';
+import { myCode, inviteMessage, redeemInvite, shareThanksToken, acceptToken, friendCount, pendingCount, confirmPending, tiersFor, normInvite, realUse, USE_NEEDED } from '../lib/invites.js';
 import { useIsPro } from '../lib/pro.js';
 import { useEffect } from 'preact/hooks';
 import { GLOWS } from '../lib/themes.js';
@@ -66,7 +66,7 @@ function Invite() {
         <div class="invite-thanks glass pop-in">
           <b>💛 Send your thank-you token</b>
           <p class="small muted">It's how the friend who invited you ({st.invitedBy.slice(0, 3)} {st.invitedBy.slice(3)}) gets their reward. It's a small file – send it to them on WhatsApp or anywhere, and they tap to open it.</p>
-          <Btn class="full" onClick={thanks}>Send thank-you token</Btn>
+          {(() => { const u = realUse(); return u.ok ? <Btn class="full" onClick={thanks}>Send thank-you token</Btn> : <p class="small">🌱 Ready once you've logged {USE_NEEDED.entries} things on {USE_NEEDED.days} different days – so far {u.entries} on {u.days} day{u.days === 1 ? '' : 's'}. (This stops spare phones counting.)</p>; })()}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 # EveryCoo: every feature, for deciding Free vs Pro
 
-EveryCoo is an Android baby and child tracker (UK-focused, NHS-based guidance), version 0.29.0. It's built with Preact and Capacitor.
+EveryCoo is an Android baby and child tracker (UK-focused, NHS-based guidance), version 0.29.1. It's built with Preact and Capacitor.
 
 **Current plan for Pro:** one payment of **£9.99**, kept forever. No subscription. All future Pro updates are included.
 
@@ -104,7 +104,7 @@ These tags show the *current* split, which is what's up for discussion.
 |---|---|
 | **Play**: tummy time, outdoor, messy, music and more; WHO-based daily goal; ideas by age; who they played with | PRO |
 | **Books**: personal library with covers (now searched online with real covers), favourites, read counts, reading log, story streak | PRO |
-| **Stories with EveryCoo** (inside Books): seven built-in picture books starring Coo the dove, interactive for toddlers (hide and seek, animal sounds, counting), full-screen reader | PRO (inside Books) |
+| **Stories with EveryCoo**: seven built-in picture books starring Coo the dove, interactive for toddlers (hide and seek, animal sounds, counting), full-screen reader. "Goodnight, Coo" is free and has its own Stories tile; the rest are Pro | FREE taster (1 story); PRO for all |
 | Your own books: import Canva PDFs, PNGs or ZIPs | PRO (inside Books) |
 | Parent narration: record each page, auto page-turn playback | PRO (inside Books) |
 | **Screen time**: TV timer, daily goal (WHO: none under 2, up to 1 h for ages 2–4, or your own), over-limit nudges, alternatives, tips | PRO |
@@ -127,7 +127,8 @@ These tags show the *current* split, which is what's up for discussion.
 | A different glow for each child | PRO |
 | Reward glows: Friendship (1 friend), Golden hour (5 friends) | REWARD (usable without Pro) |
 | Glass and animation settings, reduced motion | FREE |
-| **Home-screen widgets** (small with 4 buttons, large with 8 plus latest times; clear, glassy or solid; match the glow) | PRO |
+| Small home-screen widget (first 4 Quick log buttons, standard look) | FREE |
+| Large widget (8 buttons plus latest times), choosing widget buttons, clear/glassy/solid styles and glow | PRO |
 | Child avatars (lots of styles) and emoji | FREE |
 
 ## 9. Children and family
@@ -172,7 +173,7 @@ All FREE:
 | Feature | Tier |
 |---|---|
 | Invite friends with a code and Play Store link | FREE |
-| Thank-you token signed by the friend's phone's secure chip (hardware key attestation), verified offline; one inviter per phone (Firestore claims register) | — |
+| Thank-you token signed by the friend's phone's secure chip (hardware key attestation), verified offline; one inviter per phone (Firestore claims register); a token can only be sent after 5 entries on 2 different days | — |
 | Rewards: 1 friend gives the Friendship glow; 5 friends give **Pro for life** plus the Golden hour glow (already-Pro users get only the glow) | REWARD |
 
 ## 13. App and updates
@@ -207,7 +208,7 @@ These are listed there as always free:
    - colours and moving background.
 3. Insights: sleep sweet spots, nap predictions, trends, charts, week view, centile charts and the Progress page.
 4. PDF reports.
-5. Home-screen widgets.
+5. The big home-screen widget and widget styles (the small widget is free).
 6. All sleep sounds, and the sleep-mode glow.
 7. Extra categories: Play, Books (including Stories and narration), Screen time, Baths, School & nursery, Occasions.
 

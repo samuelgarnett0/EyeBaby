@@ -7,6 +7,8 @@ import { useStore, getState, updateSettings, upsert, uid } from '../lib/store.js
 import { ageMonths } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, SectionTitle, openSheet, Btn, Field, Chips, toast, confirmDelete } from '../ui/kit.jsx';
+import { useIsPro, isPro } from '../lib/pro.js';
+import { ProPill, openPro } from '../ui/pro.jsx';
 import { STORIES, AGE_BANDS, storiesFor, bandStories, ageText } from '../lib/stories.js';
 import { useMediaUrl, mediaUrl } from '../lib/media.js';
 import { onBack } from '../lib/nav.js';
@@ -31,14 +33,22 @@ function Cover({ story, big }) {
   );
 }
 
+/** Free taster: this one story is free for everyone; the rest, your own books and narration come with Pro. */
+export const FREE_STORY = 'goodnight-coo';
+const storyLocked = (story) => !story.custom && story.id !== FREE_STORY && !isPro();
+
 function StoryTile({ story, big }) {
   const s = useStore();
+  useIsPro();
+  const locked = storyLocked(story);
   const read = (s.settings.storiesRead || {})[story.id];
   const nar = narrationFor(story.id, s);
   const meta = [story.custom ? `${story.pages.length} pages` : ageText(story), story.interactive && 'interactive', nar && `🎙️ ${nar.by || 'narrated'}`, read && `read ${read}×`].filter(Boolean).join(' · ');
   return (
     <div class={`story-tile-wrap ${big ? 'big' : ''}`}>
-      <button type="button" class={`story-tile ${big ? 'big' : ''}`} onClick={() => openStory(story)}>
+      <button type="button" class={`story-tile ${big ? 'big' : ''} ${locked ? 'locked' : ''}`} onClick={() => (locked ? openPro('All the Coo stories') : openStory(story))}>
+        {locked && <ProPill class="corner" />}
+        {story.id === FREE_STORY && !isPro() && <span class="free-tag">Free</span>}
         <Cover story={story} big={big} />
         <span class="st-text">
           <b>{story.title}</b>
@@ -46,12 +56,21 @@ function StoryTile({ story, big }) {
           {big && story.blurb && <span class="st-blurb">{story.blurb}</span>}
         </span>
       </button>
-      <button type="button" class="st-more" aria-label="Options" onClick={() => openStoryOptions(story)}>⋯</button>
+      <button type="button" class="st-more" aria-label="Options" onClick={() => (isPro() ? openStoryOptions(story) : openPro('Recording yourself reading'))}>⋯</button>
     </div>
   );
 }
 
 /** EveryCoo's built-in picture books, plus your own – lives in the Books tracker. */
+export function StoriesScreen() {
+  return (
+    <div class="screen">
+      <header class="screen-head"><h1>Stories</h1></header>
+      <StoriesPanel />
+    </div>
+  );
+}
+
 export function StoriesPanel() {
   const s = useStore();
   const months = ageMonths(s.baby.birth);
@@ -120,6 +139,7 @@ function StoryOptions({ story, close }) {
 // ---------------------------------------------------------------- make a book
 
 export function openBookMaker() {
+  if (!isPro()) { openPro('Making your own books'); return; }
   openSheet(({ close }) => <BookMaker close={close} />, { title: 'Add your own book 📘' });
 }
 
@@ -463,7 +483,7 @@ function Reader({ story, opts }) {
             {mode === 'listen' ? '🔊' : '🔇'}
           </button>
         )}
-        {mode !== 'record' && mode !== 'record-setup' && <button type="button" class="sr-btn" onClick={() => setMode('record-setup')} aria-label="Record narration">🎙️</button>}
+        {mode !== 'record' && mode !== 'record-setup' && <button type="button" class="sr-btn" onClick={() => (isPro() ? setMode('record-setup') : openPro('Recording yourself reading'))} aria-label="Record narration">🎙️</button>}
       </div>
 
       <div class="sr-stage">

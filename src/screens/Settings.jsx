@@ -166,7 +166,7 @@ function Customise() {
       <LookSettings />
       <Card class="more-list">
         <Row ico="🧭" title="Bottom bar" sub="Pick the pages that sit one tap away" pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
-        <Row ico="📱" title="Home-screen widgets" sub="Buttons, look and see-through" pro={!pro} onClick={sub('Home-screen widgets', WidgetSettings)} />
+        <Row ico="📱" title="Home-screen widgets" sub={pro ? 'Buttons, look and see-through' : 'Small widget free · big widget with Pro'} onClick={sub('Home-screen widgets', WidgetSettings)} />
         <Row ico="🏠" title="Today screen" sub="Press and hold a card on Today to move, resize or hide it" pro={!pro} onClick={proGate('Arranging the Today screen', () => { closeAllSheets(); setTimeout(() => navigate('today'), 200); })} />
       </Card>
     </div>

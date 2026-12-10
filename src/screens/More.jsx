@@ -32,6 +32,7 @@ export const PAGES = [
   { id: 'activities', label: 'Everyday', icon: 'sun', emoji: '🌈', desc: 'Play, books, screen time & baths together, one tab each', when: (s) => anyFeature(s) },
   { id: 'play', label: 'Play', icon: 'blocks', emoji: '🧸', desc: 'Play & tummy time, with ideas', feature: 'play', when: (s) => featureOn(s, 'play') },
   { id: 'books', label: 'Books', icon: 'book', emoji: '📚', desc: 'Their library and every story read', feature: 'books', when: (s) => featureOn(s, 'books') },
+  { id: 'stories', label: 'Stories', icon: 'book', emoji: '🕊️', desc: 'Picture books starring Coo the dove', when: (s) => !featureOn(s, 'books') },
   { id: 'tv', label: 'Screens', icon: 'play', emoji: '📺', desc: 'Screen time, with gentle nudges', feature: 'tv', when: (s) => featureOn(s, 'tv') },
   { id: 'baths', label: 'Baths', icon: 'drop', emoji: '🛁', desc: 'Bath times, what went in and how they liked it', feature: 'baths', when: (s) => featureOn(s, 'baths') },
   { id: 'school', label: 'School', icon: 'school', emoji: '🎒', desc: 'Days & times, holidays, days off and the bag checklist', feature: 'school', when: (s) => featureOn(s, 'school') },

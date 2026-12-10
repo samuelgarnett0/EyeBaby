@@ -46,7 +46,7 @@ export function WidgetSettings() {
   };
   return (
     <Card>
-      <SectionTitle>Home-screen widgets {!pro && <ProPill />}</SectionTitle>
+      <SectionTitle>Home-screen widgets</SectionTitle>
       <p class="muted small">
         A small widget with 4 buttons and a big one with 8. They use your glow, light/dark theme and glow strength.
         {isNative ? ' To add one: press and hold your home screen → Widgets → EveryCoo.' : ' Available in the Android app.'}
@@ -56,7 +56,10 @@ export function WidgetSettings() {
         <Preview data={data} />
         <Preview data={data} large />
       </div>
-      {!pro ? <Btn class="full" onClick={() => openPro('Home-screen widgets')}>Unlock widgets with Pro</Btn> : <>
+      {!pro ? <>
+        <p class="small">✅ The small widget is free: it shows your first 4 Quick log buttons.</p>
+        <Btn class="full" onClick={() => openPro('The big widget and widget styles')}>Big widget, your own buttons and styles <ProPill /></Btn>
+      </> : <>
       <Field label="See-through">
         <Segmented options={[{ value: 'clear', label: 'Clear' }, { value: 'glass', label: 'Glassy' }, { value: 'solid', label: 'Solid' }]} value={st.widgetAlpha || 'glass'} onChange={(v) => updateSettings({ widgetAlpha: v })} />
       </Field>

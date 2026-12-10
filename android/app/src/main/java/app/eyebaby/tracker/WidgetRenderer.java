@@ -73,6 +73,8 @@ public final class WidgetRenderer {
 
     static void render(Context ctx, AppWidgetManager m, int widgetId, boolean large) {
         JSONObject d = load(ctx);
+        // Free: the large widget shows a "Get Pro" button instead (the small one works as normal).
+        if (large && d.optJSONObject("locked") != null) d = d.optJSONObject("locked");
         boolean dark = d.optBoolean("dark", true);
         int slots = large ? 8 : 4;
         RemoteViews v = new RemoteViews(ctx.getPackageName(), large ? R.layout.widget_large : R.layout.widget_small);
