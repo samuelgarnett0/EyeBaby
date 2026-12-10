@@ -16,7 +16,7 @@ import('./lib/medReminders.js').then((m) => m.startMedReminders());
 // installed from a friend's invite link: pick their code up by itself
 setTimeout(() => import('./lib/invites.js').then(async (m) => {
   const code = await m.checkInstallReferrer();
-  if (code) import('./ui/kit.jsx').then((k) => k.toast("💛 You joined with a friend's invite – the Friendship glow is yours (More → Invite friends)", 'ok'));
+  if (code) import('./ui/kit.jsx').then((k) => k.toast("💛 You joined with a friend's invite – the Friendship glow is yours", 'ok', { label: 'Thank them', run: () => import('./screens/Invite.jsx').then((i) => i.openInvite()) }));
 }), 4000);
 
 render(<App />, document.getElementById('app'));

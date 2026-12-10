@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.27.0-alpha · Invites that can't be faked
+_2026-12-10_
+
+- Invite friends now works with no internet and no server. When a friend joins with your code, their phone makes a thank-you token – a small file they send you. Open it and they count.
+- The token is signed by the secure chip in their phone, so it only counts if it comes from the real EveryCoo app on a real, unmodified phone, was made for your code, and that phone hasn't been counted before. Your own phone can't count itself.
+- New rewards: the Friendship glow for your first friend, and Pro for life plus the Golden hour glow at 5 friends.
+
 ## 0.26.1-alpha · Quieter updates
 _2026-12-10_
 

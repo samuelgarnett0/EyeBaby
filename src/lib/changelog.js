@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.26.1-alpha';
+export const VERSION = '0.27.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.27.0', date: '2026-12-10', title: 'Invites that can\'t be faked', was: null,
+    items: [
+      'Invite friends now works with no internet and no server. When a friend joins with your code, their phone makes a thank-you token – a small file they send you. Open it and they count.',
+      'The token is signed by the secure chip in their phone, so it only counts if it comes from the real EveryCoo app on a real, unmodified phone, was made for your code, and that phone hasn\'t been counted before. Your own phone can\'t count itself.',
+      'New rewards: the Friendship glow for your first friend, and Pro for life plus the Golden hour glow at 5 friends.',
+    ],
+  },
   {
     v: '0.26.1', date: '2026-12-10', title: 'Quieter updates', was: null,
     items: [

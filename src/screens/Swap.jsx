@@ -50,6 +50,11 @@ export function initSwapInbox() {
 
 export async function openIncoming(bytes) {
   if (!getState().onboarded) { toast('Finish setting up first, then open the file again', 'warn'); return; }
+  // a friend's referral thank-you token (plain JSON)
+  try {
+    const p = JSON.parse(new TextDecoder().decode(bytes));
+    if (p?.app === 'everycoo' && p.kind === 'referral') { const m = await import('./Invite.jsx'); m.openThanksToken(p); return; }
+  } catch { /* not plain JSON – an update file */ }
   let info;
   try { info = await readSwapFile(bytes); } catch (e) { toast(e.message, 'warn'); return; }
   closeAllSheets();

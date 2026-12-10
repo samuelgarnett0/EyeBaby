@@ -1,13 +1,35 @@
-// More → Invite friends: share your code, see who joined, unlock glows and Pro.
-import { useState, useEffect } from 'preact/hooks';
+// More → Invite friends: share your code, open friends' thank-you tokens, unlock glows and Pro.
+import { useState } from 'preact/hooks';
 import { useStore, updateSettings } from '../lib/store.js';
-import { myCode, inviteMessage, redeemInvite, refreshInvites, TIERS, normInvite } from '../lib/invites.js';
+import { myCode, inviteMessage, redeemInvite, shareThanksToken, acceptToken, friendCount, TIERS, normInvite } from '../lib/invites.js';
 import { GLOWS } from '../lib/themes.js';
-import { shareText, haptic } from '../lib/native.js';
+import { shareText, haptic, isNative } from '../lib/native.js';
 import { Card, Btn, SectionTitle, openSheet, toast } from '../ui/kit.jsx';
 
 export function openInvite() {
   openSheet(({ close }) => <Invite close={close} />, { title: 'Invite friends' });
+}
+
+/** A thank-you token arrived (opened from WhatsApp, Files…, or picked in the sheet). */
+export async function openThanksToken(p) {
+  try {
+    const r = await acceptToken(p);
+    haptic('success');
+    const got = r.fresh.length ? ` – you've unlocked ${r.fresh.map((t) => t.title).join(' and ')} 🎉` : '';
+    toast(`💛 ${r.who || 'Your friend'} counted! ${r.n} friend${r.n === 1 ? '' : 's'} so far${got}`, 'ok', { label: 'See', run: openInvite });
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+function pickToken() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '*/*';
+  inp.onchange = async () => {
+    const f = inp.files?.[0];
+    if (!f) return;
+    try { const p = JSON.parse(await f.text()); if (p?.kind !== 'referral') throw new Error(); openThanksToken(p); }
+    catch { toast("That isn't a thank-you token", 'warn'); }
+  };
+  inp.click();
 }
 
 const glowBg = (g) => `radial-gradient(circle at 30% 30%, ${g.blobs[0]}, transparent 60%), radial-gradient(circle at 75% 40%, ${g.blobs[1]}, transparent 55%), radial-gradient(circle at 45% 85%, ${g.blobs[2]}, transparent 60%), #0d0a1a`;
@@ -16,12 +38,8 @@ function Invite() {
   const s = useStore();
   const st = s.settings;
   const code = myCode();
-  const [n, setN] = useState(st.inviteCount || 0);
-  const [state, setStateX] = useState('loading');
+  const n = friendCount(s);
   const [typed, setTyped] = useState('');
-  useEffect(() => {
-    refreshInvites().then((c) => { setN(c); setStateX('ok'); }).catch(() => setStateX('offline'));
-  }, []);
   const r = st.rewards || {};
   const next = TIERS.find((t) => !r[t.id] && n < t.n);
   const share = async () => {
@@ -33,36 +51,47 @@ function Invite() {
     try { await redeemInvite(typed); haptic('success'); toast('💛 Welcome! The Friendship glow is yours', 'ok'); setTyped(''); }
     catch (e) { toast(e.message, 'warn'); }
   };
+  const thanks = async () => { try { haptic('light'); await shareThanksToken(); } catch (e) { toast(e.message, 'warn'); } };
   const useGlow = (id) => { updateSettings({ glow: id }); haptic('medium'); toast(`${GLOWS[id].name} glow on ✨`, 'ok'); };
-  const proLeft = st.proUntil && st.proUntil > Date.now() ? Math.ceil((st.proUntil - Date.now()) / 864e5) : 0;
+  const glowsFor = (t) => (t.id === 'five' ? ['golden'] : t.id === 'friendship' ? ['friendship'] : []);
   return (
     <div class="form invite">
+      {st.invitedBy && !st.thanksSent && (
+        <div class="invite-thanks glass pop-in">
+          <b>💛 Send your thank-you token</b>
+          <p class="small muted">It's how the friend who invited you ({st.invitedBy.slice(0, 3)} {st.invitedBy.slice(3)}) gets their reward. It's a small file – send it to them on WhatsApp or anywhere, and they tap to open it.</p>
+          <Btn class="full" onClick={thanks}>Send thank-you token</Btn>
+        </div>
+      )}
+
       <div class="invite-hero glass">
         <div class="invite-glow" style={{ background: glowBg(GLOWS.friendship) }} />
         <div class="muted small">Your invite code</div>
         <div class="invite-code">{code.slice(0, 3)} {code.slice(3)}</div>
-        <p class="small">Friends who join with your code get the <b>Friendship glow</b>. You unlock rewards as they join.</p>
+        <p class="small">Friends who join with your code get the <b>Friendship glow</b>. Their phone then makes a thank-you token for you – open it and they count.</p>
         <Btn class="full" onClick={share}>💛 Share my invite</Btn>
       </div>
 
-      <SectionTitle>{state === 'offline' ? 'Friends joined (offline – will update)' : `${n} friend${n === 1 ? '' : 's'} joined`}</SectionTitle>
+      <SectionTitle>{n} friend{n === 1 ? '' : 's'} counted</SectionTitle>
       <div class="invite-ladder">
         {TIERS.map((t) => {
-          const got = !!r[t.id] || n >= t.n;
+          const got = !!r[t.id];
           return (
             <div key={t.id} class={`invite-tier glass ${got ? 'got' : ''}`}>
               <span class="tier-ico">{got ? t.ico : '🔒'}</span>
               <div class="grow">
                 <b>{t.title}</b>
-                <div class="muted small">{got ? (t.id === 'month' && proLeft ? `${proLeft} day${proLeft === 1 ? '' : 's'} of Pro left` : t.sub) : `${t.n} friend${t.n === 1 ? '' : 's'} · ${t.sub}`}</div>
+                <div class="muted small">{got ? t.sub : `${t.n} friend${t.n === 1 ? '' : 's'} · ${t.sub}`}</div>
               </div>
-              {got && GLOWS[t.id] && <button type="button" class={`foot-pill ${st.glow === t.id ? 'on' : ''}`} onClick={() => useGlow(t.id)}>{st.glow === t.id ? 'On' : 'Use'}</button>}
+              {got && glowsFor(t).map((id) => <button type="button" key={id} class={`foot-pill ${st.glow === id ? 'on' : ''}`} onClick={() => useGlow(id)}>{st.glow === id ? 'On' : 'Use'}</button>)}
             </div>
           );
         })}
       </div>
       {next && <div class="invite-bar"><span style={{ width: `${Math.min(100, (n / next.n) * 100)}%` }} /></div>}
-      {next && <p class="muted small center">{next.n - n} more to unlock {next.title.toLowerCase()}</p>}
+      {next && <p class="muted small center">{next.n - n} more to unlock: {next.title}</p>}
+      <Btn kind="secondary" class="full" onClick={pickToken}>📥 Open a thank-you token</Btn>
+      <p class="muted small center">Each phone counts once, and only from the real app on a real phone – so rewards can't be faked.</p>
 
       {!st.invitedBy ? (
         <Card>
@@ -72,7 +101,9 @@ function Invite() {
             <Btn onClick={redeem} disabled={typed.length !== 6}>Join</Btn>
           </div>
         </Card>
-      ) : <p class="muted small center">You joined with {st.invitedBy.slice(0, 3)} {st.invitedBy.slice(3)}'s invite 💛</p>}
+      ) : (
+        <p class="muted small center">You joined with {st.invitedBy.slice(0, 3)} {st.invitedBy.slice(3)}'s invite 💛{st.thanksSent && isNative ? <> · <button type="button" class="link small" onClick={thanks}>send the token again</button></> : ''}</p>
+      )}
     </div>
   );
 }

@@ -1804,3 +1804,4 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .update-pill-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
 .update-wrap:has(.update-pill) { justify-content: flex-end; top: calc(var(--safe-top) + 8px); }
 .update-pill { font-size: 12.5px; }
+.invite-thanks { padding: 14px; border-radius: 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
