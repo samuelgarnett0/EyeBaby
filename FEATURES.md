@@ -118,7 +118,7 @@ These tags show the *current* split, which is what's up for discussion.
 |---|---|
 | **Play**: tummy time, outdoor, messy, music and more; WHO-based daily goal; ideas by age; who they played with | PRO |
 | **Books**: personal library with covers (now searched online with real covers), favourites, read counts, reading log, story streak | PRO |
-| **Stories with EveryCoo**: seven built-in picture books starring Coo the dove, interactive for toddlers (hide and seek, animal sounds, counting), full-screen reader. "Goodnight, Coo" is free and has its own Stories tile; the rest are Pro | FREE taster (1 story); PRO for all |
+| **Stories with EveryCoo**: seven built-in picture books starring Coo the dove, interactive for toddlers (hide and seek, animal sounds, counting), full-screen reader. "Goodnight, Coo" is a fully illustrated rhyming book (painted pages with the cover as its tile) and is free; the rest are Pro | FREE taster (1 story); PRO for all |
 | Your own books: import Canva PDFs, PNGs or ZIPs | PRO (inside Books) |
 | Parent narration: record each page, auto page-turn playback | PRO (inside Books) |
 | **Screen time**: TV timer, daily goal (WHO: none under 2, up to 1 h for ages 2–4, or your own), over-limit nudges, alternatives, tips | PRO |

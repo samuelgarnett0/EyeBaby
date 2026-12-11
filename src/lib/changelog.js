@@ -1,9 +1,15 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.37.0-alpha';
+export const VERSION = '0.37.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.37.1', date: '2026-12-11', title: 'A new Goodnight, Coo', was: null,
+    items: [
+      'Goodnight, Coo is now a fully painted picture book: Little Coo says goodnight to a lamb, an owl and a frog, then snuggles down in the nest. Still free for everyone.',
+    ],
+  },
   {
     v: '0.37.0', date: '2026-12-11', title: 'Sleep predictions for everyone', was: null,
     items: [

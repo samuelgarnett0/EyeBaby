@@ -18,16 +18,18 @@ const solid = (c) => `radial-gradient(circle at 50% 45%, ${c} 0%, #111 75%)`;
 
 export const STORIES = [
   {
-    id: 'goodnight-coo', title: 'Goodnight, Coo', cover: '🌙', tint: ['#c9b6ff', '#ffb38a'],
-    ages: [0, 36], blurb: 'A gentle bedtime story. Coo says goodnight to everything she loves.',
+    // Illustrated book: each page is a full painting with the words drawn in, so there's no caption under it.
+    id: 'goodnight-coo', title: 'Goodnight, Coo', cover: '🌙', coverImg: './stories/goodnight-coo/cover.webp', art: true, ratio: 3 / 4,
+    tint: ['#2b3a63', '#e9b98a'], ages: [0, 36],
+    blurb: 'A gentle bedtime rhyme. Little Coo says goodnight to a lamb, an owl and a frog, then snuggles down to sleep.',
     pages: [
-      { bg: DUSK, items: [['🕊️', 50, 45, 24, 'float'], ['🌇', 80, 80, 16]], text: 'The sky is turning pink. Coo the little dove is getting sleepy.' },
-      { bg: DUSK, items: [['☀️', 50, 62, 30, 'sink'], ['🕊️', 18, 30, 12, 'float']], text: 'Goodnight, sun. Thank you for the warm, bright day.' },
-      { bg: SKY, items: [['🌷', 25, 72, 16], ['🌸', 50, 76, 16], ['🌷', 75, 72, 16], ['🦋', 62, 35, 10, 'float']], text: 'Goodnight, flowers. Fold your petals up tight.' },
-      { bg: NIGHT_GRASS, items: [['🐑', 22, 74, 15], ['🐑', 50, 78, 15], ['🐑', 78, 74, 15], ['🌙', 80, 20, 12]], text: 'Goodnight, sheep in the meadow. One, two, three.' },
-      { bg: NIGHT, items: [['🌙', 50, 42, 26, 'float'], ['✨', 20, 25, 8, 'twinkle'], ['⭐', 80, 22, 8, 'twinkle'], ['✨', 30, 70, 7, 'twinkle'], ['⭐', 72, 68, 7, 'twinkle']], text: 'Goodnight, moon. Hello, twinkly stars.' },
-      { bg: NIGHT, items: [['🪺', 50, 66, 30], ['🕊️', 50, 50, 18, 'breathe'], ['💤', 70, 30, 10, 'float']], text: 'Coo snuggles down into her soft, warm nest.' },
-      { bg: NIGHT, items: [['🧸', 50, 55, 28, 'breathe'], ['💤', 72, 28, 10, 'float'], ['⭐', 22, 25, 7, 'twinkle']], text: 'And now it\'s your turn to snuggle. Goodnight, little one. Sleep tight.' },
+      { src: './stories/goodnight-coo/0.webp', bg: '#1f2b4d', text: 'Goodnight, Coo' },
+      { src: './stories/goodnight-coo/1.webp', bg: '#e9a873', text: 'The golden sun is sinking low, the sky turns soft and deep. Little Coo yawns a tiny yawn. It\'s nearly time for sleep.' },
+      { src: './stories/goodnight-coo/2.webp', bg: '#c9a0a8', text: 'Down in the meadow, soft and green, a woolly lamb lies down. "Baa, baa," whispers Little Coo, "Goodnight, my sleepy friend."' },
+      { src: './stories/goodnight-coo/3.webp', bg: '#3c4f76', text: 'Up in the oak tree, tall and wide, a spotted owl blinks twice. "Too-whit, too-whoo," says Little Coo, "Goodnight, my feathered friend."' },
+      { src: './stories/goodnight-coo/4.webp', bg: '#7a6d9c', text: 'Beside the pond where rushes sway, a tiny frog hops in. "Ribbit, ribbit," hums Little Coo, "Goodnight, my splashy friend."' },
+      { src: './stories/goodnight-coo/5.webp', bg: '#c98d7c', text: 'Back in the nest of twigs and moss, Coo tucks each wing in tight. One gentle stroke from head to tail. "Coo, coo… goodnight, goodnight."' },
+      { src: './stories/goodnight-coo/6.webp', bg: '#2a3560', text: 'Moonlight glows on sleepy eyes, the stars shine soft and bright. Shhh… Little Coo is fast asleep. Goodnight, sweet world, goodnight.' },
     ],
   },
   {

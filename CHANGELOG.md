@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.37.1-alpha · A new Goodnight, Coo
+_2026-12-11_
+
+- Goodnight, Coo is now a fully painted picture book: Little Coo says goodnight to a lamb, an owl and a frog, then snuggles down in the nest. Still free for everyone.
+
 ## 0.37.0-alpha · Sleep predictions for everyone
 _2026-12-11_
 

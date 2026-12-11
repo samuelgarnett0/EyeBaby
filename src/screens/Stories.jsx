@@ -25,6 +25,13 @@ function Cover({ story, big }) {
       </span>
     );
   }
+  if (story.coverImg) {
+    return (
+      <span class={`story-cover custom ${big ? 'big' : ''}`}>
+        <img src={story.coverImg} alt="" draggable={false} />
+      </span>
+    );
+  }
   return (
     <span class={`story-cover ${big ? 'big' : ''}`} style={{ background: `linear-gradient(135deg, ${story.tint[0]}, ${story.tint[1]})` }}>
       <span class="sc-emoji">{story.cover}</span>
@@ -348,10 +355,11 @@ function CountPage({ page, onDone }) {
 }
 
 function PicturePage({ page, ratio }) {
-  const url = useMediaUrl(page.img);
+  const stored = useMediaUrl(page.src ? null : page.img);
+  const url = page.src || stored;
   return (
     <div class="story-scene picture" style={{ '--ratio': ratio }}>
-      {url ? <img src={url} alt="" draggable={false} /> : url === false ? <span class="muted">This page isn't on this phone</span> : null}
+      {url ? <img src={url} alt={page.text || ''} draggable={false} /> : url === false ? <span class="muted">This page isn't on this phone</span> : null}
     </div>
   );
 }
@@ -380,6 +388,8 @@ function Reader({ story, opts }) {
   const markDone = () => setDone((x) => ({ ...x, [i]: true }));
 
   useEffect(() => onBack(closeReader), []);
+  // painted books: fetch every page up front so turning is instant
+  useEffect(() => { if (story.art) pages.forEach((pg) => { if (pg.src) new Image().src = pg.src; }); }, []);
 
   // finishing a book goes in the reading log
   useEffect(() => {
@@ -469,11 +479,11 @@ function Reader({ story, opts }) {
   };
 
   const others = storiesFor(ageMonths(getState().baby.birth)).filter((x) => x.id !== story.id).slice(0, 2);
-  const bg = page?.bg || (story.custom ? '#141018' : 'linear-gradient(180deg, #fff3e6, #ffe0ec)');
+  const bg = page?.bg || (story.custom || story.art ? '#141018' : 'linear-gradient(180deg, #fff3e6, #ffe0ec)');
   const recorded = nar?.pages?.[i];
 
   return (
-    <div class={`sr-full ${story.custom ? 'custom' : ''}`}>
+    <div class={`sr-full ${story.custom ? 'custom' : ''} ${story.art ? 'art' : ''}`}>
       <div class="sr-bg" style={{ background: bg }} />
       <div class="sr-top">
         <button type="button" class="sr-btn" onClick={closeReader} aria-label="Close">✕</button>
@@ -505,7 +515,7 @@ function Reader({ story, opts }) {
               </div>
             )}
           </div>
-        ) : story.custom ? <PicturePage key={i} page={page} ratio={story.ratio || 4 / 3} />
+        ) : story.custom || story.art ? <PicturePage key={i} page={page} ratio={story.ratio || 4 / 3} />
           : page.kind === 'find' ? <FindPage key={i} page={page} onDone={markDone} />
             : page.kind === 'sounds' ? <SoundsPage key={i} page={page} onDone={markDone} />
               : page.kind === 'count' ? <CountPage key={i} page={page} onDone={markDone} />
