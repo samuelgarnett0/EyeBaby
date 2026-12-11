@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.37.1-alpha';
+export const VERSION = '0.38.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.38.0', date: '2026-12-11', title: 'Raised and smooth', was: null,
+    items: [
+      'Raised cards and Smooth animations are the new look for everyone.',
+      'The other card styles (Liquid glass, Frosted glass, Soft, Solid) and animation styles (Bouncy, Calm) come with Pro. Pro users keep the style they picked.',
+    ],
+  },
   {
     v: '0.37.1', date: '2026-12-11', title: 'A new Goodnight, Coo', was: null,
     items: [

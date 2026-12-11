@@ -2,6 +2,12 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.38.0-alpha · Raised and smooth
+_2026-12-11_
+
+- Raised cards and Smooth animations are the new look for everyone.
+- The other card styles (Liquid glass, Frosted glass, Soft, Solid) and animation styles (Bouncy, Calm) come with Pro. Pro users keep the style they picked.
+
 ## 0.37.1-alpha · A new Goodnight, Coo
 _2026-12-11_
 

@@ -45,7 +45,7 @@ export function applyTheme(settings) {
   const theme = resolveTheme(settings.theme);
   root.dataset.theme = theme;
   root.dataset.glass = settings.glass;
-  root.dataset.cards = settings.cards || 'liquid';
+  root.dataset.cards = settings.cards || 'raised';
   root.dataset.bganim = settings.bgAnim === false ? 'off' : 'on';
   setTilt(settings.bgTilt !== false);
   const st = root.style;

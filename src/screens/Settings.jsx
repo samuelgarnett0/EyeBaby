@@ -19,7 +19,7 @@ import { openExport, BackupPanel } from './Export.jsx';
 export const openBackup = () => openSheet(() => <BackupPanel />, { title: 'Backup & restore' });
 import { openDockEditor, Row, dockIds } from './More.jsx';
 import { navigate } from '../lib/nav.js';
-import { ProRow, proGate, openPro } from '../ui/pro.jsx';
+import { ProRow, proGate, openPro, ProPill } from '../ui/pro.jsx';
 import { Logo } from '../ui/Logo.jsx';
 import { SUPPORT_EMAIL, feedbackLink } from '../lib/feedback.js';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
@@ -33,10 +33,10 @@ import { updatesSupported } from '../lib/updater.js';
 import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 
 const CARD_STYLES = [
+  { value: 'raised', label: 'Raised' },
   { value: 'liquid', label: 'Liquid glass' },
   { value: 'frosted', label: 'Frosted glass' },
   { value: 'soft', label: 'Soft' },
-  { value: 'raised', label: 'Raised' },
   { value: 'solid', label: 'Solid' },
 ];
 
@@ -215,6 +215,7 @@ function LookSettings() {
   const st = useStore((s) => s.settings);
   const pro = useIsPro();
   const set = updateSettings;
+  const cards = pro ? st.cards || 'raised' : 'raised';
   return (
     <div class="form">
       <Card>
@@ -229,15 +230,19 @@ function LookSettings() {
       <Card>
         <Field label="Card style">
           <div class="card-styles">
-            {CARD_STYLES.map((c) => (
-              <button key={c.value} type="button" class={`glass cs ${(st.cards || 'liquid') === c.value ? 'on' : ''}`} data-cards={c.value} onClick={() => { haptic('light'); set({ cards: c.value }); }}>
-                <span class="cs-bar" /><span class="cs-bar short" /><b>{c.label}</b>
-              </button>
-            ))}
+            {CARD_STYLES.map((c) => {
+              const lock = !pro && c.value !== 'raised';
+              return (
+                <button key={c.value} type="button" class={`glass cs ${cards === c.value ? 'on' : ''} ${lock ? 'locked' : ''}`} data-cards={c.value} onClick={() => { haptic('light'); if (lock) openPro('Card styles'); else set({ cards: c.value }); }}>
+                  {lock && <ProPill class="corner" />}
+                  <span class="cs-bar" /><span class="cs-bar short" /><b>{c.label}</b>
+                </button>
+              );
+            })}
           </div>
         </Field>
-        {['liquid', 'frosted'].includes(st.cards || 'liquid') && <Field label="Blur" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Full' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>}
-        <Field label="Animations"><Segmented options={[{ value: 'bouncy', label: 'Bouncy' }, { value: 'smooth', label: 'Smooth' }, { value: 'calm', label: 'Calm' }]} value={st.motion} onChange={(v) => set({ motion: v })} /></Field>
+        {['liquid', 'frosted'].includes(cards) && <Field label="Blur" hint="Lite uses less blur – smoother on older phones."><Segmented options={[{ value: 'high', label: 'Full' }, { value: 'lite', label: 'Lite' }]} value={st.glass} onChange={(v) => set({ glass: v })} /></Field>}
+        <Field label="Animations" hint={pro ? null : 'Bouncy and Calm come with Pro'}><Segmented options={[{ value: 'smooth', label: 'Smooth' }, { value: 'bouncy', label: pro ? 'Bouncy' : <>Bouncy <ProPill /></> }, { value: 'calm', label: pro ? 'Calm' : <>Calm <ProPill /></> }]} value={pro ? st.motion || 'smooth' : 'smooth'} onChange={(v) => (pro || v === 'smooth' ? set({ motion: v }) : openPro('Animation styles'))} /></Field>
         <Field label="Two-column scrolling" hint="On tablets and unfolded phones. Each side: swipe one column and only that side moves. Classic: the whole page scrolls together.">
           <Segmented options={[{ value: 'split', label: 'Each side' }, { value: 'classic', label: 'Classic' }]} value={st.colScroll === 'classic' ? 'classic' : 'split'} onChange={(v) => set({ colScroll: v })} />
         </Field>

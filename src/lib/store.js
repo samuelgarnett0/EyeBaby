@@ -86,7 +86,7 @@ export const defaultState = () => ({
   settings: {
     units: 'ml', temp: 'C', clock: '24', theme: 'system', glow: 'coo',
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
-    haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
+    haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'smooth', cards: 'raised',
     parentName: '', wellbeing: true, bgAnim: true, bgTilt: true, dock: ['feed', 'sleep', 'health'],
     bottleLifeMin: 120, bottleFridgeH: 24, pumpTo: 'fridge', lastFormula: null,
     features: { tv: false, play: false, books: false, baths: false, occasions: false }, tvGoalMin: null,
@@ -158,6 +158,8 @@ function normalise(parsed) {
   // Before v1.4 the theme defaulted to dark: move everyone to "System" unless they picked one since.
   if (!st.settings.themeChosen) st.settings.theme = 'system';
   // v0.36: Coo (the logo's colours) replaces Aurora as the default glow
+  // Raised cards and Smooth animations became the defaults (the other styles are Pro)
+  if (!st.settings.lookDefaults2) { if (!st.settings.cards) st.settings.cards = 'raised'; if (st.settings.motion === 'bouncy') st.settings.motion = 'smooth'; st.settings.lookDefaults2 = true; }
   if (!st.settings.cooGlow) { if (st.settings.glow === 'aurora') st.settings.glow = 'coo'; st.settings.cooGlow = true; }
   // v1.5: home buttons are per child – give older profiles a copy of the shared set.
   Object.values(st.profiles).forEach((p) => { if (!Array.isArray(p.quick)) p.quick = p.baby?.birth ? quickDefaultFor(p.baby.birth) : st.quick.slice(); });

@@ -21,7 +21,7 @@ export const FREE_SOUNDS = ['white', 'shush'];
 /** What Pro adds, shown in the upgrade sheet. */
 export const PRO_LIST = [
   ['👨‍👩‍👧', 'More than one child', 'Switch between children, share medicines between siblings'],
-  ['🎨', 'Make it yours', 'As many Quick log buttons as you like (Temp, Milestone, Sleep sounds…), add any card to Today, and move, resize, hide or delete cards on every page, pick the bottom bar, colours and moving background'],
+  ['🎨', 'Make it yours', 'As many Quick log buttons as you like (Temp, Milestone, Sleep sounds…), add any card to Today, and move, resize, hide or delete cards on every page, pick the bottom bar, colours, card and animation styles and moving background'],
   ['📈', 'Insights', 'Trends, patterns, the week view and centile charts'],
   ['📄', 'PDF reports', 'Health summaries for the GP or health visitor, carer handovers, full records'],
   ['📱', 'The big widget', '8 buttons plus the latest feed, nappy and sleep, your own buttons and styles (the small widget is free)'],
@@ -30,4 +30,6 @@ export const PRO_LIST = [
 ];
 
 /** The look actually applied: free users get the default; Pro users get their choice, or this child's own glow. */
-export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: earned(s).includes(st.glow) ? st.glow : 'coo', glowIntensity: 1, bgAnim: false, bgTilt: false });
+export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: earned(s).includes(st.glow) ? st.glow : 'coo', glowIntensity: 1, bgAnim: false, bgTilt: false, cards: 'raised' });
+/** Animation style: Smooth for everyone, the others with Pro. */
+export const motionFor = (st, s = getState()) => (isPro(s) ? st.motion || 'smooth' : 'smooth');

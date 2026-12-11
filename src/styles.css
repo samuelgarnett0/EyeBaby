@@ -2173,3 +2173,7 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .qp-locked { filter: grayscale(.7); }
 .qp-pro { position: absolute; top: 5px; right: 6px; }
 .qa-pick-hint { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: var(--glass-strong-bg, var(--chip-bg)); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+/* Pro-only looks: card styles and animation styles */
+.cs { position: relative; }
+.cs.locked > :not(.pro-pill) { opacity: .6; }
+.segmented button .pro-pill { margin-left: 4px; font-size: 8px; padding: 2px 4px; vertical-align: middle; }
