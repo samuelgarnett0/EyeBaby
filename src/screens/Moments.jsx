@@ -9,6 +9,7 @@ import { Card, Btn, Field, Chips, openSheet, toast, confirmDelete } from '../ui/
 import { Icon } from '../ui/icons.jsx';
 import { saveMedia, deleteMedia, useMediaUrl } from '../lib/media.js';
 import { onBack } from '../lib/nav.js';
+import { WherePill } from './Places.jsx';
 
 const sortMoments = (list) => list.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.added || 0) - (a.added || 0));
 const ageAt = (birth, date) => (birth && date ? fmtAge(birth, new Date(`${date}T12:00:00`).getTime()) : '');
@@ -32,12 +33,28 @@ function Media({ m, play, sound, controls, fit = 'cover', vref }) {
     : <img class={`mo-media ${fit}`} src={url} alt={m.title || ''} draggable={false} />;
 }
 
-function Pill({ m, birth }) {
-  if (!m.title && !m.date) return null;
+const CAT_ICON = { motor: '🧸', social: '😊', words: '🗣️', feeding: '🥄', teeth: '🦷', firsts: '⭐', lang: '🤟' };
+
+/** The words for a moment. A photo added to a milestone reads that milestone live – its title, where, date
+ *  and story – so editing the milestone changes the photo's words too. */
+export function momentText(m, milestones = []) {
+  const ms = m.milestoneId && milestones.find((x) => x.id === m.milestoneId);
+  if (ms) return { title: ms.title, icon: CAT_ICON[ms.cat] || '⭐', where: ms.where, date: ms.date || m.date, note: ms.note && ms.note.trim() !== ms.title ? ms.note : (m.title && m.title !== ms.title ? m.title : '') };
+  // older moments kept everything in one line: a long one is shown as the story, with no header
+  const long = !m.note && (m.title || '').length > 60;
+  return { title: long ? '' : m.title, note: m.note || (long ? m.title : ''), date: m.date };
+}
+
+/** Caption: under the picture on the Look back card, over it in the full-screen viewer. Long words scroll. */
+function Pill({ m, birth, brief }) {
+  const milestones = useStore((s) => s.milestones);
+  const t = momentText(m, milestones);
+  if (!t.title && !t.date && !t.note) return null;
   return (
     <div class="mo-pill">
-      {m.title && <b>{m.title}</b>}
-      <small>{fmtDate(m.date)}{ageAt(birth, m.date) ? ` · ${ageAt(birth, m.date)}` : ''}</small>
+      {t.title && <b>{t.icon ? `${t.icon} ` : ''}{t.title}</b>}
+      <small class="mo-meta"><WherePill where={t.where} small />{fmtDate(t.date)}{ageAt(birth, t.date) ? ` · ${ageAt(birth, t.date)}` : ''}</small>
+      {t.note && !brief && <p class="mo-note">{t.note}</p>}
     </div>
   );
 }
@@ -80,11 +97,11 @@ export function LookBackCard() {
   if (!list.length) {
     return (
       <Card class="lookback empty">
-        <div class="lb-head"><b>Look back</b><span class="muted small">Key moments</span></div>
+        <div class="lb-head"><b>Look back</b><span class="muted small">Key moments & milestone photos</span></div>
         <button type="button" class="lb-empty" onClick={() => openMoment()}>
           <span class="lb-empty-ico">📸</span>
           <b>Add your first key moment</b>
-          <small class="muted">A photo or short video, with a few words to remember it by</small>
+          <small class="muted">A photo or short video, with a few words to remember it by. Photos added to milestones show up here too.</small>
         </button>
       </Card>
     );
@@ -98,17 +115,19 @@ export function LookBackCard() {
       </div>
       <div class="lb-track" ref={track} onScroll={onScroll}>
         {list.map((m, i) => (
-          <div key={m.id} class="lb-slide no-board-hold" onPointerDown={down(m, i)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { clearTimeout(press.current?.timer); press.current = null; setPeek(null); }} onContextMenu={(e) => e.preventDefault()}>
-            <Media m={m} play={Math.abs(i - idx) === 0 && !peek} />
-            {m.type === 'video' && <span class="lb-vid">▶ hold for sound</span>}
-            <Pill m={m} birth={birth} />
+          <div key={m.id} class="lb-slide no-board-hold">
+            <div class="lb-pic" onPointerDown={down(m, i)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { clearTimeout(press.current?.timer); press.current = null; setPeek(null); }} onContextMenu={(e) => e.preventDefault()}>
+              <Media m={m} play={Math.abs(i - idx) === 0 && !peek} />
+              {m.type === 'video' && <span class="lb-vid">▶ hold for sound</span>}
+            </div>
+            <div class="lb-cap"><Pill m={m} birth={birth} /></div>
           </div>
         ))}
       </div>
       {list.length > 1 && <div class="lb-dots">{list.slice(0, 12).map((m, i) => <i key={m.id} class={i === idx ? 'on' : ''} />)}</div>}
       {peek && createPortal(
         <div class="mo-peek" onPointerUp={() => setPeek(null)}>
-          <div class="mo-peek-card"><Media m={peek} play sound fit="contain" /><Pill m={peek} birth={birth} /></div>
+          <div class="mo-peek-card"><Media m={peek} play sound fit="contain" /><Pill m={peek} birth={birth} brief /></div>
         </div>, document.body,
       )}
     </Card>
@@ -193,7 +212,11 @@ export async function addMomentFromFile(file, fields) {
 
 function MomentForm({ initial, preset, close }) {
   const milestones = useStore((s) => s.milestones.filter((x) => x.cat !== 'vocab'));
-  const [m, setM] = useState(() => initial || { date: todayIso(), title: '', milestoneId: null, ...preset });
+  const [m, setM] = useState(() => {
+    if (!initial) return { date: todayIso(), title: '', note: '', milestoneId: null, ...preset };
+    // older moments kept everything in one line: move a long one into the story
+    return !initial.note && (initial.title || '').length > 50 ? { ...initial, title: '', note: initial.title } : initial;
+  });
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -224,9 +247,16 @@ function MomentForm({ initial, preset, close }) {
           : initial ? <Media m={initial} play fit="cover" /> : <span class="muted">📸</span>}
       </div>
       <PickMedia onPick={pick} label={initial || file ? 'Choose a different one' : 'Choose a photo or video'} />
-      <Field label="What's the moment?" hint="Shown over the picture on the Look back card">
-        <textarea class="input" rows="2" value={m.title} placeholder="e.g. First time on the beach – she wouldn't stop laughing" onInput={(e) => set({ title: e.currentTarget.value })} />
+      {m.milestoneId && milestones.some((x) => x.id === m.milestoneId) ? (
+        <p class="muted small">📝 The header, place and story come from the milestone, so edit them there.</p>
+      ) : <>
+      <Field label="Header" hint="A few words – shown in bold under the picture">
+        <input class="input" maxLength={50} value={m.title} placeholder="e.g. First time on the beach" onInput={(e) => set({ title: e.currentTarget.value })} />
       </Field>
+      <Field label="The story" hint="As much as you like – it scrolls under the header">
+        <textarea class="input" rows="3" value={m.note || ''} placeholder="e.g. She wouldn't stop laughing at the waves…" onInput={(e) => set({ note: e.currentTarget.value })} />
+      </Field>
+      </>}
       <Field label="Date"><input class="input" type="date" value={m.date} max={todayIso()} onInput={(e) => set({ date: e.currentTarget.value })} /></Field>
       {milestones.length > 0 && (
         <Field label="Goes with a milestone?">

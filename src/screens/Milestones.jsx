@@ -7,6 +7,7 @@ import { haptic } from '../lib/native.js';
 import { Card, Segmented, SectionTitle, Empty, Btn, Field, Chips, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { LookBackCard, MomentThumb, PickMedia, addMomentFromFile } from './Moments.jsx';
+import { WherePill, placeOptions, placeInfo } from './Places.jsx';
 
 export const CATEGORIES = [
   { id: 'motor', label: 'Movement', icon: '🧸', color: '#86efac' },
@@ -63,6 +64,22 @@ function PickOrType({ options, value, onChange, placeholder }) {
   );
 }
 
+/** Place chips, each with its colour, plus "Other…" to type one. Tap the chosen one again to clear it. */
+function WherePick({ options, value, onChange }) {
+  const [typing, setTyping] = useState(() => !!value && !options.includes(value));
+  return (
+    <>
+      <div class="chips">
+        {options.slice(0, 12).map((o) => { const p = placeInfo(o); const on = value === o && !typing; return (
+          <button key={o} type="button" class={`chip where-chip ${on ? 'on' : ''}`} style={{ '--pill': p.colour }} onClick={() => { haptic('light'); setTyping(false); onChange(on ? '' : o); }}>{p.icon} {o}</button>
+        ); })}
+        <button type="button" class={`chip ${typing ? 'on' : ''}`} onClick={() => { setTyping(true); onChange(''); }}>📍 Other…</button>
+      </div>
+      {typing && <input class="input" value={value} placeholder="e.g. Swimming class, Auntie's house" onInput={(e) => onChange(e.currentTarget.value)} />}
+    </>
+  );
+}
+
 function celebrate() {
   haptic('success');
   const host = document.createElement('div');
@@ -85,11 +102,12 @@ function MilestoneForm({ initial, preset, close }) {
   const [m, setM] = useState(() => initial || { id: uid(), cat: preset?.cat || 'motor', title: preset?.title || '', date: todayIso(), note: '', word: '' });
   const [file, setFile] = useState(null);
   const hasMoment = useStore((s) => (s.moments || []).some((x) => x.milestoneId === m.id));
+  const allMs = useStore((s) => s.milestones);
   const set = (p) => setM((x) => ({ ...x, ...p }));
   const save = () => {
     if (!m.title.trim()) { toast('What happened?', 'warn'); return; }
     upsert('milestones', m, null);
-    if (file) addMomentFromFile(file, { title: m.note?.trim() || m.title, date: m.date, milestoneId: m.id }).catch(() => toast('Could not save that photo', 'warn'));
+    if (file) addMomentFromFile(file, { title: m.title, date: m.date, milestoneId: m.id }).catch(() => toast('Could not save that photo', 'warn'));
     if (!initial) celebrate();
     toast(initial ? 'Saved' : 'Milestone saved 🎉'); close();
   };
@@ -104,9 +122,10 @@ function MilestoneForm({ initial, preset, close }) {
         <Field label="What did they say?"><input class="input" value={m.word || ''} onInput={(e) => set({ word: e.currentTarget.value })} placeholder='e.g. "Dada"' /></Field>
       )}
       <Field label="Date"><input class="input" type="date" value={m.date} onInput={(e) => set({ date: e.currentTarget.value })} /></Field>
+      <Field label="Where?"><WherePick options={placeOptions(allMs)} value={m.where || ''} onChange={(v) => set({ where: v })} /></Field>
       <Field label="The story"><textarea class="input" rows="3" value={m.note} onInput={(e) => set({ note: e.currentTarget.value })} placeholder="Where were you? Who saw it?" /></Field>
       {!hasMoment && (file
-        ? <p class="small">📎 {file.type.startsWith('video') ? 'Video' : 'Photo'} added. It goes on the Look back card when you save.</p>
+        ? <p class="small">📎 {file.type.startsWith('video') ? 'Video' : 'Photo'} added. It goes on the Look back card with this milestone's words when you save.</p>
         : <PickMedia onPick={setFile} label="Add a photo or video" />)}
       <div class="row gap sticky-actions">
         {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this milestone?', () => { remove('milestones', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
@@ -181,7 +200,7 @@ function Timeline({ items, birth }) {
             <span class="tl-card glass">
               <MomentThumb milestoneId={m.id} />
               <span class="tl-title">{m.title}{m.word ? <span class="word-bubble">“{m.word}”</span> : null}</span>
-              <span class="muted small">{fmtDate(m.date)}{birth && m.date ? ` · at ${fmtAge(birth, new Date(m.date + 'T12:00:00').getTime())}` : ''}</span>
+              <span class="muted small tl-meta"><WherePill where={m.where} small />{fmtDate(m.date)}{birth && m.date ? ` · at ${fmtAge(birth, new Date(m.date + 'T12:00:00').getTime())}` : ''}</span>
               {m.note && <span class="tl-note">{m.note}</span>}
             </span>
           </button>

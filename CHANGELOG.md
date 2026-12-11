@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.34.0-alpha · Where it happened, and a photo overview
+_2026-12-11_
+
+- Milestones have a "Where?" – Home, Nursery, School, Childminder, Grandparents, Out & about, Holiday, or type your own. It shows as a coloured pill on the milestone and under its photo.
+- Look back is now a picture overview of the milestones: a photo added to a milestone shows its name, place, date and story underneath, always up to date with the milestone.
+- The words sit under the picture instead of over it, and long stories scroll.
+- Key moments have a short Header and a separate "The story", so the bold line stays short and nothing gets cut off. Older moments with one long line show it as the story.
+
 ## 0.33.3-alpha · Moving glow back in Pro
 _2026-12-11_
 

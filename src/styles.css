@@ -1553,9 +1553,21 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .lb-head b { font-size: 17px; }
 .lookback.empty .lb-head { justify-content: flex-start; }
 .lb-head .muted { flex: 1; }
-.lb-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 22px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.lb-track { display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 22px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .lb-track::-webkit-scrollbar { display: none; }
-.lb-slide { position: relative; flex: 0 0 100%; aspect-ratio: 4 / 5; max-height: 70vh; scroll-snap-align: center; overflow: hidden; background: #111; touch-action: pan-x pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.lb-slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lb-pic { position: relative; aspect-ratio: 4 / 5; max-height: 58vh; overflow: hidden; border-radius: 22px; background: #111; touch-action: pan-x pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.lb-cap { max-height: 168px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 18px; scrollbar-width: thin; }
+.lb-cap .mo-pill { position: static; color: inherit; background: var(--chip-bg); border-color: var(--glass-border); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 10px 14px 12px; }
+.lb-cap .mo-pill b { -webkit-line-clamp: unset; display: block; }
+.mo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mo-note { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; opacity: .9; }
+.mv-info .mo-pill { max-height: 42vh; overflow-y: auto; overscroll-behavior: contain; }
+.mv-info .mo-pill b { -webkit-line-clamp: unset; display: block; }
+.where-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; color: #fff; background: var(--pill); white-space: nowrap; }
+.where-pill.small { font-size: 10.5px; padding: 1px 8px; }
+.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.where-chip.on { background: color-mix(in srgb, var(--pill) 22%, transparent); border-color: var(--pill); }
 .mo-media { display: block; width: 100%; height: 100%; }
 .mo-media.cover { object-fit: cover; }
 .mo-media.contain { object-fit: contain; }

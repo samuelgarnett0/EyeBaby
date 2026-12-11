@@ -109,6 +109,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Milestones with categories (including Languages & signing) | FREE |
 | Words and signs (Makaton, BSL, baby sign, ASL, ISL, Auslan, Signalong, custom), multiple languages, vocabulary counter | FREE |
 | **Key moments**: photos and videos on milestones, a Look back card with swipe, full screen | FREE |
+| Milestones: "Where?" (home, nursery, school… or your own) as a coloured pill; Look back as a photo overview of milestones with their words under the picture (scrolls when long); key moments with a separate header and story | FREE |
 
 ## 7. Optional categories (switched on per user; all Pro today)
 
