@@ -18,4 +18,4 @@ export function feedbackLink() {
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`EveryCoo feedback (${VERSION})`)}&body=${encodeURIComponent(body)}`;
 }
 
-export const PRIVACY_URL = 'https://samuelgarnett0.github.io/EyeBaby/privacy/';
+export const PRIVACY_URL = 'https://samuelgarnett0.github.io/EveryCoo/privacy/';

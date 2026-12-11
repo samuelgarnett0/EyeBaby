@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { CHANGELOG, VERSION } from '../src/lib/changelog.js';
 
 const tag = process.argv[2] || 'latest-dev';
-const repo = process.env.GITHUB_REPOSITORY || 'samuelgarnett0/EyeBaby';
+const repo = process.env.GITHUB_REPOSITORY || 'samuelgarnett0/EveryCoo';
 const gradle = fs.readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 const versionCode = +gradle.match(/versionCode\s+(\d+)/)[1];
 let size = 0;

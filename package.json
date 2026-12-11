@@ -1,7 +1,7 @@
 {
-  "name": "eyebaby",
+  "name": "everycoo",
   "version": "1.0.0",
-  "description": "everycoo – baby feeding, sleep, meds, health and milestone tracker",
+  "description": "EveryCoo – a calm, private baby tracker: feeds, sleep, nappies, medicines, growth and bedtime stories",
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --mode store --outDir dist-store",
@@ -10,14 +10,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/samuelgarnett0/EyeBaby.git"
+    "url": "git+https://github.com/samuelgarnett0/EveryCoo.git"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/samuelgarnett0/EyeBaby/issues"
+    "url": "https://github.com/samuelgarnett0/EveryCoo/issues"
   },
-  "homepage": "https://github.com/samuelgarnett0/EyeBaby#readme",
+  "homepage": "https://github.com/samuelgarnett0/EveryCoo#readme",
   "dependencies": {
     "@capacitor/android": "^9.1.1",
     "@capacitor/app": "^9.0.2",

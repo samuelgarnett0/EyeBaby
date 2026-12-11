@@ -50,7 +50,7 @@ Every upload needs a higher `versionCode` (`android/app/build.gradle`). Each rel
 - **Testing:** add your Google account under Settings → License testing. Install the app from an internal testing track; billing doesn't work in a sideloaded debug APK.
 
 ## Data safety, privacy policy and Play Console forms
-- Privacy policy: `docs/privacy/index.html`, live at https://samuelgarnett0.github.io/EyeBaby/privacy/ once GitHub Pages is on (Settings → Pages → Deploy from a branch → `main` / `/docs`). It's linked in the app under Settings → Privacy policy.
+- Privacy policy: `docs/privacy/index.html`, live at https://samuelgarnett0.github.io/EveryCoo/privacy/ once GitHub Pages is on (Settings → Pages → Deploy from a branch → `main` / `/docs`). It's linked in the app under Settings → Privacy policy.
 - Every Play Console answer, ready to paste: `docs/PLAY_CONSOLE_ANSWERS.md`.
 - The store app never asks to install other apps: `android/app/src/store/AndroidManifest.xml` removes `REQUEST_INSTALL_PACKAGES`, which only the personal app's self-updater needs.
 - `android.permission.DUMP` in the merged manifest is not a request. It's the lock AndroidX's ProfileInstaller puts on its own receiver.

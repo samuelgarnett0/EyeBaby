@@ -72,7 +72,7 @@ EveryCoo is a personal tracker, not medical advice. If you're worried about your
 | Category | **Parenting** |
 | Tags | Parenting, Health & fitness, Productivity |
 | Contact email | `EveryCoo.app@gmail.com` |
-| Website | `https://samuelgarnett0.github.io/EyeBaby/` |
+| Website | `https://samuelgarnett0.github.io/EveryCoo/` |
 
 ---
 
@@ -80,7 +80,7 @@ EveryCoo is a personal tracker, not medical advice. If you're worried about your
 
 ### Privacy policy
 ```
-https://samuelgarnett0.github.io/EyeBaby/privacy/
+https://samuelgarnett0.github.io/EveryCoo/privacy/
 ```
 
 ### App access

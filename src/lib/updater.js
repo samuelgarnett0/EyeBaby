@@ -5,7 +5,7 @@ import { App as CapApp } from '@capacitor/app';
 import { isNative } from './native.js';
 import { VERSION } from './changelog.js';
 
-export const UPDATE_URL = 'https://github.com/samuelgarnett0/EyeBaby/releases/download/latest-dev/version.json';
+export const UPDATE_URL = 'https://github.com/samuelgarnett0/EveryCoo/releases/download/latest-dev/version.json';
 const Updater = isNative && Capacitor.isPluginAvailable('Updater') ? registerPlugin('Updater') : null;
 export const updatesSupported = () => !!Updater;
 
