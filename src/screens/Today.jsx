@@ -36,6 +36,7 @@ import { SchoolTodayCard, openSchoolBag } from './School.jsx';
 import { VaccineDueCard } from './Vaccines.jsx';
 import { MilkStockBanner, MilkPill } from './MilkStock.jsx';
 import { NappyBanner } from './NappyStatus.jsx';
+import { extraCards, openAddCard } from './HomeExtra.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
@@ -568,7 +569,7 @@ export function TodayScreen() {
   const layout = s.settings.homeLayout || {};
   const [editing, setEditing] = useState(false);
   const pro = useIsPro();
-  const cards = HOME_CARDS.map((c) => ({ ...c, render: RENDER[c.id] }));
+  const cards = [...HOME_CARDS.map((c) => ({ ...c, render: RENDER[c.id] })), ...extraCards(s)];
   const pname = parentName(s);
   const swipe = useChildSwipe();
   return (
@@ -587,6 +588,7 @@ export function TodayScreen() {
       </header>
       <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing} locked={pro ? null : () => openPro('Arranging the Today screen')}
         onChange={(l) => updateSettings({ homeLayout: l })} />
+      <button type="button" class={`add-card-btn ${editing ? 'big' : ''}`} onClick={() => { haptic('light'); openAddCard(HOME_CARDS); }}>＋ Add a card</button>
       {!editing && !s.settings.homeLayout && <p class="muted small center board-hint">Hold any card to move, resize or hide it</p>}
       <CheckInPopup />
     </div>

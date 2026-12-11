@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.33.0-alpha · Any card on Today
+_2026-12-11_
+
+- Put any card from any page on Today, so you can stay on one screen: tap "＋ Add a card" at the bottom of Today (it's big while you're arranging cards). Cards are sorted into Feeding, Sleep, Nappies, Health, Growing, Everyday and Family life, with a search box.
+- They're the real cards, not copies – they update as you log and their buttons work just like on their own page. A small "from Nappies ›" link above each one takes you to its page.
+- The picker also lists Today's own cards, so a hidden one can be brought back with one tap. Tap ✓ to take any card off again.
+- Adding cards is free for everyone. Moving and resizing them is still part of Pro.
+
 ## 0.32.6-alpha · What's next on the sleep card
 _2026-12-11_
 

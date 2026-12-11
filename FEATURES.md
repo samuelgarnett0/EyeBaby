@@ -26,6 +26,7 @@ These tags show the *current* split, which is what's up for discussion.
 | "Optional extras" in Quick log + (Play, Story, Bath, Present, TV, School): adding one switches its category on | PRO (the categories are Pro) |
 | **Cards** on Today: Tummy (energy-bar style fullness), Up next, Today so far, Recent, Sleep, Coming up, medicine alerts, health alerts, made-bottle countdown, TV live timer, bath live timer, sleep sounds mini player, school day card, vaccines due card | FREE |
 | Card board editing: hold to wobble, drag to reorder, hide (eye), S/M/L sizes (large cards show more detail), Reset | PRO |
+| **Any card on Today**: "＋ Add a card" picker sorted by category (Feeding, Sleep, Nappies, Health, Growing, Everyday, Family life) with search; borrowed cards are the live originals with a "from …" link; hidden Today cards can be brought back | FREE |
 | Two-column layout on tablets and unfolded foldables | FREE |
 | Up next: estimates for next feed, nap and medicine from your own last 7 days | FREE |
 | Up next: nap sweet spot, likely bedtime and likely wake time | PRO |

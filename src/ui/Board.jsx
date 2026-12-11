@@ -1,10 +1,11 @@
 // Makes any page's cards movable: hold a card to move it (drag or ▲▼), hide it with 👁.
 // Each child becomes a card. Layouts are saved per board in settings.boards.
-import { toChildArray } from 'preact';
-import { useState } from 'preact/hooks';
+import { toChildArray, createContext } from 'preact';
+import { createPortal } from 'preact/compat';
+import { useState, useContext } from 'preact/hooks';
 import { useStore, getState, updateSettings } from '../lib/store.js';
 import { useIsPro } from '../lib/pro.js';
-import { openPro } from './pro.jsx';
+import { openPro, ProLockCard } from './pro.jsx';
 import { CardBoard } from './CardBoard.jsx';
 
 /** A stable id for each child, so a card keeps its place when others come and go (and across app updates). */
@@ -33,13 +34,28 @@ function labelOf(k, i) {
   return find(p.children)?.slice(0, 40) || `Card ${i + 1}`;
 }
 
+/** Lets a page's cards be shown somewhere else (the Today screen):
+ *  { catalog: Map } – every Board lists its cards into the map and renders nothing;
+ *  { board, card, el } – only that card of that board is rendered, into the element `el`. */
+export const PickCtx = createContext(null);
+
 export function Board({ id, title = 'this page', children }) {
   const layout = useStore((s) => s.settings.boards?.[id]) || {};
   const pro = useIsPro();
   const [editing, setEditing] = useState(false);
+  const pick = useContext(PickCtx);
   const kids = toChildArray(children).filter((k) => k && typeof k === 'object');
   const ids = idsFor(kids);
   const cards = kids.map((k, i) => ({ id: ids[i], label: labelOf(k, i), icon: '▫️', sizes: false, render: () => k }));
+  if (pick) {
+    if (pick.catalog) {
+      pick.catalog.set(id, { title, cards: cards.filter((c, i) => kids[i].type !== ProLockCard && !/^Card \d/.test(c.label) && !String(kids[i].props?.class || '').includes('disclaimer')).map((c) => ({ id: c.id, label: c.label })) });
+      return null;
+    }
+    if (pick.board !== id || !pick.el) return null;
+    const i = ids.indexOf(pick.card);
+    return createPortal(i >= 0 ? kids[i] : <div class="muted small xcard-missing">Nothing to show here right now.</div>, pick.el);
+  }
   return (
     <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing} title={title} columns={false}
       locked={pro ? null : () => openPro(`Arranging ${title}`)}

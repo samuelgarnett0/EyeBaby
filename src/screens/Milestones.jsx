@@ -275,8 +275,8 @@ export function MilestonesScreen() {
       <div class="tab-body" key={tab}>
         {tab === 'timeline' ? (
           <Board id="milestones" title="Milestones">
-            <LookBackCard key="look-back-card" />
-            <Card key="card">
+            <LookBackCard key="look-back-card" label="Look back" />
+            <Card key="card" label="Milestone ideas">
               <div class="cat-scroll">
                 {CATEGORIES.map((c) => (
                   <button type="button" key={c.id} class={`cat-pill ${cat === c.id ? 'on' : ''}`} style={{ '--c': c.color }} onClick={() => { haptic('light'); setCat(c.id); }}>
@@ -295,7 +295,7 @@ export function MilestonesScreen() {
                 ))}
               </div>
             </Card>
-            <Timeline key="timeline" items={milestones} birth={birth} />
+            <Timeline key="timeline" label="Milestone timeline" items={milestones} birth={birth} />
           </Board>
         ) : <Words words={words} birth={birth} />}
       </div>

@@ -224,7 +224,7 @@ export function TvLiveCard() {
   );
 }
 
-function TvPanel() {
+export function TvPanel() {
   const s = useStore();
   const now = useNow(30e3);
   const list = s.tv || [];
@@ -360,7 +360,7 @@ function PlayForm({ initial, close }) {
   );
 }
 
-function PlayPanel() {
+export function PlayPanel() {
   const s = useStore();
   useNow(60e3);
   const list = s.play || [];
@@ -631,7 +631,7 @@ function ReadForm({ initial, close }) {
   );
 }
 
-function BooksPanel() {
+export function BooksPanel() {
   const s = useStore();
   const books = s.books || [];
   const reads = s.reads || [];
@@ -828,7 +828,7 @@ function bathFavourite(list) {
   return good.length ? `✨ ${name} enjoys baths most with ${good.join(' and ')}` : `Average bath mood: ${BATH_MOODS.find((m) => m.v === Math.round(base)).e}`;
 }
 
-function BathPanel() {
+export function BathPanel() {
   const s = useStore();
   const now = useNow(60e3);
   const list = s.baths || [];

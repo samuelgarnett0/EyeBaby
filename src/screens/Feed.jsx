@@ -125,7 +125,7 @@ function DayFeeds({ feeds, onSeeAll }) {
   );
 }
 
-function Overview({ feeds, onSeeAll }) {
+export function Overview({ feeds, onSeeAll }) {
   const st = feedStats(feeds);
   const unit = volUnit();
   return (
@@ -183,7 +183,7 @@ function Overview({ feeds, onSeeAll }) {
   );
 }
 
-function Pumping({ feeds }) {
+export function Pumping({ feeds }) {
   const ps = pumpStats(feeds);
   const pumps = feeds.filter((f) => f.type === 'pump');
   const unit = volUnit();

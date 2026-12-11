@@ -142,7 +142,7 @@ export function NappyRow({ n, i = 0 }) {
   );
 }
 
-function Insights({ nappies }) {
+export function Insights({ nappies }) {
   useNow(60e3);
   const birth = useStore((s) => s.baby.birth);
   const gutList = useStore((s) => s.gut || []);
@@ -162,7 +162,7 @@ function Insights({ nappies }) {
     <Board id="nappy-insights" title="Nappy insights">
       <SinceCard key="since" title="Since the last wee & poo" />
       {tips.map((t) => { const x = typeof t === 'string' ? { t } : t; return <div class="alert info pop-in" key={x.t}><Icon name="alert" size={20} /><div><p>{x.t}</p>{x.act && <button type="button" class="mini-btn" onClick={() => { startGut(x.kind); haptic('medium'); }}>{x.act}</button>}</div></div>; })}
-      <Card key="card" class="glow-card">
+      <Card key="card" class="glow-card" label="Nappies today">
         <SectionTitle>Today</SectionTitle>
         <div class="stats-grid">
           <Stat label="wet" value={st.todayWet} />
