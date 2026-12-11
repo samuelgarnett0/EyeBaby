@@ -19,7 +19,7 @@ function Changelog() {
             <span class={`cl-ver ${i === 0 ? 'new' : ''}`}>{r.v}</span>
             <b>{r.title}</b>
           </div>
-          <div class="muted small">{new Date(r.date + 'T12:00:00').toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}{r.was ? ` · was v${r.was}` : ''}</div>
+          {r.was && <div class="muted small">was v{r.was}</div>}
           <ul>{r.items.map((it) => <li key={it}>{it}</li>)}</ul>
         </section>
       ))}

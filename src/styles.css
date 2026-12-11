@@ -2177,3 +2177,48 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .cs { position: relative; }
 .cs.locked > :not(.pro-pill) { opacity: .6; }
 .segmented button .pro-pill { margin-left: 4px; font-size: 8px; padding: 2px 4px; vertical-align: middle; }
+/* ---------------- card sizes for page cards (and page cards on Today) ----------------
+   S keeps the headline: a few key figures, the latest few entries, a summary instead of a chart.
+   M is the card as designed. L gives charts a 4-week tracking graph and room for everything. */
+.sz-auto { display: contents; }
+.size-compact .sz-auto .card { padding-top: 14px; padding-bottom: 14px; }
+.size-compact .sz-auto .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.size-compact .sz-auto .stats-grid > :nth-child(n+4) { display: none; }
+.size-compact .sz-auto .stats-grid .stat-sub, .size-compact .sz-auto .split, .size-compact .sz-auto .legend:not(.tg-legend) { display: none; }
+.size-compact .sz-auto .card > p.muted, .size-compact .sz-auto .card > .muted.small:not(.section-title *) { display: none; }
+.size-compact .sz-auto .tip-list li:nth-child(n+2) { display: none; }
+.size-compact .sz-auto .list-card > :nth-child(n+5):not(.section-title):not(.day-feeds-all) { display: none; }
+.size-compact .sz-auto .day-feeds-list > :nth-child(n+4) { display: none; }
+.size-big .sz-auto .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* S: summary instead of the chart */
+.bars-mini { display: flex; align-items: flex-end; gap: 14px; }
+.bm-nums { display: flex; gap: 16px; align-items: flex-end; flex: 1; min-width: 0; flex-wrap: wrap; }
+.bm-nums > span { display: flex; flex-direction: column; }
+.bm-nums b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.bm-avg b { font-size: 17px; color: var(--muted); }
+.bm-nums small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.bm-trend { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--chip-bg); align-self: center; }
+.bm-spark { display: flex; align-items: flex-end; gap: 3px; height: 40px; width: 84px; flex: none; }
+.bm-spark i { flex: 1; border-radius: 3px; opacity: .45; min-height: 3px; }
+.bm-spark i.now { opacity: 1; }
+
+/* L: tracking graph */
+.trend { display: flex; flex-direction: column; gap: 8px; }
+.trend-svg { width: 100%; height: auto; overflow: visible; }
+.tg-grid { stroke: var(--line, rgba(127,127,127,.18)); stroke-width: 1; stroke-dasharray: 3 4; }
+.tg-axis { font-size: 10px; fill: var(--muted); font-weight: 700; }
+.tg-avg { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 6 4; opacity: .55; stroke-linecap: round; }
+.tg-avg-key { width: 14px !important; height: 0 !important; border-top: 2px dashed var(--text); opacity: .55; border-radius: 0 !important; vertical-align: middle; }
+.tg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tg-stats > span { display: flex; flex-direction: column; padding: 8px; border-radius: 14px; background: var(--chip-bg); min-width: 0; }
+.tg-stats b { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-stats small { font-size: 10.5px; color: var(--muted); font-weight: 700; line-height: 1.2; }
+.tg-total { stroke: var(--text); stroke-width: 2.4; opacity: .85; stroke-linejoin: round; }
+.tg-total-key { width: 14px !important; height: 0 !important; border-top: 2.4px solid var(--text); border-radius: 0 !important; vertical-align: middle; }
+.size-big .sz-auto .section-title .legend.inline { display: none; }
+/* medicine cards: S is the status and the Give dose button; L adds the latest doses */
+.size-compact .sz-auto .med-card .med-top .muted.small, .size-compact .sz-auto .med-card .dose-dots, .size-compact .sz-auto .med-card .stock, .size-compact .sz-auto .med-card .med-name .tag { display: none; }
+.size-compact .sz-auto .med-card .ring { transform: scale(.78); margin: -6px; }
+.med-recent { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 2px; }
+.med-recent-row { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 12px; background: var(--chip-bg); font-size: 13.5px; font-weight: 600; color: inherit; }

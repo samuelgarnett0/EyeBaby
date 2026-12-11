@@ -62,10 +62,10 @@ export const extraId = (board, card) => `x:${board}:${card}`;
 export const homeExtras = (s = getState()) => (s.settings.homeExtras || []).filter((x) => HOST[x.board]);
 
 /** One borrowed card on Today: a small "from Nappies ›" link, then the card itself. */
-function ExtraCard({ x }) {
+function ExtraCard({ x, size = 'normal' }) {
   const [el, setEl] = useState(null);
   const h = HOST[x.board];
-  const ctx = useMemo(() => ({ board: x.board, card: x.card, el }), [x.board, x.card, el]);
+  const ctx = useMemo(() => ({ board: x.board, card: x.card, el, size }), [x.board, x.card, el, size]);
   return (
     <div class="xcard">
       <button type="button" class="xcard-from" onClick={() => navigate(h.page)}>{h.icon} {h.label} ›</button>
@@ -77,7 +77,7 @@ function ExtraCard({ x }) {
 
 /** The borrowed cards as CardBoard cards. */
 export function extraCards(s) {
-  return homeExtras(s).map((x) => ({ id: extraId(x.board, x.card), label: `${x.label} · ${HOST[x.board].label}`, icon: HOST[x.board].icon, sizes: false, render: () => <ExtraCard x={x} />,
+  return homeExtras(s).map((x) => ({ id: extraId(x.board, x.card), label: `${x.label} · ${HOST[x.board].label}`, icon: HOST[x.board].icon, render: (size) => <ExtraCard x={x} size={size} />,
     onDelete: () => removeExtra(x.board, x.card), onUndo: () => addExtra(x.board, x.card, x.label) }));
 }
 

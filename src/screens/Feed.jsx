@@ -172,11 +172,11 @@ export function Overview({ feeds, onSeeAll }) {
       {!isPro() ? <ProLockCard key="pro-lock-card" feature="Trends & charts" emoji="📈" text="Day-by-day charts of milk and feeds, so you can spot patterns." /> : <>
       <Card key="card-2" delay={120}>
         <SectionTitle>Bottle milk per day</SectionTitle>
-        <Bars data={st.series.map((d) => ({ label: d.label, values: [d.bottleMl] }))} colors={['var(--accent)']} format={(v) => toDisplayVol(v)} />
+        <Bars perDay={(d) => [feeds.filter((f) => f.type === 'bottle' && f.start >= d.start && f.start < d.end).reduce((a, f) => a + (f.amount || 0), 0)]} colors={['var(--accent)']} format={(v) => toDisplayVol(v)} />
       </Card>
       <Card key="card-3" delay={160}>
         <SectionTitle>Feeds per day</SectionTitle>
-        <Bars data={st.series.map((d) => ({ label: d.label, values: [d.feeds] }))} colors={['var(--accent2)']} />
+        <Bars perDay={(d) => [feeds.filter((f) => (f.type === 'breast' || f.type === 'bottle') && f.start >= d.start && f.start < d.end).length]} colors={['var(--accent2)']} format={(v) => Math.round(v * 10) / 10} />
       </Card>
       </>}
     </Board>
@@ -223,7 +223,7 @@ export function Pumping({ feeds }) {
       </Card>
       <Card key="card-4" delay={140}>
         <SectionTitle>Pumped per day</SectionTitle>
-        <Bars data={feedStats(feeds).series.map((d) => ({ label: d.label, values: [d.pumpMl] }))} colors={['var(--c2)']} format={(v) => toDisplayVol(v)} />
+        <Bars perDay={(d) => [feeds.filter((f) => f.type === 'pump' && f.start >= d.start && f.start < d.end).reduce((a, f) => a + (f.amount || 0), 0)]} colors={['var(--c2)']} format={(v) => toDisplayVol(v)} />
       </Card>
     </Board>
   );

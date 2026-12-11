@@ -1,9 +1,9 @@
 // A customisable stack of cards, like an iPhone home screen:
 // hold any card → everything wobbles → drag to move, 👁 to hide/show, S · M · L to resize.
 // On wide screens (foldables, tablets) cards sit in two columns – drag across to change side.
-import { Component } from 'preact';
+import { Component, createContext } from 'preact';
 import { createPortal } from 'preact/compat';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState, useContext } from 'preact/hooks';
 import { fitCols } from '../lib/cols.js';
 import { haptic } from '../lib/native.js';
 import { onBack } from '../lib/nav.js';
@@ -12,6 +12,10 @@ import { toast } from './kit.jsx';
 const LONG_MS = 450;   // hold to start editing
 const EDIT_MS = 140;   // hold to pick up a card while editing
 const SLOP = 9;
+
+/** The size of the card something is drawn in (S · M · L): charts and lists inside read it to change form. */
+export const SizeCtx = createContext('normal');
+export const useCardSize = () => useContext(SizeCtx);
 
 export const SIZES = [{ value: 'compact', label: 'S' }, { value: 'normal', label: 'M' }, { value: 'big', label: 'L' }];
 
@@ -55,7 +59,7 @@ const EyeIcon = ({ off }) => (
 // never just because a card is being dragged around them.
 class CardBody extends Component {
   shouldComponentUpdate(n) { return n.size !== this.props.size || n.render !== this.props.render; }
-  render() { return <div class="cb-body">{this.props.render(this.props.size)}</div>; }
+  render() { return <SizeCtx.Provider value={this.props.size}><div class="cb-body">{this.props.render(this.props.size)}</div></SizeCtx.Provider>; }
 }
 
 const EDGE = 110;           // px from the top/bottom of the screen where dragging scrolls the page

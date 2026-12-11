@@ -191,7 +191,7 @@ export function Insights({ nappies }) {
       {!isPro() ? <ProLockCard key="pro-lock-card" feature="Trends & charts" emoji="📈" text="A day-by-day chart of wet and dirty nappies." /> :
       <Card key="card-3" delay={120}>
         <SectionTitle>Nappies per day <span class="legend inline"><span><i style={{ background: 'var(--c2)' }} />wet</span><span><i style={{ background: '#c08a3e' }} />dirty</span><span><i style={{ background: 'var(--c3)' }} />both</span></span></SectionTitle>
-        <Bars data={st.series.map((d) => ({ label: d.label, values: [d.wet, d.dirty, d.mixed] }))} colors={['var(--c2)', '#c08a3e', 'var(--c3)']} />
+        <Bars perDay={(d) => { const x = nappies.filter((n) => n.t >= d.start && n.t < d.end); return ['wet', 'dirty', 'mixed'].map((k) => x.filter((n) => n.kind === k).length); }} names={['wet', 'dirty', 'mixed']} colors={['var(--c2)', '#c08a3e', 'var(--c3)']} format={(v) => Math.round(v * 10) / 10} />
       </Card>}
     </Board>
   );

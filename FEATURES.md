@@ -142,6 +142,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Moving background glow (slow drift) and tilt-to-move glow, each with an off switch | PRO |
 | A different glow for each child | PRO |
 | Reward glows: Friendship (1 friend), Golden hour (5 friends) | REWARD (usable without Pro) |
+| Card sizes: every movable card (Today and page cards, and page cards placed on Today) has S/M/L. Charts: S = today + usual + sparkline, M = 7-day bars, L = 4-week tracking graph with weekly average, highs/lows and week-on-week change | FREE to view; arranging is PRO |
 | Card style: Raised (3D shadow, the default) is free; Liquid glass, Frosted glass, Soft and Solid are Pro | FREE (Raised); PRO for the rest |
 | Animation style: Smooth (default) is free; Bouncy and Calm are Pro. Blur setting and reduced motion are free | FREE (Smooth); PRO for Bouncy/Calm |
 | Small home-screen widget (first 4 Quick log buttons, standard look) | FREE |

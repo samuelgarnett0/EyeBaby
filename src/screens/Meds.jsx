@@ -7,6 +7,7 @@ import { useStore, upsert, remove, getState, setState, uid, allDoses, childList 
 import { medStatus, doseWarnings, stockInfo, parseDose } from '../lib/stats.js';
 import { fmtTime, fmtDur, fmtDateTime, fmtDay, toLocalInput, fromLocalInput, until, ago, DAY, HOUR, MIN } from '../lib/format.js';
 import { haptic, alarmBuzz, scheduleReminder, notifyNow, scheduleDaily, cancelReminder, resizeImage } from '../lib/native.js';
+import { useCardSize } from '../ui/CardBoard.jsx';
 import { Card, SectionTitle, Empty, Btn, Field, Chips, Ring, Stepper, Segmented, Toggle, useNow, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
 import { Icon } from '../ui/icons.jsx';
 import { medChildren, isForChild, isPill, fmtDoseAmt, packWord, unitPlural, requiredStatus, earlyDoseWarning } from '../lib/meds.js';
@@ -516,6 +517,8 @@ export function MedCard({ med, compact, delay = 0 }) {
   const req = requiredStatus(med, s.doses, Math.max(now, Date.now()));
   const kids = childList(s);
   const others = kids.filter((k) => k.id !== s.baby.id && medsForChild(s, k.id).some((m) => m.id === med.id));
+  const size = useCardSize();
+  const recent = size === 'big' ? s.doses.filter((d) => d.medId === med.id).sort((a, b) => b.t - a.t).slice(0, 5) : [];
   const reqTxt = req && (req.state === 'overdue' ? `Overdue – was due ${req.dueAt ? fmtTime(req.dueAt) : ''} (${ago(req.dueAt)})` : req.state === 'due' ? `Due now (${fmtTime(req.dueAt)})` : req.state === 'start' ? 'No doses logged yet – log the last one given to start the timer' : req.dueAt ? `Next required dose ${fmtTime(req.dueAt)} (${until(req.dueAt)})` : null);
   return (
     <Card class={`med-card ${st.safeNow ? '' : 'locked'} ${info?.low ? 'low' : ''} ${req ? `required req-${req.state}` : ''}`} delay={delay}>
@@ -542,6 +545,12 @@ export function MedCard({ med, compact, delay = 0 }) {
       </div>
       {med.max24 > 0 && <div class="dose-dots">{Array.from({ length: med.max24 }, (_, i) => <span key={i} class={i < st.in24 ? 'on' : ''} style={{ '--c': med.color }} />)}</div>}
       <StockGauge med={med} info={info} />
+      {recent.length > 0 && (
+        <div class="med-recent">
+          <b class="muted small">Recent doses</b>
+          {recent.map((d) => <button type="button" key={d.id} class="med-recent-row" onClick={() => openDose(med.id, d)}><span>{fmtDay(d.t)} · {fmtTime(d.t)}</span><span class="muted">{d.dose ? fmtDoseAmt(med, d.dose) : ''}</span></button>)}
+        </div>
+      )}
       <div class="row gap">
         <Btn kind={st.safeNow ? 'primary' : 'secondary'} class="grow" onClick={() => openDose(med.id)}><Icon name="pill" size={18} /> Give dose</Btn>
         {info && (info.low || info.expired) && <Btn kind="ghost" onClick={() => restock(med)}>✨ New {packWord(med)}</Btn>}

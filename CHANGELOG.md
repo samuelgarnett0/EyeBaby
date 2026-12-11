@@ -2,31 +2,34 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.39.0-alpha · Small, medium and large
+
+- Every card on every page now has its own small, medium and large versions (hold a card, then tap S, M or L), including cards you've put on Today.
+- Charts: small shows today's figure, the usual amount and a tiny sparkline; medium is the 7-day bar chart; large becomes a 4-week tracking graph with a weekly average line, highs and lows, and how this week compares with the last.
+- Small cards keep just the headline: the key three figures, the latest few entries and one tip. A small medicine card is its status and the Give dose button; a large one adds its latest doses.
+- Bottle milk per day and Feeds per day are now separate cards, so each can be moved, sized or put on Today on its own.
+- The What's new list no longer shows dates.
+
 ## 0.38.1-alpha · Everyday is back
-_2026-12-11_
 
 - Fixed Everyday (Play, Books, Screens, Baths) going missing from More if it had been hidden in an older version, with no way to show it again. It's back, and Customise categories now has an eye for Growing, Everyday and Family life too.
 
 ## 0.38.0-alpha · Raised and smooth
-_2026-12-11_
 
 - Raised cards and Smooth animations are the new look for everyone.
 - The other card styles (Liquid glass, Frosted glass, Soft, Solid) and animation styles (Bouncy, Calm) come with Pro. Pro users keep the style they picked.
 
 ## 0.37.1-alpha · A new Goodnight, Coo
-_2026-12-11_
 
 - Goodnight, Coo is now a fully painted picture book: Little Coo says goodnight to a lamb, an owl and a frog, then snuggles down in the nest. Still free for everyone.
 
 ## 0.37.0-alpha · Sleep predictions for everyone
-_2026-12-11_
 
 - Sleep predictions are free: nap sweet spots, likely wake-up and bedtime, on Today and in Sleep.
 - Everyone can edit Quick log now. Feeds, nappies, made bottle, sleep, medicine and sick buttons are free, up to 8 of them; the others (Temp, Milestone, Sleep sounds and more) and as many buttons as you like come with Pro.
 - First time in, Quick log asks you to pick your buttons, with a suggestion for your child's age to start from.
 
 ## 0.36.0-alpha · Coo, in its own colours
-_2026-12-11_
 
 - Updated logo (one wing too many in the last one!).
 - New default colours, Coo: the logo's terracotta, sage and taupe. Other colours come with Pro.
@@ -35,13 +38,11 @@ _2026-12-11_
 - Log a sick within 2 hours of a medicine and EveryCoo warns you not to double dose, with when the next dose is allowed.
 
 ## 0.35.1-alpha · A new look
-_2026-12-11_
 
 - New logo: a line-drawn dove carrying a heart, on the home screen, the launch screen, onboarding and What's new. On Android 13 and later it follows your wallpaper colours when themed icons are on.
 - The Play Store app is now just "EveryCoo". The test build is "EveryCoo OG", with a golden icon so the two are easy to tell apart.
 
 ## 0.35.0-alpha · Ready for Google Play
-_2026-12-11_
 
 - Play Store app: buy EveryCoo Pro through Google Play, with the price in your own currency. Restore purchase and Redeem a promo code are in the Pro screen and in Settings → EveryCoo Pro, and a code redeemed in the Play Store unlocks Pro as soon as you come back.
 - Play Store app: no Firebase, analytics or tracking code at all. Nothing about you or your children leaves your phone unless you share it, back it up to your own Google Drive or search for a book.
@@ -49,14 +50,12 @@ _2026-12-11_
 - Settings → Send feedback or report a problem opens an email with the app version filled in, next to a clear note that EveryCoo is a personal tracker, not medical advice.
 
 ## 0.34.1-alpha · See the cards before you add them
-_2026-12-11_
 
 - "＋ Add a card" now opens big category tiles (Today, Feeding, Sleep, Nappies, Health, Growing and more), each showing how many cards it has and how many are already on Today.
 - Tap a category to see its cards as live previews, with your real numbers, so you can see exactly what you are adding. Tap ＋ Add, or ✓ On Today to take it off again. Search still finds cards across every category.
 - Adding cards to Today, and moving, hiding and deleting cards on any page, is part of Pro.
 
 ## 0.34.0-alpha · Where it happened, and a photo overview
-_2026-12-11_
 
 - Milestones have a "Where?" – Home, Nursery, School, Childminder, Grandparents, Out & about, Holiday, or type your own. It shows as a coloured pill on the milestone and under its photo.
 - Look back is now a picture overview of the milestones: a photo added to a milestone shows its name, place, date and story underneath, always up to date with the milestone.
@@ -64,24 +63,20 @@ _2026-12-11_
 - Key moments have a short Header and a separate "The story", so the bold line stays short and nothing gets cut off. Older moments with one long line show it as the story.
 
 ## 0.33.3-alpha · Moving glow back in Pro
-_2026-12-11_
 
 - The drifting background and tilt-to-move glow are part of Pro again, each with its own switch in Customise.
 
 ## 0.33.2-alpha · Delete cards, a living background
-_2026-12-11_
 
 - Hold a card to arrange things and there's now a 🗑 next to the 👁: delete takes a card off altogether rather than just hiding it, with Undo. On Today, "＋ Add a card" brings deleted cards back; on other pages, Reset does.
 - The background glow now slowly drifts for everyone (it was Pro only). Turn it off in Customise if you'd rather a still background.
 - New: tilt your phone and the glow shifts a little, as if it sits behind the screen. Also in Customise, with its own off switch. It pauses while you scroll so everything stays smooth.
 
 ## 0.33.1-alpha · Calmer top bar
-_2026-12-11_
 
 - The name pill at the top now simply slides up out of sight when you scroll down or get back to the top – no more squashing into a coloured ball, which could leave a ghostly smudge behind.
 
 ## 0.33.0-alpha · Any card on Today
-_2026-12-11_
 
 - Put any card from any page on Today, so you can stay on one screen: tap "＋ Add a card" at the bottom of Today (it's big while you're arranging cards). Cards are sorted into Feeding, Sleep, Nappies, Health, Growing, Everyday and Family life, with a search box.
 - They're the real cards, not copies – they update as you log and their buttons work just like on their own page. A small "from Nappies ›" link above each one takes you to its page.
@@ -89,12 +84,10 @@ _2026-12-11_
 - Adding cards is free for everyone. Moving and resizing them is still part of Pro.
 
 ## 0.32.6-alpha · What's next on the sleep card
-_2026-12-11_
 
 - The sleep card on Today now shows what to expect next: while awake, the next nap or bedtime (e.g. "Next nap ~14:30 · in 25m"), turning amber once it's due; while asleep, when they'll probably wake.
 
 ## 0.32.5-alpha · Bottle sizes you can change
-_2026-12-11_
 
 - Made bottle now starts on the size you usually make – the one you've made most out of your last dozen bottles – marked with a ★.
 - Change the sizes right on the form: tap ✏️ Edit to remove a size or type a new one. Or step to any amount and tap "＋ Save" to keep it as a size.
@@ -102,7 +95,6 @@ _2026-12-11_
 - The "New bottle made?" question uses your bottle sizes and your usual one.
 
 ## 0.32.4-alpha · Last wee, last poo & tummy
-_2026-12-11_
 
 - The Nappies page opens with two big tiles: time since the last wee and the last poo. They turn amber as it gets close to the limit and red once it's gone over, with a short what-to-watch-for note.
 - Alerts for too long without a wee or a poo, starting from the child's age (wee 6h, or 8h from 1 year; poo 1 day under 6 weeks, otherwise 3 days). Tap a tile or 🔔 Alerts to change the limits, turn either off, turn phone notifications on or off, or hold them overnight (10pm–7am). Each child has their own.
@@ -111,13 +103,11 @@ _2026-12-11_
 - Several hard or watery poos now offer a one-tap "Mark as constipated" or "Mark a diarrhoea episode". The poo alert pauses while marked constipated.
 
 ## 0.32.3-alpha · Formula pills everywhere
-_2026-12-11_
 
 - Bottles in Recent, Feed history, Last 24 hours and the made-bottle card now show the formula as its small coloured pill (e.g. SMA, Kenda) instead of bold text. Breast milk and other milks get their own pills too.
 - The low-stock and expiry banner names formulas with their pills as well.
 
 ## 0.32.2-alpha · New bottle made?
-_2026-12-11_
 
 - When you log a formula bottle and it looks like a fresh one, EveryCoo asks "New bottle made?" with your usual size already picked. It looks fresh when nothing is on the go and there's been no bottle in the last hour, or the last one was finished or binned. Saving takes the whole bottle's formula from the tub, not just what was drunk, and keeps the rest on Today with its countdown.
 - Lots of small feeds close together don't ask – they come off the bottle that's on the go. If one was a new bottle anyway, there's a small "This was from a newly made bottle" link on the feed.
@@ -125,7 +115,6 @@ _2026-12-11_
 - Turn the question off in Category settings › Feeding.
 
 ## 0.32.1-alpha · Formula pill, colours and history edits
-_2026-12-11_
 
 - A small coloured pill on the Bottle button (Today and Feed) shows what the next bottle is: your formula in its own colour, or Breast, Mixed and so on. Tap the pill to see the details – what's left in the tub, when you last used it – and to switch.
 - New bottles start with whatever you used last, formula included. Editing an old feed doesn't change it.
@@ -134,7 +123,6 @@ _2026-12-11_
 - Logging a bottle no longer takes formula from the tub – a 20 ml feed doesn't mean a 20 ml bottle was made. The tub goes down when you use Made bottle.
 
 ## 0.32.0-alpha · Milk stock, card styles and tidier categories
-_2026-12-10_
 
 - Formula brand and type: add the formula you use (Kendamil, Aptamil, SMA…, first infant, hungry baby, comfort, anti-reflux and more) and pick it on each bottle and made-up bottle. Your history shows which one it was.
 - Formula tracker: like the medicine tracker, each formula can count down its tub. Every bottle takes its scoops (grams worked out from the scoop size on the tub). When the tub runs out the next spare tub is opened. You get a nudge a few days before you run out and when an opened tub has been open too long. Ready-to-feed cartons work too.
@@ -147,31 +135,26 @@ _2026-12-10_
 - Clearer tabs: the selected tab along the top of Health, Growing, Everyday and Family life is now a bright pill, with the others dimmer, like the switches elsewhere in the app.
 
 ## 0.31.2-alpha · Made bottle: set the time
-_2026-12-10_
 
 - Forgot to log a bottle when you made it? Made bottle now has a 🕐 Set time button next to the "min ago" options. Type when it was made and the countdown starts from then. A time later than now counts as last night.
 - If a bottle made at that time would already be past its time, EveryCoo says so and suggests making a fresh one instead of starting a countdown.
 
 ## 0.31.1-alpha · Smoother two-column scrolling
-_2026-12-10_
 
 - Two-column scrolling on tablets and unfolded phones: each column now fits the screen exactly. Scrolling to the end stops with the last card sitting just above the bottom bar, with the usual gap. No more extra swipe to pull it clear.
 
 ## 0.31.0-alpha · Each side scrolls on its own
-_2026-12-10_
 
 - On tablets and unfolded phones, the two columns now scroll separately. Swipe the history on Feed, Sleep or Nappies, or either side of Today, and only that side moves. Once a column reaches its end, the page carries on scrolling.
 - Prefer the old way? Customise → Two-column scrolling → Classic scrolls the whole page together.
 - While you're moving cards around, the page scrolls as one so you can drag cards anywhere.
 
 ## 0.30.1-alpha · Health tabs in your order
-_2026-12-10_
 
 - Put the Health tabs in the order you like: tap ⇅ at the end of the tabs, or press and hold any tab, then use ▲ ▼. The first tab is the one Health opens on. Reset puts them back.
 - The usual order is now Medicine, Sick, Illness, Vaccines, Appointments.
 
 ## 0.30.0-alpha · Live sharing through Google Drive
-_2026-12-10_
 
 - New: live family sharing through your own Google Drive (More → Family sharing → Google Drive). One parent taps Start sharing and adds their partner's Google account. The other taps Join my partner's family. Logs, medicines and children then stay in step on both phones, usually within a minute.
 - Your data stays in your Google Drive, in a folder called "EveryCoo family". EveryCoo can only see the files it made there, nothing else in your Drive, and nothing goes through an EveryCoo server.
@@ -180,7 +163,6 @@ _2026-12-10_
 - When you scroll back to the top, the name pill now shrinks into a little ball and pops up out of view.
 
 ## 0.29.1-alpha · Free tasters
-_2026-12-10_
 
 - The small home-screen widget is now free, with your first 4 Quick log buttons. The big widget (8 buttons plus the latest feed, nappy and sleep), picking the widget's own buttons and widget styles come with Pro.
 - One Coo story is free for everyone: Goodnight, Coo. Without the Books category switched on, Stories has its own tile in More. The other stories, making your own books and recording yourself reading come with Pro.
@@ -188,7 +170,6 @@ _2026-12-10_
 - Clearer wording on the Vaccines page: EveryCoo links to official NHS guidance and is a personal tracker, not medical advice.
 
 ## 0.29.0-alpha · Categories, vaccines & bath time
-_2026-12-10_
 
 - More is now a grid of categories: every page that isn't already on your bottom bar shows as a square tile (Growth, Progress, Allergies, Everyday, Play, Books, Screens, Baths, School…). Below it, "Customise categories" lets you hide any you'll never use, switch extras on or off, and open each category's settings.
 - Play, Books, Screens and Baths each have their own page now, so any of them can go on the bottom bar. The Everyday page (formerly Activities) keeps them together, with tabs that scroll sideways when they don't all fit.
@@ -202,7 +183,6 @@ _2026-12-10_
 - The header that appears when you scroll back up is now a slim pill in the middle of the top of the screen, and glides back into place when you reach the top.
 
 ## 0.28.0-alpha · School & nursery
-_2026-12-10_
 
 - New tracker: School & nursery (switch it on in Settings → Trackers). School-age children start with a typical week – Monday to Friday, 08:45 to 15:15. Younger ones start as nursery, where you pick the days they go and the times for each.
 - A calendar of days in, holidays, days off and events. Tap a day to mark them off sick (or for an appointment or holiday), add an event like a non-uniform day or trip, or mark the school closed. One tap adds the England & Wales bank holidays.
@@ -213,21 +193,18 @@ _2026-12-10_
 - Reward descriptions now say where the glow goes (the colour glow behind the whole app). If you already have Pro, the 5-friend reward is just the Golden hour glow.
 
 ## 0.27.0-alpha · Invites that can't be faked
-_2026-12-10_
 
 - Invite friends now works with no internet and no server. When a friend joins with your code, their phone makes a thank-you token – a small file they send you. Open it and they count.
 - The token is signed by the secure chip in their phone, so it only counts if it comes from the real EveryCoo app on a real, unmodified phone, was made for your code, and that phone hasn't been counted before. Your own phone can't count itself.
 - New rewards: the Friendship glow for your first friend, and Pro for life plus the Golden hour glow at 5 friends.
 
 ## 0.26.1-alpha · Quieter updates
-_2026-12-10_
 
 - Updates now show as a small "Update available" pill in the top corner instead of a big card. Tap it for the details and the Update button; Later folds it back into the pill, and its ✕ hides it until next time.
 - While downloading, the pill shows the progress, then "Update ready – tap to install".
 - Your own entries no longer get a "Me" pill – only entries someone else logged show a name.
 
 ## 0.26.0-alpha · Who logged it, safer imports and invite friends
-_2026-12-10_
 
 - Who logged it: a small pill above the time on every entry – "Me" for yours, your partner's name for theirs. It appears by itself once your log is shared (live sharing, a swap file or a backup from another phone) and stays hidden on a phone only you use. Change it in Settings → You: Auto, Always or Never.
 - Medicine reminders now follow every dose, including ones your partner logs on their phone. If they give it, your "due" and "still not logged" reminders cancel as soon as their dose reaches your phone, and a reminder that already went off is cleared from your notifications.
@@ -237,14 +214,12 @@ _2026-12-10_
 - Invite friends (More → Invite friends): share your code. Friends who join get the Friendship glow; you unlock the Friendship glow at 1 friend, a month of Pro at 3, the Golden hour glow at 5 and Pro for life at 10.
 
 ## 0.25.0-alpha · A bottom bar for each child, and naps that started earlier
-_2026-12-10_
 
 - Each child now has their own bottom bar. In Customise → Bottom bar, pick a child at the top to set theirs. A child you have not set yet keeps the shared bar.
 - Adding a sleep: tap Now, 5, 10, 15, 20, 30 or 45 min ago for when they fell asleep. Choose Still asleep and the nap keeps running from that time, with the timer counting from when they actually dropped off.
 - Or choose Woke up at… to log a finished sleep with both times.
 
 ## 0.24.0-alpha · Sleep mode on both screens of a fold
-_2026-12-10_
 
 - On a folding phone, Sleep mode → 🪟 Cover screen puts the night clock and four one-tap buttons on the cover screen: Wet, Dirty, Asleep / Woke up, and Sound. The inner screen becomes a soft glow for the room.
 - Tap Brighter on the inner screen for more light. Colour changes both screens.
@@ -252,7 +227,6 @@ _2026-12-10_
 - This uses Android's dual-screen feature. If your phone doesn't offer it, Sleep mode says so and Fold split still works.
 
 ## 0.23.0-alpha · Smoother scrolling and bigger large cards
-_2026-12-10_
 
 - Scrolling is smoother, especially on Today. Cards keep their frosted look without redrawing the blur behind every card on every frame. The bottom bar, sheets and pop-ups keep the real blur.
 - Large cards now show more, not just bigger text. Tummy lists every feed in the last 24 hours with the gap between them.
@@ -261,12 +235,10 @@ _2026-12-10_
 - Large Recent shows up to 30 logs grouped by day, with clock times. Large Sleep lists the last 24 hours of sleep with the total and the longest stretch. Large Coming up shows appointments up to three weeks ahead.
 
 ## 0.22.1-alpha · Tidier Quick log buttons
-_2026-12-10_
 
 - Quick log buttons have more space between the emoji and the name, and sit centred in the button, so the spacing looks even above and below.
 
 ## 0.22.0-alpha · Move cards anywhere
-_2026-12-10_
 
 - Hold any card to move it on Feeding, Sleep, Nappies, Health (Medicine, Sick and Appointments), Milestones, Growth, Allergies, Solids, TV, Play, Books, Baths and Progress, not just Today. Each page remembers its own layout.
 - While moving cards, every card has ▲ ▼ buttons in its top-left corner, if you'd rather not drag.
@@ -277,13 +249,11 @@ _2026-12-10_
 - What's new and Check for updates at the bottom of More are now proper buttons, easy to see in light mode.
 
 ## 0.21.2-alpha · Medicine button fix
-_2026-12-10_
 
 - The Medicine button in Quick log now opens the Medicine page at the top, so you see every medicine's timer before giving anything. Buttons for one medicine still open its dose form.
 - The double-dose alert is lighter on the phone: no blur or pulsing glow behind it, and the warning behind it no longer shakes, which stops the flicker.
 
 ## 0.21.1-alpha · Safer doses and no double logging
-_2026-12-10_
 
 - If a medicine looks like a double dose, a big red alert now pops up over everything with a strong vibration. It shows who logged the last dose and when, with a large Don't give it button.
 - Dose warnings now sit at the top of the form, not the bottom.
@@ -291,7 +261,6 @@ _2026-12-10_
 - Two parents logging the same thing: if a feed of the same type, a nappy or a sleep was logged in the last few minutes, the app asks "Already logged?" and says who logged it before adding another.
 
 ## 0.21.0-alpha · Full-screen stories, your own books and narration
-_2026-12-10_
 
 - Stories now open full screen, with big page arrows. Sideways phones, folds and tablets get a bigger picture with the arrows at the sides.
 - Tapping is much more forgiving for little fingers. A tap near a star or animal counts, a small slide still counts, and a double tap only counts once.
@@ -302,7 +271,6 @@ _2026-12-10_
 - Dose history is split by day, and each dose has its medicine's colour and a soft glow, so you can see what was given when at a glance.
 
 ## 0.20.0-alpha · Sleep mode, key moments and Progress
-_2026-12-10_
 
 - Sleep sounds keep playing with the screen off. They now play from Android itself, with a "Sleep sounds" notification you can stop them from.
 - New Sleep mode (Sleep → Sleep sounds, or the 🌙 next to a playing sound): a true-black screen with a dim night clock, the sleep sound and big buttons for feed, nappy, sleep and medicine. Pick the clock colour, and the controls fade after a few seconds.
@@ -317,14 +285,12 @@ _2026-12-10_
 - Stories with EveryCoo now live in the Books tracker (Activities → Books → Stories). Every story you finish goes in the reading log.
 
 ## 0.19.1-alpha · One place for trackers
-_2026-12-09_
 
 - More no longer has a Trackers heading with a long list. There's one big Trackers button at the top instead, the same one as in Settings.
 - Trackers shows every tracker as a card. Tap a card to open that tracker, or tap its Settings button to change how it works. Activities and Occasions show here too when they're switched on.
 - "Customise the bottom bar" has moved to the App section of More.
 
 ## 0.19.0-alpha · Stories with EveryCoo
-_2026-12-09_
 
 - Fixed: tapping to give a dose now updates the medicine card straight away. Before, it could still say it hadn't been given until you left the page and came back.
 - New: Stories with EveryCoo (More → For little ones). Seven short picture books starring Coo the dove, with the best ones for your child's age picked out at the top.
@@ -335,7 +301,6 @@ _2026-12-09_
 - The name is now written EveryCoo everywhere, and the icon's background is a smooth blend without the odd patch of light in the corner.
 
 ## 0.18.0-alpha · Getting ready for Pro
-_2026-12-09_
 
 - Nothing changes in this app: everything stays unlocked here. The split only shows in the "EveryCoo store" preview app.
 - In the store preview, Pro features show a small black PRO pill. Tapping one explains Pro: pay once (£9.99), keep it forever, all future Pro updates included at no extra cost.
@@ -345,13 +310,11 @@ _2026-12-09_
 - The store preview has a "Preview only: unlock Pro without paying" link so you can try both sides. Real payments come with the Play Store release.
 
 ## 0.17.2-alpha · Play Store preview build
-_2026-12-09_
 
 - There's now a second app, "EveryCoo store": a preview of how the Play Store version will be. It installs alongside this one with its own separate data, so nothing here is touched.
 - The store preview has no self-updater (Play Store apps update through the store) and no live sync server. Partner sharing there is by file swap.
 
 ## 0.17.1-alpha · Clearer feeding guide
-_2026-12-09_
 
 - The feeding guide's milk comparison is now a labelled scale: a grey track, a green "usual range" band, and a marker tagged "You · 569 ml". The loose blue dot and floating green bar are gone.
 - Traffic-light dots: green = in the usual range, amber = a little outside, red = well outside. One sits by your 7-day milk average, and one by Milk feeds with your own number ("you 6.2").
@@ -360,7 +323,6 @@ _2026-12-09_
 - If breastfeeds are included, the scale is hidden: breastfeeds have no measured amount, so comparing the bottle total alone would be misleading.
 
 ## 0.17.0-alpha · Safer required doses, smoother app, tidier More
-_2026-12-09_
 
 - Required medicines no longer say "due" before any dose is logged. Instead a calm card asks you to log the last dose with the time it was really given, so the next one is worked out properly.
 - Logging a required dose before it's due now shows a clear "Not due yet" warning with the due time and when it was last given. You have to hold the button to log it anyway.
@@ -374,20 +336,17 @@ _2026-12-09_
 - More is now a tidy settings-style list: your child at the top, then Trackers (Nappy, Moments and the rest, marked "in bar" if they're in the bottom bar), Help & sharing, and App (Settings, What's new, Check for updates).
 
 ## 0.16.2-alpha · Tidier top & feed form
-_2026-12-09_
 
 - Ways of feeding you've hidden no longer show in the Breast / Bottle / Pump / Solids bar when logging a feed. If you only use one, the bar disappears.
 - The bar that slides in when you scroll back up is taller and glassy, with a soft tinted gradient that matches the rest of the app in light and dark.
 - Removed the children's faces from the top right of Today. Tapping the name already switches children, so they were doubling up.
 
 ## 0.16.1-alpha · Your first in-app update
-_2026-12-09_
 
 - If you're reading this in the update card, in-app updates are working 🎉
 - The Update button now shows how big the download is.
 
 ## 0.16.0-alpha · Updates inside the app
-_2026-12-09_
 
 - When a new version is out, EveryCoo says so when it opens, with what's new. Tap Update now: it downloads inside the app and Android asks you to confirm the install. No more passing APK files around.
 - The very first time, Android asks you to allow EveryCoo to install updates. Switch it on and come back, and the update carries on by itself.
@@ -395,14 +354,12 @@ _2026-12-09_
 - Settings → Check for updates checks any time.
 
 ## 0.15.1-alpha · Bottles: one hour once started
-_2026-12-09_
 
 - A made bottle is still good for 2 hours by default, but once your baby has drunk from it, it's only good for 1 hour from when they started (or its original time, if that's sooner).
 - Tap "Drinking it" on the bottle card when they start. If you log a feed from the bottle and some is left, the rest stays on the card ("75 ml left") with the shorter countdown and a reminder when the hour is up.
 - Change the hour in Settings → "Once they've drunk from it" (30 min, 1 h or 1.5 h).
 
 ## 0.15.0-alpha · Swap by file
-_2026-12-09_
 
 - New way to share with your partner, no server needed: More → Family sharing → Send my updates. It makes one small file (a few kilobytes even with months of logs) and opens the share sheet for Quick Share, WhatsApp, email or anything else.
 - Tapping the file on your partner's phone opens EveryCoo and shows what's new. One tap merges it. You can also use "Open a file" to pick it from Downloads.
@@ -411,13 +368,11 @@ _2026-12-09_
 - Optional "Send to partner" button for Quick log. Live family sharing still works alongside this.
 
 ## 0.14.3-alpha · Family sharing is live
-_2026-12-09_
 
 - Family sharing is switched on. In More → Family sharing, one phone taps Start sharing and sends the family code, and the other taps "I have a family code". Logs, medicines and occasions then appear on both phones within seconds.
 - Each phone keeps its own settings, home-screen layout and theme.
 
 ## 0.14.2-alpha · Smoother card moving
-_2026-12-09_
 
 - Rebuilt dragging home-screen cards so it's smooth: the card stays glued to your finger, the others glide out of the way, and there's no more flickering or cards jumping back and forth.
 - Drag a card to the top or bottom of the screen and the page scrolls with you, so cards can go anywhere in one move.
@@ -425,7 +380,6 @@ _2026-12-09_
 - The hide button is now a bigger eye in each card's top-right corner. Card size is a glass S · M · L switch in the bottom-right corner.
 
 ## 0.14.1-alpha · Signs, languages & every button
-_2026-12-09_
 
 - The + on Quick log now offers every button, including Play, Story, Bath, Present and TV when those trackers are switched off. They're under "Optional extras", and adding one switches its tracker on. Hidden ways of feeding are offered there too.
 - Words & signs (Milestones): log a sign as well as a word, with Makaton, BSL, baby sign, ASL, ISL, Auslan, Signalong or your own. Words can be in any language, and languages you use come first next time.
@@ -435,7 +389,6 @@ _2026-12-09_
 - Fixed the header overlapping cards and jumping while scrolling. It now scrolls away normally, and a solid bar with the child, their age and Settings slides in from the top as soon as you scroll back up. Tap the bar to jump back to the top.
 
 ## 0.14.0-alpha · Your home screen, your way
-_2026-12-09_
 
 - Hold any card on Today and everything wobbles, like a phone home screen. Drag cards to reorder them, tap 👁 to hide one (hidden cards stay greyed out with a crossed eye so you can bring them back), and pick S, M or L for a compact or bigger version. Reset puts it all back.
 - Tablets and unfolded foldables use the extra width: Today has two columns (longer cards such as Up next, Today so far and Recent on the right, which you can drag across), and Feed, Sleep and Nappies show the history beside everything else.
@@ -445,19 +398,16 @@ _2026-12-09_
 - Sleep sounds on the Sleep tab: white, pink and brown noise, rain, waves, shushing, heartbeat, womb and fan, all made on the phone with no downloads. Volume, and a timer that fades out after 15, 30, 45 or 60 minutes (or keeps going). A "now playing" bar on Today stops them, and there's a Sleep sounds button for Quick log.
 
 ## 0.13.2-alpha · No longer needed 🙂
-_2026-12-09_
 
 - Medicines have a third "How is it taken?" option: No longer needed. Its reminders, due alerts, low-stock warnings and Quick log button stop, but the medicine and its dose history are kept.
 - Stopped medicines sit in a "No longer needed" list under your medicines, with a one-tap "Needed again" to bring everything back. Undo is offered straight after stopping.
 
 ## 0.13.1-alpha · Feed history at a glance
-_2026-12-09_
 
 - The Feed tab shows the day's feeds right under the next-feed card, with totals (feeds, bottle ml, breastfeeding minutes). Use the arrows to step back through earlier days, and tap any feed to edit it.
 - "See full history" jumps to the complete list, which is still in the History tab.
 
 ## 0.13.0-alpha · Occasions, baths & a symptom helper
-_2026-12-09_
 
 - New symptom helper (Health, or More → Symptom helper): one yes/no question at a time, emergency signs first, then the main problem. It suggests where to get help (999 or A&E, NHS 111 or your GP today, a GP appointment, a pharmacist, or care at home) and links to the NHS pages for conditions that fit. It follows NHS advice but we're not doctors, and your gut instinct always comes first.
 - Each finished check is saved with the date and your answers, handy to show a GP.
@@ -468,7 +418,6 @@ _2026-12-09_
 - New optional Baths tracker: one-tap bath log, hair washes, bubbles and emollients, days since the last bath, and NHS bath-safety tips.
 
 ## 0.12.0-alpha · Widgets, play, books & screen time
-_2026-12-09_
 
 - Home-screen widgets for Android: a small one with 4 Quick log buttons and a big one with 8, plus the latest feed, nappy and sleep times. They match your glow and light/dark theme, and can be clear, glassy or solid (Settings → Home-screen widgets).
 - Widgets show your Quick log buttons in the same order, or pick their own set.
@@ -479,7 +428,6 @@ _2026-12-09_
 - Existing users get a one-time card on Today to switch the new trackers on.
 
 ## 0.11.0-alpha · Hello, EveryCoo
-_2026-12-09_
 
 - The app is now called EveryCoo, with a new icon. Your data, settings and history carry straight over.
 - We're officially in alpha. Version numbers now start from 0.x, and this changelog lists everything so far (More → What's new).
@@ -488,14 +436,14 @@ _2026-12-09_
 - Doses from an already-deleted medicine can be reassigned (one, all from that medicine, or all at once), or the medicine brought back by name. Dose amounts can be set too. Times never change.
 
 ## 0.10.0-alpha · Energy-bar tummy & made-up bottles
-_2026-12-09 · was v1.9_
+_was v1.9_
 
 - The tummy bar works like an energy bar: each feed tops it up by how big it was compared with usual, and it drains towards the next usual feed time.
 - Top-ups within 45 minutes count as one feed, shown as a running total.
 - New Made bottle button: a countdown for bottles you've made up (2 hours ready to use, 24 hours in the fridge, both changeable in Settings), with reminders and one-tap "Fed it".
 
 ## 0.9.0-alpha · Huckleberry import & UK milk tops
-_2026-12-09 · was v1.8_
+_was v1.8_
 
 - Huckleberry import reads nappy sizes, poo colour and consistency, merges misspelt medicine names, and sets up known medicines (e.g. Calpol as paracetamol, omeprazole as a daily required medicine).
 - 0 ml bottles are skipped, and bottle-fed histories can hide the Breast and Pump buttons.
@@ -504,7 +452,7 @@ _2026-12-09 · was v1.8_
 - Required medicines given a little early no longer show as still due.
 
 ## 0.8.0-alpha · Smooth & speedy
-_2026-12-09 · was v1.7_
+_was v1.7_
 
 - Much smoother sheets and scrolling. Settings, Export and the bottom-bar editor no longer flicker or lose parts of the page.
 - The Today sign-off is a clear card with readable buttons.
@@ -512,12 +460,12 @@ _2026-12-09 · was v1.7_
 - Thumb glide: slide along the bottom bar to magnify tabs and let go to open one. Buttons grow under your finger.
 
 ## 0.7.0-alpha · A gentler check-in
-_2026-12-09 · was v1.6_
+_was v1.6_
 
 - The parent check-in is a small once-a-day pop-up with five faces. Low days get a soft offer to write it down or see who to talk to, never pushy.
 
 ## 0.6.0-alpha · Personal & tidy
-_2026-12-09 · was v1.5_
+_was v1.5_
 
 - Your name on the welcome screen and greeting, plus an optional wellbeing check-in for you.
 - Each child has their own home buttons, with defaults for their age.
@@ -526,21 +474,21 @@ _2026-12-09 · was v1.5_
 - A slowly moving background, with an off switch.
 
 ## 0.5.0-alpha · Allergies & the milk ladder
-_2026-12-09 · was v1.4_
+_was v1.4_
 
 - Allergy section: allergens, severity and reactions, with warnings when logging foods.
 - Milk ladder (iMAP, six steps) with step tracking, reactions and suggestions.
 - Follows your phone's light or dark mode by default.
 
 ## 0.4.0-alpha · Shared medicines & tablets
-_2026-12-09 · was v1.3_
+_was v1.3_
 
 - Medicines can be shared between children, with double-dose checks still per child.
 - Tablet and pack tracking ("I have 24 tablets", dose = how many).
 - Required vs when-needed medicines, with stronger alerts for required ones.
 
 ## 0.3.0-alpha · Solids, growth & reports
-_2026-12-09 · was v1.2_
+_was v1.2_
 
 - Solids with food pictures and nutrition, a weaning guide and a tummy bar.
 - Growth with UK-WHO centiles, and a sick tracker.
@@ -548,7 +496,7 @@ _2026-12-09 · was v1.2_
 - Import from Huckleberry. Cows' milk tops and hunger hints.
 
 ## 0.2.0-alpha · Families
-_2026-12-09 · was v1.1_
+_was v1.1_
 
 - Multiple children, each with their own logs.
 - Nappies with colour, consistency, bypasses and rash.
@@ -556,7 +504,7 @@ _2026-12-09 · was v1.1_
 - Home buttons you can drag to reorder and edit.
 
 ## 0.1.0-alpha · First build
-_2026-12-09 · was v1.0_
+_was v1.0_
 
 - Feeds (breast timer, bottles, pumping, solids), sleep, medicine with double-dose protection, illness and temperatures, milestones and words.
 - Estimates for the next feed and nap from your own last 7 days.

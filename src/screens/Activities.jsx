@@ -258,7 +258,7 @@ export function TvPanel() {
         <>
           <Card>
             <SectionTitle>Last 7 days <span class="muted small">avg {fmtMin(week / 7)} a day</span></SectionTitle>
-            <Bars data={days} colors={['var(--c3)']} format={(v) => Math.round(v)} />
+            <Bars perDay={(d) => [tvMinutesOn(list, running, d.start, now)]} colors={['var(--c3)']} format={(v) => Math.round(v)} unitLabel="min a day" />
           </Card>
           <Card>
             <SectionTitle>Daily goal</SectionTitle>
@@ -397,7 +397,7 @@ export function PlayPanel() {
           </Card>
           <Card>
             <SectionTitle>Play per day <span class="muted small">minutes</span></SectionTitle>
-            <Bars data={days} colors={['var(--c4, var(--accent))']} format={(v) => Math.round(v)} />
+            <Bars perDay={(d) => [list.filter((p) => p.t >= d.start && p.t < d.end).reduce((a, p) => a + (p.min || 0), 0)]} colors={['var(--c4, var(--accent))']} format={(v) => Math.round(v)} unitLabel="min a day" />
             {kindRows.length > 0 && (
               <div class="stats-grid" style={{ marginTop: '10px' }}>
                 {kindRows.slice(0, 6).map(([k, m]) => <Stat key={k} label={`${kindOf(k).icon} ${kindOf(k).label.toLowerCase()}`} value={fmtMin(m)} />)}
@@ -860,7 +860,7 @@ export function BathPanel() {
       </Card>
       <Card key="card-2">
         <SectionTitle>Last 7 days</SectionTitle>
-        <Bars data={series} colors={['var(--c2)']} />
+        <Bars perDay={(d) => [list.filter((b) => b.t >= d.start && b.t < d.end).length]} colors={['var(--c2)']} format={(v) => Math.round(v * 10) / 10} />
       </Card>
       <Card key="card-3">
         <SectionTitle>Good to know</SectionTitle>

@@ -234,7 +234,7 @@ export function SleepScreen() {
             </Card>
             {isPro() && <Card key="card-2" delay={130}>
               <SectionTitle>Sleep per day <span class="legend inline"><span><i style={{ background: 'var(--c1)' }} />night</span><span><i style={{ background: 'var(--c2)' }} />naps</span></span></SectionTitle>
-              <Bars data={st.series.map((d) => ({ label: d.label, values: [d.nightMs, d.napMs] }))} colors={['var(--c1)', 'var(--c2)']} format={(v) => fmtDur(v, { short: true })} />
+              <Bars perDay={(d) => ['night', 'nap'].map((k) => sleeps.filter((x) => x.kind === k).reduce((a, x) => a + Math.max(0, Math.min(x.end || Date.now(), d.end) - Math.max(x.start, d.start)), 0))} names={['night', 'naps']} colors={['var(--c1)', 'var(--c2)']} format={(v) => fmtDur(v, { short: true })} />
             </Card>}
           </Board>
         )}

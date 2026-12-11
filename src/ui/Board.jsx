@@ -1,12 +1,13 @@
 // Makes any page's cards movable: hold a card to move it (drag or ▲▼), hide it with 👁.
 // Each child becomes a card. Layouts are saved per board in settings.boards.
-import { toChildArray, createContext } from 'preact';
+import { toChildArray, createContext, Fragment } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useState, useContext } from 'preact/hooks';
 import { useStore, getState, updateSettings } from '../lib/store.js';
 import { useIsPro } from '../lib/pro.js';
 import { openPro, ProLockCard } from './pro.jsx';
-import { CardBoard } from './CardBoard.jsx';
+import { CardBoard, SizeCtx } from './CardBoard.jsx';
+import { Btn, Segmented } from './kit.jsx';
 
 /** A stable id for each child, so a card keeps its place when others come and go (and across app updates). */
 function idsFor(kids) {
@@ -44,9 +45,13 @@ export function Board({ id, title = 'this page', children }) {
   const pro = useIsPro();
   const [editing, setEditing] = useState(false);
   const pick = useContext(PickCtx);
-  const kids = toChildArray(children).filter((k) => k && typeof k === 'object');
+  // cards grouped in a <>…</> (e.g. the Pro charts) are still separate cards
+  const flat = (list) => toChildArray(list).flatMap((k) => (k && typeof k === 'object' && k.type === Fragment ? flat(k.props.children) : [k]));
+  const kids = flat(children).filter((k) => k && typeof k === 'object');
   const ids = idsFor(kids);
-  const cards = kids.map((k, i) => ({ id: ids[i], label: labelOf(k, i), icon: '▫️', sizes: false, render: () => k }));
+  // buttons and switches between cards don't have sizes; real cards do
+  const sized = (k) => ![Btn, Segmented, ProLockCard].includes(k.type);
+  const cards = kids.map((k, i) => ({ id: ids[i], label: labelOf(k, i), icon: '▫️', sizes: sized(k), render: () => <div class="sz-auto">{k}</div> }));
   if (pick) {
     if (pick.catalog) {
       pick.catalog.set(id, { title, cards: cards.filter((c, i) => kids[i].type !== ProLockCard && !/^Card \d/.test(c.label) && !String(kids[i].props?.class || '').includes('disclaimer')).map((c) => ({ id: c.id, label: c.label })) });
@@ -54,7 +59,7 @@ export function Board({ id, title = 'this page', children }) {
     }
     if (pick.board !== id || !pick.el) return null;
     const i = ids.indexOf(pick.card);
-    return createPortal(i >= 0 ? kids[i] : <div class="muted small xcard-missing">Nothing to show here right now.</div>, pick.el);
+    return createPortal(<SizeCtx.Provider value={pick.size || 'normal'}>{i >= 0 ? <div class="sz-auto">{kids[i]}</div> : <div class="muted small xcard-missing">Nothing to show here right now.</div>}</SizeCtx.Provider>, pick.el);
   }
   return (
     <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing} title={title} columns={false}
