@@ -16,7 +16,7 @@ import { openFeed, feedSummary } from './feedForms.jsx';
 import { SolidsPanel } from './Solids.jsx';
 import { WeaningGuide } from './Weaning.jsx';
 import { RowTime } from '../ui/who.jsx';
-import { MilkStockPanel } from './MilkStock.jsx';
+import { MilkStockPanel, MilkPill } from './MilkStock.jsx';
 
 export function groupByDay(items, key = 'start') {
   const out = [];
@@ -272,7 +272,7 @@ function MethodRow() {
     const m = used[0];
     return (
       <button type="button" class="feed-one glass pop-in" onClick={() => tap(m)} {...holdProps}>
-        <span class="feed-one-ico">{m.icon}</span>
+        <span class="feed-one-ico">{m.icon}</span>{m.id === 'bottle' && <MilkPill />}
         <span class="row-main"><b>Log {m.label.toLowerCase()} feed</b><span class="row-sub">Hold to show other ways of feeding</span></span>
         <Icon name="plus" size={20} />
       </button>
@@ -291,7 +291,7 @@ function MethodRow() {
         {list.map((m, i) => (
           <button key={m.id} type="button" class={`quick glass pop-in ${edit && !on[m.id] ? 'm-off' : ''}`} style={{ '--d': `${i * 50}ms`, '--j': `${i * 70}ms` }} onClick={() => tap(m)} {...holdProps}>
             {edit && <span class={`m-eye ${on[m.id] ? '' : 'off'}`}><EyeIcon off={!on[m.id]} /></span>}
-            <span class="quick-ico">{m.icon}</span><span>{m.label}</span>
+            <span class="quick-ico">{m.icon}</span><span>{m.label}</span>{m.id === 'bottle' && !edit && <MilkPill />}
           </button>
         ))}
       </div>

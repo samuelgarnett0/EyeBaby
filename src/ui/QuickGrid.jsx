@@ -140,6 +140,7 @@ export function QuickGrid({ order, actions, editing, onReorder, onRemove, onAdd,
             >
               <span class="quick-ico">{a.icon}</span><span class={`quick-label ${String(a.label).length > 10 && !String(a.label).includes(" ") ? "long" : ""}`}>{a.label}</span>
             </button>
+            {a.pill && !editing && a.pill}
             {editing && (
               <button type="button" class="qg-remove bounce-in" aria-label={`Remove ${a.label}`}
                 onPointerDown={(e) => e.stopPropagation()} onClick={() => { haptic('light'); onRemove(k); }}>−</button>

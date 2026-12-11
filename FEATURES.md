@@ -44,8 +44,10 @@ These tags show the *current* split, which is what's up for discussion.
 | Feeding guide: usual ranges for age, labelled scale with traffic lights; top-ups within 45 min count as one feed | FREE |
 | Hunger hints | FREE |
 | **Made bottle** countdown (2 h at room temperature, 24 h in the fridge, 1 h once started, all adjustable), set the time it was made, bottle feeds logged afterwards come off it automatically, leftovers, reminders | FREE |
+| **Milk pill** on the Bottle button: next bottle's milk/formula in its colour, tap for details and to switch; new bottles default to the last milk and formula | FREE |
+| Formula colours and short names; change the formula on past bottles (this week, this month, all) | FREE |
 | **Formula brand and type** on each bottle (first infant, hungry, comfort, anti-reflux, lactose-free, hypoallergenic, follow-on, growing-up, goat, other; powder or ready-to-feed) | FREE |
-| **Formula stock**: counts down the tub in grams from the scoop size, spare tubs, days left at your rate, low-stock and opened-too-long reminders | FREE (suggested; could be PRO) |
+| **Formula stock**: counts down the tub in grams from the scoop size when bottles are made (not per feed), spare tubs, days left at your rate, low-stock and opened-too-long reminders | FREE (suggested; could be PRO) |
 | **Pumped milk stash**: pump sessions into fridge or freezer, breast-milk bottles take from it (thawed, then oldest), NHS use-by times, use-first reminders, freeze/thaw/throw away | FREE (suggested; could be PRO) |
 | Trends and charts (milk and feeds day by day) | PRO |
 | Solids: food pictures, nutrition, weaning guide, allergen warnings | FREE |

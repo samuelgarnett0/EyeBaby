@@ -74,7 +74,7 @@ function MadeBottleForm({ close }) {
   const settings = useStore((st) => st.settings);
   const last = s.feeds.filter((f) => f.type === 'bottle').sort((a, b) => b.start - a.start)[0];
   const unit = volUnit();
-  const [b, setB] = useState({ amount: toDisplayVol(last?.amount || s.custom.bottleAmounts[2] || 120), milk: last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0, formulaId: defaultFormula(s)?.id || null });
+  const [b, setB] = useState({ amount: toDisplayVol(last?.amount || s.custom.bottleAmounts[2] || 120), milk: s.settings.lastMilk || last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0, formulaId: defaultFormula(s)?.id || null });
   const set = (p) => setB((x) => ({ ...x, ...p }));
   // made: "x min ago" chips, or a time typed in (for a bottle someone forgot to log until later)
   const madeAt = () => {
@@ -96,7 +96,7 @@ function MadeBottleForm({ close }) {
     // the powder / pumped milk is used when the bottle is made, not when it's drunk
     const took = stockForBottle({ type: 'bottle', milk: b.milk, amount, formulaId: fm?.id, start: made });
     if (took) item.took = took;
-    if (fm) setState((st) => ({ settings: { ...st.settings, lastFormula: fm.id } }));
+    setState((st) => ({ settings: { ...st.settings, lastMilk: b.milk, ...(fm ? { lastFormula: fm.id } : {}) } }));
     // made a while ago? bottle feeds logged since then came out of this bottle
     const since = getState().feeds.filter((f) => f.type === 'bottle' && !f.fromMade && !f.madeId && f.start >= made - MIN && f.amount && sameMilk(f.milk, b.milk));
     let nb = item;

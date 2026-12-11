@@ -34,7 +34,7 @@ import { TvLiveCard, BathLiveCard, toggleTv, openPlay, openRead, featureOn, Feat
 import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { SchoolTodayCard, openSchoolBag } from './School.jsx';
 import { VaccineDueCard } from './Vaccines.jsx';
-import { MilkStockBanner } from './MilkStock.jsx';
+import { MilkStockBanner, MilkPill } from './MilkStock.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
@@ -75,7 +75,7 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
   const asleep = st.sleeps.some((x) => !x.end);
   const cat = {
     breast: { icon: '🤱', label: 'Breast', run: () => openFeed('breast') },
-    bottle: { icon: '🍼', label: 'Bottle', run: () => openFeed('bottle') },
+    bottle: { icon: '🍼', label: 'Bottle', run: () => openFeed('bottle'), pill: <MilkPill /> },
     madebottle: { icon: '⏳', label: 'Made bottle', run: () => openMadeBottle() },
     pump: { icon: '🫙', label: 'Pump', run: () => openFeed('pump') },
     solids: { icon: '🥣', label: 'Solids', run: () => openFeed('solids') },

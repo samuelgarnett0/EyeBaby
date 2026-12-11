@@ -9,7 +9,9 @@ import { Card, Btn, Chips, Field, Stepper, Segmented, Toggle, SectionTitle, Stat
 import {
   FORMULA_KINDS, FORMULA_BRANDS, newFormula, formulaName, formulaInfo, fmtAmt, kindLabel, checkFormula, openNewTub, addSpare,
   stashTotals, stashExpires, addStash, updateStash, dropStash, moveStash, STASH_PLACES, avgBottle, powderFor,
+  FORMULA_COLOURS, formulaColour, pillName, nextMilk, setNextMilk, applyFormulaToPast,
 } from '../lib/milkStock.js';
+import { MILK_TYPES } from './feedForms.jsx';
 
 const PLACE = { fridge: { icon: '🧊', label: 'Fridge' }, freezer: { icon: '❄️', label: 'Freezer' }, thawed: { icon: '💧', label: 'Thawed' } };
 
@@ -41,6 +43,19 @@ function FormulaForm({ initial, onSaved, close }) {
         <Chips options={FORMULA_BRANDS.map((b) => ({ value: b, label: b }))} value={f.name} onChange={(v) => v && set({ name: v })} />
       </Field>
       <Field label="Type"><Chips options={FORMULA_KINDS} value={f.kind} onChange={(v) => v && set({ kind: v })} /></Field>
+      <Field label="On the bottle button" hint="A little coloured pill on the Bottle button shows which formula the next bottle is. Tap it for the details.">
+        <div class="row gap center-v">
+          <span class="milk-pill static" style={{ '--pill': f.color }}>{pillName(f)}</span>
+          <input class="input grow" placeholder={`Short name, e.g. ${(f.name || 'Kendamil').split(' ')[0]}`} maxLength={14} value={f.short} disabled={f.showFull} onInput={(e) => set({ short: e.currentTarget.value })} />
+        </div>
+        <Toggle label="Show the full name" sub={formulaName(f)} value={!!f.showFull} onChange={(v) => set({ showFull: v })} />
+        <div class="colour-row">
+          {FORMULA_COLOURS.map((c) => <button key={c} type="button" class={`colour-dot ${f.color === c ? 'on' : ''}`} style={{ background: c }} aria-label="Colour" onClick={() => set({ color: c })} />)}
+          <label class="colour-dot custom" style={{ background: FORMULA_COLOURS.includes(f.color) ? undefined : f.color }} aria-label="Pick any colour">
+            <input type="color" value={f.color} onInput={(e) => set({ color: e.currentTarget.value })} />🎨
+          </label>
+        </div>
+      </Field>
       <Field label="It comes as">
         <Segmented options={[{ value: false, label: 'Powder', icon: '🥄' }, { value: true, label: 'Ready to feed', icon: '🧃' }]} value={rtf}
           onChange={(v) => set(v ? { rtf: true, size: 200, left: 200, openDays: 1 } : { rtf: false, size: 800, left: 800, openDays: 28 })} />
@@ -74,6 +89,15 @@ function FormulaForm({ initial, onSaved, close }) {
           </div>
           {!rtf && f.size > 0 && <p class="muted small">A full tub makes about {Math.floor(f.size / powderFor(f, avgBottle()))} bottles of {fmtVol(Math.round(avgBottle()))}.</p>}
         </div>
+      )}
+      {initial && (
+        <Field label="Past bottles" hint="Set formula and mixed bottles in your history to this one – handy if you switched, or logged before adding it.">
+          <div class="row gap wrap">
+            {[['week', 'This week'], ['month', 'This month'], ['all', 'All']].map(([r, l]) => (
+              <button key={r} type="button" class="mini-btn" onClick={() => { const n = applyFormulaToPast({ ...initial, ...f }, r); haptic('success'); toast(n ? `${n} bottle${n === 1 ? '' : 's'} set to ${pillName(f)}` : 'Nothing to change'); }}>{l}</button>
+            ))}
+          </div>
+        </Field>
       )}
       <div class="row gap sticky-actions">
         {initial && <Btn kind="ghost" onClick={() => confirmDelete(`Remove ${formulaName(initial)}?`, () => { setState((s) => ({ formulas: (s.formulas || []).map((x) => (x.id === initial.id ? { ...x, deleted: true } : x)) })); close(); })}>Remove</Btn>}
@@ -116,7 +140,7 @@ function FormulaCard() {
         return (
           <div key={f.id} class="formula-row">
             <button type="button" class="formula-head" onClick={() => openFormulaEdit(f)}>
-              <span class="formula-ico">{f.rtf ? '🧃' : '🥄'}</span>
+              <span class="formula-ico" style={{ background: `color-mix(in srgb, ${formulaColour(f)} 30%, transparent)` }}>{f.rtf ? '🧃' : '🥄'}</span>
               <span class="row-main"><b>{f.name || kindLabel(f.kind)}</b><span class="row-sub">{f.name ? kindLabel(f.kind) : ''}{f.rtf ? ' · ready to feed' : ''}{!f.track ? ' · not tracking the tub' : ''}</span></span>
               <span class="muted small">Edit</span>
             </button>
@@ -253,6 +277,64 @@ export function MilkStockBanner() {
           {!r.noBtn && <button type="button" class="mini-btn" onClick={r.act}>{r.btn}</button>}
         </div>
       ))}
+    </div>
+  );
+}
+
+// ---------- the little pill on the Bottle buttons ----------
+/** Shows what the next bottle will be (a formula in its colour, or breast milk…). Tap for the details. */
+export function MilkPill() {
+  const s = useStore();
+  const on = s.feeds.some((f) => f.type === 'bottle') || (s.formulas || []).some((f) => !f.deleted);
+  if (!on) return null;
+  const m = nextMilk(s);
+  const stop = (e) => { e.stopPropagation(); };
+  return (
+    <span role="button" tabIndex={0} class="milk-pill" style={{ '--pill': m.colour }} aria-label={`Next bottle: ${m.label}. Tap for details`}
+      onPointerDown={stop} onTouchStart={stop}
+      onClick={(e) => { e.stopPropagation(); e.preventDefault(); haptic('light'); openMilkDetails(); }}>{m.label}</span>
+  );
+}
+
+export function openMilkDetails() {
+  openSheet(({ close }) => <MilkDetails close={close} />, { title: 'Next bottle' });
+}
+
+function MilkDetails({ close }) {
+  const s = useStore();
+  const list = (s.formulas || []).filter((x) => !x.deleted);
+  const m = nextMilk(s);
+  const f = m.formula;
+  const i = f && formulaInfo(f);
+  const lastWith = f && s.feeds.find((x) => x.type === 'bottle' && x.formulaId === f.id);
+  return (
+    <div class="form">
+      <Field label="What's in the next bottle?">
+        <Chips options={MILK_TYPES.filter((x) => x.value !== 'formula')
+          .map((x) => ({ value: x.value, label: x.label }))
+          .concat(list.map((x) => ({ value: `f:${x.id}`, label: <><span class="f-dot" style={{ background: formulaColour(x) }} />{pillName(x)}</> })))
+          .concat(list.length ? [] : [{ value: 'formula', label: 'Formula' }])}
+          value={m.milk === 'formula' && f ? `f:${f.id}` : m.milk}
+          onChange={(v) => { if (!v) return; haptic('light'); if (v.startsWith('f:')) setNextMilk('formula', v.slice(2)); else setNextMilk(v); }} />
+      </Field>
+      {f && (
+        <div class="milk-detail glass" style={{ '--pill': formulaColour(f) }}>
+          <div class="row gap center-v">
+            <span class="milk-pill static">{pillName(f)}</span>
+            <div class="grow"><b>{formulaName(f)}</b><div class="muted small">{kindLabel(f.kind)}{f.rtf ? ' · ready to feed' : ' · powder'}</div></div>
+          </div>
+          {i && <FormulaGauge f={f} i={i} />}
+          {!f.track && <p class="muted small">Not tracking the tub – turn it on to see what's left.</p>}
+          {lastWith && <p class="muted small">Last bottle with it: {fmtDay(lastWith.start)} {fmtTime(lastWith.start)}</p>}
+          <div class="row gap wrap">
+            <button type="button" class="mini-btn" onClick={() => openFormulaEdit(f)}>✏️ Edit, colour & name</button>
+            <button type="button" class="mini-btn" onClick={() => openFormulaEdit(null, (n) => setNextMilk('formula', n.id))}>＋ Another formula</button>
+          </div>
+        </div>
+      )}
+      {!list.length && <button type="button" class="link" onClick={() => openFormulaEdit(null, (n) => setNextMilk('formula', n.id))}>＋ Add your formula brand & type</button>}
+      <p class="muted small">New bottles start with this. It changes by itself to whatever you log next.</p>
+      <Btn class="full" onClick={close}>Done</Btn>
     </div>
   );
 }

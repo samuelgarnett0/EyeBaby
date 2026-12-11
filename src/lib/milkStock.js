@@ -26,6 +26,44 @@ export const FORMULA_KINDS = [
 ];
 export const FORMULA_BRANDS = ['Aptamil', 'Cow & Gate', 'Kendamil', 'SMA', 'HiPP Organic', 'Little Steps', 'Mamia', 'Bonya', 'Nutramigen'];
 export const kindLabel = (k) => FORMULA_KINDS.find((x) => x.value === k)?.label || '';
+export const FORMULA_COLOURS = ['#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ef4444', '#14b8a6', '#ec4899', '#64748b'];
+export const formulaColour = (f) => f?.color || FORMULA_COLOURS[0];
+/** What the little pill says: the short name (or the full one if they chose that). */
+export const pillName = (f) => (!f ? 'Formula' : f.showFull ? formulaName(f) : (f.short || '').trim() || f.name || kindLabel(f.kind) || 'Formula');
+const MILK_PILL = { breast: ['Breast', '#f472b6'], mixed: ['Mixed', '#c084fc'], cow: ["Cows'", '#60a5fa'], lactosefree: ['Lact-free', '#38bdf8'], other: ['Other', '#94a3b8'] };
+/** The milk the next bottle will be, as { milk, formula, label, colour } – the last one picked. */
+export function nextMilk(s = getState()) {
+  const milk = s.settings.lastMilk || 'formula';
+  if (milk === 'formula') {
+    const f = defaultFormula(s);
+    return { milk, formula: f, label: pillName(f), colour: f ? formulaColour(f) : '#f59e0b' };
+  }
+  const [label, colour] = MILK_PILL[milk] || ['Milk', '#94a3b8'];
+  const f = milk === 'mixed' ? defaultFormula(s) : null;
+  return { milk, formula: f, label, colour };
+}
+export function setNextMilk(milk, formulaId) {
+  setState((s) => ({ settings: { ...s.settings, lastMilk: milk, ...(formulaId !== undefined ? { lastFormula: formulaId } : {}) } }));
+}
+
+/** Put a formula on past bottles: range 'week' | 'month' | 'all'; only bottles that had formula in them.
+ *  `from` limits it to bottles that had that formula (undefined = any other). Returns how many changed. */
+export function applyFormulaToPast(f, range, from) {
+  const since = range === 'week' ? Date.now() - 7 * DAY : range === 'month' ? Date.now() - 30 * DAY : 0;
+  let n = 0;
+  const name = formulaName(f);
+  setState((s) => ({
+    feeds: s.feeds.map((x) => {
+      if (x.type !== 'bottle' || !formulaShare(x.milk, 1) || x.start < since || x.formulaId === f.id) return x;
+      // bottles that had the old formula, plus any with no formula set yet
+      if (from !== undefined && x.formulaId && x.formulaId !== from) return x;
+      n++;
+      return { ...x, formulaId: f.id, formulaName: name };
+    }),
+  }));
+  return n;
+}
+
 export const formulaName = (f) => f ? [f.name, f.kind && f.kind !== 'other' ? kindLabel(f.kind) : ''].filter(Boolean).join(' ') || 'Formula' : 'Formula';
 
 export const STASH_LIFE = { fridge: 8 * DAY, freezer: 182 * DAY, thawed: 12 * HOUR };
@@ -37,7 +75,7 @@ export const STASH_PLACES = [
 ];
 
 export const newFormula = (p = {}) => ({
-  id: uid(), name: '', kind: 'first', rtf: false, track: true,
+  id: uid(), name: '', short: '', showFull: false, color: FORMULA_COLOURS[(getState().formulas || []).length % FORMULA_COLOURS.length], kind: 'first', rtf: false, track: true,
   size: 800, left: 800, spare: 0, scoopG: 4.5, mlPerScoop: 30, openedAt: Date.now(), openDays: 28, lowDays: 4,
   use: [], added: Date.now(), ...p,
 });
@@ -233,12 +271,13 @@ function remindStash(x) {
 
 // ---------- hooks for feeds ----------
 /** After a bottle feed is saved: take its formula and breast milk from stock (unless it came from a made-up bottle). */
-export function stockForBottle(feed, before = null) {
+export function stockForBottle(feed, before = null, { formula = true } = {}) {
   if (before?.took) undoStock(before.took);
   if (feed.type !== 'bottle' || feed.fromMade) return null;
   const took = {};
   const fml = formulaShare(feed.milk, feed.amount || 0);
-  if (fml && feed.formulaId) took.formula = useFormula(feed.formulaId, fml, feed.start);
+  // formula comes out of the tub when a bottle is made (a 20 ml feed doesn't mean a 20 ml bottle was made)
+  if (formula && fml && feed.formulaId) took.formula = useFormula(feed.formulaId, fml, feed.start);
   const bm = breastShare(feed.milk, feed.amount || 0);
   if (bm && getState().settings.stashTrack !== false && stash().length) took.stash = takeStash(bm);
   return took.formula || took.stash ? took : null;

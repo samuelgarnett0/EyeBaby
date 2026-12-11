@@ -13,7 +13,7 @@ import { SolidsFields, solidsItems } from './Solids.jsx';
 import { allFoods, findFood } from '../lib/foods.js';
 import { COW_MILK, cowMilkWarning } from '../lib/growth.js';
 import { ageMonths } from '../lib/format.js';
-import { liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
+import { applyFormulaToPast, pillName, formulaColour, liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
 import { openFormulaEdit } from './MilkStock.jsx';
 import { takeFromMadeBottle } from './MadeBottle.jsx';
 
@@ -127,7 +127,7 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
   const [type, setType] = useState(initialType || 'bottle');
   const [manual, setManual] = useState(!!initial);
   const [f, setF] = useState(() => ({
-    start: Date.now(), milk: 'formula', amount: s.custom.bottleAmounts[2] || 120,
+    start: Date.now(), milk: s.settings.lastMilk || 'formula', amount: s.custom.bottleAmounts[2] || 120,
     durL: 0, durR: 0, amountL: 60, amountR: 60, pumpMin: 15, items: [], reaction: null, milkTop: 'blue',
     colour: null, colourNote: '', note: '', night: null, formulaId: defaultFormula(s)?.id || null, pumpTo: s.settings.pumpTo || 'fridge',
     ...preset,
@@ -183,12 +183,16 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
         // a made-up bottle is waiting: this feed came out of it (its powder was counted when it was made)
         if (!initial && !item.fromMade) { const mid = takeFromMadeBottle(item); if (mid) { item.madeId = mid; item.fromMade = true; } }
         const same = initial && initial.amount === item.amount && initial.milk === item.milk && initial.formulaId === item.formulaId;
-        if (!same) {
-          item.took = stockForBottle({ ...item, took: null }, initial);
-          if (item.took?.formula?.opened) toast(`Opened a new tub of ${item.formulaName}`);
-          else if (item.took?.formula?.short) toast(`${item.formulaName} has run out – add a new tub in Feed › Milk stock`, 'warn');
+        // feeds only take pumped milk; formula comes out of the tub when a bottle is made
+        if (!same) item.took = stockForBottle({ ...item, took: null }, initial, { formula: false });
+        // the next bottle defaults to this one (only for new feeds, so editing an old one doesn't change it)
+        if (!initial) setState((st) => ({ settings: { ...st.settings, lastMilk: item.milk, ...(item.formulaId ? { lastFormula: item.formulaId } : {}) } }));
+        // changed the formula on an old bottle: other bottles too?
+        if (initial && f.alsoRange && f.alsoRange !== 'one' && item.formulaId && item.formulaId !== initial.formulaId) {
+          const fm = liveFormulas(s).find((x) => x.id === item.formulaId);
+          const n = fm ? applyFormulaToPast(fm, f.alsoRange, initial.formulaId || null) : 0;
+          if (n) setTimeout(() => toast(`${n} more bottle${n === 1 ? '' : 's'} changed to ${pillName(fm)}`), 900);
         }
-        if (item.formulaId) setState((st) => ({ settings: { ...st.settings, lastFormula: item.formulaId } }));
       } else if (type === 'pump') {
         if (initial) { if (initial.stashId) item.stashId = stockForPump(item, null, initial); }
         else {
@@ -240,7 +244,12 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
           </Field>
           {f.milk === 'cow' && <CowTop value={f.milkTop} onChange={(v) => set({ milkTop: v })} />}
           {f.milk === 'lactosefree' && <LactoseFreeNote />}
-          {!f.fromMade && <FormulaPick milk={f.milk} value={f.formulaId} amount={fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount))} onChange={(v) => set({ formulaId: v })} />}
+          {!f.fromMade && <FormulaPick milk={f.milk} value={f.formulaId} onChange={(v) => set({ formulaId: v })} />}
+          {initial && formulaShare(f.milk, 1) > 0 && f.formulaId && f.formulaId !== initial.formulaId && (
+            <Field label="Change other bottles too?" hint={`Formula bottles that had ${initial.formulaName ? `${initial.formulaName} or ` : ''}no formula set. Others are left alone.`}>
+              <Chips options={[{ value: 'one', label: 'Just this one' }, { value: 'week', label: 'This week' }, { value: 'month', label: 'This month' }, { value: 'all', label: 'All' }]} value={f.alsoRange || 'one'} onChange={(v) => set({ alsoRange: v || 'one' })} />
+            </Field>
+          )}
           {!f.fromMade && !initial && breastShare(f.milk, 1) > 0 && <StashNote ml={breastShare(f.milk, fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} />}
           {hasBreastMilk(f.milk) && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
         </>
@@ -298,7 +307,7 @@ export function FormulaPick({ milk, value, amount, onChange }) {
   const i = cur && formulaInfo(cur);
   return (
     <Field label="Which formula?">
-      <Chips options={[...list.map((x) => ({ value: x.id, label: formulaName(x) })), { value: '+', label: '＋ New' }]} value={cur?.id || null}
+      <Chips options={[...list.map((x) => ({ value: x.id, label: <><span class="f-dot" style={{ background: formulaColour(x) }} />{pillName(x)}</> })), { value: '+', label: '＋ New' }]} value={cur?.id || null}
         onChange={(v) => (v === '+' ? openFormulaEdit(null, (fm) => onChange(fm.id)) : onChange(v))} />
       {i && <div class={`formula-left muted small ${i.empty || i.low ? 'warn' : ''}`}>
         {i.empty ? `⚠️ None left – tap Feed › Milk stock to add a tub` : `${fmtAmt(cur, i.left)} left in the ${cur.rtf ? 'carton' : 'tub'}${i.spare ? ` + ${i.spare} spare` : ''}${amount > 0 ? ` · this bottle uses ${fmtAmt(cur, powderFor(cur, formulaShare(milk, amount)))}` : ''}`}
@@ -323,6 +332,8 @@ export function feedSummary(f) {
     }
     case 'bottle': {
       const top = f.milk === 'cow' && COW_MILK.find((t) => t.id === f.milkTop);
+      const fm = f.formulaId && formulaShare(f.milk, 1) && liveFormulas().find((x) => x.id === f.formulaId);
+      if (fm && !col) return { icon: '🍼', title: `Bottle · ${f.milk === 'mixed' ? `Mixed · ${pillName(fm)}` : formulaName(fm)}`, detail: fmtVol(f.amount), col: { hex: formulaColour(fm), label: formulaName(fm) } };
       return { icon: f.milk === 'cow' ? '🥛' : '🍼', title: top ? `Cows' milk · ${top.label}` : `Bottle · ${f.formulaName && f.milk === 'formula' ? f.formulaName : MILK_TYPES.find((m) => m.value === f.milk)?.label || 'Formula'}`, detail: fmtVol(f.amount), col: top ? { hex: top.color, label: top.label } : col };
     }
     case 'pump':

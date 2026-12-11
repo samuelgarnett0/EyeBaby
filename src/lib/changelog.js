@@ -1,9 +1,19 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.32.0-alpha';
+export const VERSION = '0.32.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.32.1', date: '2026-12-11', title: 'Formula pill, colours and history edits', was: null,
+    items: [
+      'A small coloured pill on the Bottle button (Today and Feed) shows what the next bottle is: your formula in its own colour, or Breast, Mixed and so on. Tap the pill to see the details – what\'s left in the tub, when you last used it – and to switch.',
+      'New bottles start with whatever you used last, formula included. Editing an old feed doesn\'t change it.',
+      'Each formula has its own colour and a short name for the pill (or show the full name instead). Bottles in your history get a dot in that colour.',
+      'Change the formula on past bottles in one go: edit a bottle and choose This week, This month or All, or use Past bottles when editing a formula.',
+      'Logging a bottle no longer takes formula from the tub – a 20 ml feed doesn\'t mean a 20 ml bottle was made. The tub goes down when you use Made bottle.',
+    ],
+  },
   {
     v: '0.32.0', date: '2026-12-10', title: 'Milk stock, card styles and tidier categories', was: null,
     items: [
