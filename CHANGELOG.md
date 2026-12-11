@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.39.1-alpha · A clearer Today card
+
+- Today's day strip now says what its colours are: Feeds, Night, Naps and Nappies pills underneath, and nappy changes show on the strip too.
+- On the large Today card, each line is a coloured pill matching the strip, then today's figure (green or orange when it's different from usual) and what's usual by this time.
+
 ## 0.39.0-alpha · Small, medium and large
 
 - Every card on every page now has its own small, medium and large versions (hold a card, then tap S, M or L), including cards you've put on Today.

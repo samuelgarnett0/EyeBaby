@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.39.0-alpha';
+export const VERSION = '0.39.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.39.1', title: 'A clearer Today card', was: null,
+    items: [
+      'Today\'s day strip now says what its colours are: Feeds, Night, Naps and Nappies pills underneath, and nappy changes show on the strip too.',
+      'On the large Today card, each line is a coloured pill matching the strip, then today\'s figure (green or orange when it\'s different from usual) and what\'s usual by this time.',
+    ],
+  },
   {
     v: '0.39.0', title: 'Small, medium and large', was: null,
     items: [

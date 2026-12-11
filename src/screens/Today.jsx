@@ -355,22 +355,21 @@ function UsualByNow({ feeds, sleeps, nappies, start, today }) {
   if (days.length < 2) return null;
   const avg = (k) => days.reduce((t, d) => t + d[k], 0) / days.length;
   const rows = [
-    { k: 'feeds', label: 'Milk feeds', fmt: (v) => v.toFixed(v < 10 && v % 1 ? 1 : 0) },
-    { k: 'ml', label: 'Bottle', fmt: (v) => fmtVol(v), hide: !avg('ml') && !today.ml },
-    { k: 'sleep', label: 'Sleep', fmt: (v) => fmtDur(v) },
-    { k: 'nappies', label: 'Nappies', fmt: (v) => v.toFixed(v % 1 ? 1 : 0) },
+    { k: 'feeds', label: 'Milk feeds', pill: 'feed', fmt: (v) => v.toFixed(v < 10 && v % 1 ? 1 : 0) },
+    { k: 'ml', label: 'Bottle', pill: 'feed', fmt: (v) => fmtVol(v), hide: !avg('ml') && !today.ml },
+    { k: 'sleep', label: 'Sleep', pill: 'sleep', fmt: (v) => fmtDur(v) },
+    { k: 'nappies', label: 'Nappies', pill: 'nappy', fmt: (v) => v.toFixed(v % 1 ? 1 : 0) },
   ].filter((r) => !r.hide);
   return (
     <div class="usual">
-      <div class="tum-feeds-head"><b>By now on a usual day</b><span class="muted small">last {days.length} days, same time</span></div>
       {rows.map((r) => {
         const u = avg(r.k), t = today[r.k], diff = u ? (t - u) / u : 0;
         const tag = Math.abs(diff) < 0.15 ? 'about usual' : diff > 0 ? 'more than usual' : 'less than usual';
         return (
           <div key={r.k} class="usual-row">
-            <span class="grow">{r.label}</span>
-            <span class="muted small">usually {r.fmt(u)}</span>
-            <b class={`usual-tag ${Math.abs(diff) < 0.15 ? 'same' : diff > 0 ? 'up' : 'down'}`}>{Math.abs(diff) < 0.15 ? '≈' : diff > 0 ? '↑' : '↓'} {r.fmt(t)}</b>
+            <span class="grow"><span class={`rib-pill ${r.pill}`}>{r.label}</span></span>
+            <b class={`usual-tag ${Math.abs(diff) < 0.15 ? 'same' : diff > 0 ? 'up' : 'down'}`}>{r.fmt(t)}</b>
+            <span class="usual-was">usually {r.fmt(u)}</span>
             <span class="sr-only">{tag}</span>
           </div>
         );
@@ -405,8 +404,9 @@ function TodaySummary({ size = 'normal' }) {
       </div>
       <DayRibbon dayStart={start}
         blocks={sleeps.filter((s) => (s.end || Date.now()) > start).map((s) => ({ start: Math.max(s.start, start), end: s.end || Date.now(), kind: s.kind }))}
-        ticks={today.filter((f) => f.type !== 'pump').map((f) => ({ t: f.start, kind: 'feed' }))} />
+        ticks={[...today.filter((f) => f.type !== 'pump').map((f) => ({ t: f.start, kind: 'feed' })), ...nappies.filter((n) => n.t >= start && n.kind !== 'dry').map((n) => ({ t: n.t, kind: 'nappy' }))]} />
       {size !== 'compact' && <div class="wr-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>}
+      {size === 'normal' && <div class="rib-key"><span class="rib-pill feed">Feeds</span><span class="rib-pill night">Night</span><span class="rib-pill nap">Naps</span><span class="rib-pill nappy">Nappies</span></div>}
       {size === 'big' && <UsualByNow feeds={feeds} sleeps={sleeps} nappies={nappies} start={start} today={{ feeds: milk.length, ml, sleep: sleepMs, nappies: ns.todayWet + ns.todayDirty }} />}
     </Card>
   );
