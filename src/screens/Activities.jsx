@@ -1,4 +1,5 @@
 // Optional trackers: play, books (a little library) and screen time.
+import { tint } from '../lib/emojiTint.js';
 import { RowTime } from '../ui/who.jsx';
 import { Board } from '../ui/Board.jsx';
 // Each one is switched on in onboarding or Settings; nothing here shows up unless it's enabled.
@@ -275,7 +276,7 @@ export function TvPanel() {
         <Card key={g.day} delay={gi * 40} class="list-card">
           <SectionTitle>{fmtDay(g.day)} <span class="muted small">{fmtMin(g.items.reduce((a, x) => a + (x.end - x.start) / MIN, 0))}</span></SectionTitle>
           {g.items.map((x, i) => (
-            <button type="button" key={x.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openTv(x)}>
+            <button type="button" key={x.id} class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms`, ...tint('📺') }} onClick={() => openTv(x)}>
               <span class="row-ico">📺</span>
               <span class="row-main"><span class="row-title">{fmtMin((x.end - x.start) / MIN)}{x.together && <span class="tag">together</span>}</span><span class="row-sub">{x.what || 'Screen time'} · until {fmtTime(x.end)}</span></span>
               <RowTime x={x}>{fmtTime(x.start)}</RowTime>
@@ -423,7 +424,7 @@ export function PlayPanel() {
         <Card key={gr.day} delay={gi * 40} class="list-card">
           <SectionTitle>{fmtDay(gr.day)} <span class="muted small">{fmtMin(gr.items.reduce((a, x) => a + (x.min || 0), 0))}</span></SectionTitle>
           {gr.items.map((x, i) => (
-            <button type="button" key={x.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openPlay(x)}>
+            <button type="button" key={x.id} class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms`, ...tint(kindOf(x.kind).icon) }} onClick={() => openPlay(x)}>
               <span class="row-ico">{kindOf(x.kind).icon}</span>
               <span class="row-main"><span class="row-title">{kindOf(x.kind).label}</span><span class="row-sub">{fmtMin(x.min)}{x.who ? ` · with ${x.who.toLowerCase()}` : ''}{x.note ? ` · ${x.note}` : ''}</span></span>
               <RowTime x={x}>{fmtTime(x.t)}</RowTime>
@@ -690,7 +691,7 @@ export function BooksPanel() {
           {g.items.map((r, i) => {
             const b = books.find((x) => x.id === r.bookId);
             return (
-              <button type="button" key={r.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openRead(r)}>
+              <button type="button" key={r.id} class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms`, ...tint('📚') }} onClick={() => openRead(r)}>
                 <span class="row-ico"><BookCover b={b || { title: r.title }} size="sm" /></span>
                 <span class="row-main"><span class="row-title">{b?.title || r.title}</span><span class="row-sub">{[r.who && `with ${r.who.toLowerCase()}`, r.note].filter(Boolean).join(' · ') || 'Story time'}</span></span>
                 <RowTime x={r}>{fmtTime(r.t)}</RowTime>
@@ -876,7 +877,7 @@ export function BathPanel() {
         <Card key={g.day} delay={gi * 40} class="list-card">
           <SectionTitle>{fmtDay(g.day)}</SectionTitle>
           {g.items.map((b, i) => (
-            <button type="button" key={b.id} class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openBath(b)}>
+            <button type="button" key={b.id} class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms`, ...tint('🛁') }} onClick={() => openBath(b)}>
               <span class="row-ico">{BATH_MOODS.find((x) => x.v === b.mood)?.e || kindOfBath(b).label.split(' ')[0]}</span>
               <span class="row-main"><span class="row-title">{kindOfBath(b).label.replace(/^\S+ /, '')}{b.end ? ` · ${Math.round((b.end - b.t) / MIN)} min` : ''}</span><span class="row-sub">{[...(b.products || []).map(extraLabel), ...(b.extras || []).filter((x) => x !== 'topntail').map(extraLabel), b.note].filter(Boolean).join(' · ') || '—'}</span></span>
               <RowTime x={b}>{fmtTime(b.t)}</RowTime>

@@ -2223,16 +2223,24 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .med-recent { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 2px; }
 .med-recent-row { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 12px; background: var(--chip-bg); font-size: 13.5px; font-weight: 600; color: inherit; }
 /* Today: the day ribbon's colours, as labelled pills */
-.rib-tick.nappy { background: #c08a3e; box-shadow: 0 0 6px #c08a3e; }
-.rib-pill { --pc: var(--c3); display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.3; white-space: nowrap;
-  background: color-mix(in srgb, var(--pc) 34%, transparent); box-shadow: inset 0 0 0 1.5px var(--pc); }
-.rib-pill.feed { --pc: var(--c3); }
-.rib-pill.night { --pc: var(--c1); }
-.rib-pill.nap { --pc: var(--c2); }
-.rib-pill.nappy { --pc: #c08a3e; }
-.rib-pill.sleep { background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 40%, transparent), color-mix(in srgb, var(--c2) 40%, transparent)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c1) 70%, var(--c2)); }
+:root { --rib-feed: #3b82f6; --rib-night: #7c3aed; --rib-nap: #14b8a6; --rib-nappy: #f59e0b; }
+.rib-block.night { background: var(--rib-night); }
+.rib-block.nap { background: var(--rib-nap); }
+.rib-tick { background: var(--rib-feed); box-shadow: 0 0 6px var(--rib-feed); }
+.rib-tick.nappy { background: var(--rib-nappy); box-shadow: 0 0 6px var(--rib-nappy); }
+.rib-pill { --pc: var(--rib-feed); display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 800; color: #fff; line-height: 1.3; white-space: nowrap;
+  background: var(--pc); box-shadow: 0 0 12px -2px var(--pc); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.rib-pill.feed { --pc: var(--rib-feed); }
+.rib-pill.night { --pc: var(--rib-night); }
+.rib-pill.nap { --pc: var(--rib-nap); }
+.rib-pill.nappy { --pc: var(--rib-nappy); }
+.rib-pill.sleep { background: linear-gradient(90deg, var(--rib-night), var(--rib-nap)); box-shadow: 0 0 12px -2px var(--rib-night); }
 .rib-key { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .rib-key .rib-pill { font-size: 11px; padding: 2px 8px; }
 .usual { border-top: 0; padding-top: 4px; gap: 4px; }
 .usual-tag { min-width: 0; text-align: right; font-size: 15px; }
 .usual-was { min-width: 128px; text-align: left; font-weight: 700; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+/* history rows: an edge in the main colour of the row's emoji, like the medicine rows */
+.list-row.tinted { position: relative; margin: 6px 0; padding: 9px 10px 9px 12px; background: linear-gradient(90deg, var(--mcA), rgba(127,127,127,.04) 75%); border: 1px solid var(--mcG); box-shadow: 0 0 14px -4px var(--mcG); overflow: hidden; }
+.list-row.tinted::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--mc); box-shadow: 0 0 10px var(--mc); }
+.list-row.tinted .row-ico { background: rgba(255,255,255,.35); border-color: var(--mcG); }

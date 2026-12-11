@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { tint } from '../lib/emojiTint.js';
 import { Board } from '../ui/Board.jsx';
 import { useState, useRef } from 'preact/hooks';
 import { fitCols } from '../lib/cols.js';
@@ -32,7 +33,7 @@ export function groupByDay(items, key = 'start') {
 export function FeedRow({ f, i = 0 }) {
   const s = feedSummary(f);
   return (
-    <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openFeed(f.type, f)}>
+    <button type="button" class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms`, ...tint(s.icon) }} onClick={() => openFeed(f.type, f)}>
       <span class="row-ico">{s.icon}</span>
       <span class="row-main">
         <span class="row-title">{s.title}<MilkTag t={s.tag} />{f.night && <span class="tag night">night</span>}</span>

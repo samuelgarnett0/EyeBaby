@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { tint } from '../lib/emojiTint.js';
 import { Fragment } from 'preact';
 import { useStore, getState, setState, childList, quickDefaultFor, updateSettings } from '../lib/store.js';
 import { predictFeeds, predictSleep, medStatus, nappyStats } from '../lib/stats.js';
@@ -422,7 +423,7 @@ function Recent({ size = 'normal' }) {
     ...sleeps.slice(0, size === 'big' ? 20 : 10).map((s) => ({ t: s.start, icon: s.kind === 'night' ? '🌙' : '💤', title: s.kind === 'night' ? 'Night sleep' : 'Nap', sub: s.end ? fmtDur(s.end - s.start) : 'asleep now', open: () => openSleepForm(s), x: s })),
     ...useStore((s) => s.nappies).slice(0, size === 'big' ? 20 : 10).map((n) => { const x = nappySummary(n); return { t: n.t, icon: x.icon, title: x.title + (n.bypass ? ' · bypassed' : ''), sub: x.detail, open: () => openNappy(n.kind, n), x: n }; }),
     ...useStore((s) => s.sick).slice(0, 4).map((x) => ({ t: x.t, icon: '🤮', title: 'Sick', sub: [SICK_AMOUNTS.find((a) => a.value === x.amount)?.label, SICK_COLOURS.find((c) => c.id === x.colour)?.label, x.projectile && 'projectile'].filter(Boolean).join(' · '), open: () => openSick(x), x })),
-    ...doses.slice(0, size === 'big' ? 10 : 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: m ? <MedGlyph m={m} photo={false} size={22} /> : '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)), x: d }; }),
+    ...doses.slice(0, size === 'big' ? 10 : 4).map((d) => { const m = meds.find((x) => x.id === d.medId); return { t: d.t, icon: m ? <MedGlyph m={m} photo={false} size={22} /> : '💊', title: m?.name || d.medName || 'Medicine', sub: d.dose ? (m ? fmtDoseAmt(m, d.dose) : `${d.dose} ${d.unit || ''}`) : '', open: () => (m ? openDose(d.medId, d) : openFixDoses(d)), x: d, color: m?.color }; }),
   ].sort((a, b) => b.t - a.t).slice(0, size === 'compact' ? 4 : size === 'big' ? 30 : 8);
   if (!events.length) return null;
   return (
@@ -431,7 +432,7 @@ function Recent({ size = 'normal' }) {
       {events.map((e, i) => (
         <Fragment key={i}>
         {size === 'big' && (i === 0 || fmtDay(events[i - 1].t) !== fmtDay(e.t)) && <div class="rec-day" key={`d${i}`}>{fmtDay(e.t)}</div>}
-        <button type="button" class="list-row pop-in" key={i} style={{ '--d': `${220 + i * 35}ms` }} onClick={e.open}>
+        <button type="button" class="list-row tinted pop-in" key={i} style={{ '--d': `${220 + i * 35}ms`, ...tint(typeof e.icon === 'string' ? e.icon : null, e.color) }} onClick={e.open}>
           <span class="row-ico">{e.icon}</span>
           <span class="row-main"><span class="row-title">{e.title}<MilkTag t={e.tag} /></span><span class="row-sub">{e.sub}</span></span>
           <RowTime x={e.x}>{size === 'big' ? fmtTime(e.t) : ago(e.t)}</RowTime>

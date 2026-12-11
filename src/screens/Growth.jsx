@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { tint } from '../lib/emojiTint.js';
 import { Board } from '../ui/Board.jsx';
 import { useStore, upsert, remove, getState, updateSettings } from '../lib/store.js';
 import { CENTILES, MEASURES, valueAtZ, centileOf, fmtCentile, growthFlags } from '../lib/growth.js';
@@ -158,7 +159,7 @@ export function GrowthPanel() {
         <Card class="list-card">
           <SectionTitle>Measurements</SectionTitle>
           {sorted.map((e, i) => (
-            <button type="button" class="list-row pop-in" key={e.id} style={{ '--d': `${Math.min(i, 10) * 30}ms` }} onClick={() => openGrowth(e)}>
+            <button type="button" class="list-row tinted pop-in" key={e.id} style={{ '--d': `${Math.min(i, 10) * 30}ms`, ...tint('📏') }} onClick={() => openGrowth(e)}>
               <span class="row-ico">📏</span>
               <span class="row-main">
                 <span class="row-title">{[e.weight && `${e.weight} kg`, e.length && `${e.length} cm`, e.head && `head ${e.head} cm`].filter(Boolean).join(' · ')}</span>

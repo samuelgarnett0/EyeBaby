@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "app.eyebaby.tracker"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 73
-        versionName "0.39.1-alpha"
+        versionCode 74
+        versionName "0.39.2-alpha"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

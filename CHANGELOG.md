@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.39.2-alpha · Colour at a glance
+
+- The day strip on Today has four clearly different colours: blue for feeds, violet for night sleep, teal for naps and amber for nappies, with bright solid pills to match.
+- History rows everywhere (Recent on Today, feeds, sleep, nappies, sick, growth, readings, appointments, play, screens, books and baths) have a coloured edge in the main colour of their emoji, like the medicine history, so you can spot what's what at a glance.
+
 ## 0.39.1-alpha · A clearer Today card
 
 - Today's day strip now says what its colours are: Feeds, Night, Naps and Nappies pills underneath, and nappy changes show on the strip too.

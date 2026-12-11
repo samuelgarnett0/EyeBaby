@@ -1,4 +1,5 @@
 import { ChildChip } from './Children.jsx';
+import { tint } from '../lib/emojiTint.js';
 import { Board } from '../ui/Board.jsx';
 import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
@@ -130,7 +131,7 @@ export function nappySummary(n) {
 export function NappyRow({ n, i = 0 }) {
   const s = nappySummary(n);
   return (
-    <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openNappy(n.kind, n)}>
+    <button type="button" class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms`, ...tint(s.icon) }} onClick={() => openNappy(n.kind, n)}>
       <span class="row-ico">{s.icon}</span>
       <span class="row-main">
         <span class="row-title">{s.title}{n.bypass && <span class="tag danger">bypassed</span>}{n.rash && <span class="tag">rash</span>}</span>

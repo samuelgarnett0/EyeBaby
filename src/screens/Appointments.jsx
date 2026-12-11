@@ -1,4 +1,5 @@
 // Doctor's, health visitor, hospital and jab appointments – with reminders,
+import { tint } from '../lib/emojiTint.js';
 import { Board } from '../ui/Board.jsx';
 // a "questions to ask" list and somewhere to jot down what was said.
 import { useState } from 'preact/hooks';
@@ -92,7 +93,7 @@ function ApptRow({ a, i = 0 }) {
   const soon = !a.done && a.t > Date.now() && a.t - Date.now() < 2 * DAY;
   const qs = (a.notes || '').split('\n').filter((x) => x.trim()).length;
   return (
-    <button type="button" class="list-row pop-in" style={{ '--d': `${i * 35}ms` }} onClick={() => openAppt(a)}>
+    <button type="button" class="list-row tinted pop-in" style={{ '--d': `${i * 35}ms`, ...tint(k.icon) }} onClick={() => openAppt(a)}>
       <span class="row-ico">{k.icon}</span>
       <span class="row-main">
         <span class="row-title">{apptTitle(a)}{a.done && <span class="tag">been</span>}</span>

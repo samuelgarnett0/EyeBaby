@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.39.1-alpha';
+export const VERSION = '0.39.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.39.2', title: 'Colour at a glance', was: null,
+    items: [
+      'The day strip on Today has four clearly different colours: blue for feeds, violet for night sleep, teal for naps and amber for nappies, with bright solid pills to match.',
+      'History rows everywhere (Recent on Today, feeds, sleep, nappies, sick, growth, readings, appointments, play, screens, books and baths) have a coloured edge in the main colour of their emoji, like the medicine history, so you can spot what\'s what at a glance.',
+    ],
+  },
   {
     v: '0.39.1', title: 'A clearer Today card', was: null,
     items: [
