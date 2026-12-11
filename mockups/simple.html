@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EveryCoo – easier to use (proposal)</title>
+<style>
+  :root { --accent: #5c4ea5; --text: #1f1a33; --muted: #6b6485; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, 'Nunito', system-ui, sans-serif; color: var(--text);
+    background: radial-gradient(60% 50% at 15% 10%, #bdf3fb 0, transparent 70%), radial-gradient(50% 50% at 90% 30%, #ddd2ff 0, transparent 70%), radial-gradient(50% 40% at 30% 100%, #ffd6ea 0, transparent 70%), #f4f1fb; padding: 28px; }
+  h1 { margin: 0 0 4px; font-size: 26px; } .lead { margin: 0 0 22px; color: var(--muted); max-width: 900px; line-height: 1.45; }
+  .row { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .cap { font-weight: 800; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .cap.now { color: #9a91b8; }
+  .phone { width: 300px; height: 620px; border-radius: 38px; padding: 14px 14px 0; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #e3f8fc, #efe9ff 55%, #fde8f3); box-shadow: 0 18px 50px rgba(40, 20, 90, .18), inset 0 0 0 7px #1d1530; }
+  .scr { padding: 16px 10px; height: 100%; overflow: hidden; }
+  .h { font-size: 24px; font-weight: 800; margin: 2px 4px 12px; }
+  .glass { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.8); border-radius: 18px; box-shadow: 0 4px 14px rgba(60,40,120,.08); }
+  .kid { display: flex; gap: 10px; align-items: center; padding: 10px; margin-bottom: 12px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: #ffe2b8; display: grid; place-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); } .grid.two .tile { aspect-ratio: 1.25; }
+  .tile { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; text-align: center; }
+  .tile b { font-size: 12px; } .tile small { font-size: 9.5px; color: var(--muted); line-height: 1.15; }
+  .tile .e { font-size: 24px; }
+  .tile.new { box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(60,40,120,.12); }
+  .row-card { padding: 10px 12px; margin-top: 10px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+  .bar { position: absolute; left: 22px; right: 22px; bottom: 16px; height: 52px; border-radius: 26px; display: flex; justify-content: space-around; align-items: center; font-size: 10px; font-weight: 700; color: var(--muted); }
+  .bar span { display: flex; flex-direction: column; align-items: center; gap: 2px; } .bar i { font-style: normal; font-size: 16px; }
+  .bar .on { color: var(--text); }
+  .tabs { display: flex; gap: 6px; overflow: hidden; margin: 0 0 12px; white-space: nowrap; }
+  .chip { padding: 6px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); }
+  .chip.on { background: #d9f4fb; box-shadow: inset 0 0 0 1.5px #67c9de; }
+  .card { padding: 12px; margin-bottom: 10px; font-size: 12px; }
+  .card b { font-size: 13px; }
+  .tl { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(80,60,140,.08); }
+  .tl:first-of-type { border-top: 0; }
+  .muted { color: var(--muted); }
+  .note { max-width: 330px; padding: 16px 18px; font-size: 13px; line-height: 1.5; }
+  .note h3 { margin: 0 0 8px; font-size: 15px; }
+  .note ul { margin: 6px 0 0; padding-left: 18px; } .note li { margin: 4px 0; }
+  .arrow { align-self: center; font-size: 34px; color: var(--accent); }
+  .map { margin-top: 26px; padding: 18px 20px; max-width: 1060px; }
+  .map table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .map td, .map th { text-align: left; padding: 7px 10px; border-top: 1px solid rgba(80,60,140,.1); vertical-align: top; }
+  .map th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-top: 0; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; background: rgba(92,78,165,.1); margin: 2px 3px 2px 0; font-size: 12px; }
+
+  .sec { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #8b84a8; margin: 12px 4px 6px; }
+  .heads { padding: 6px 10px; }
+  .hl { display: flex; gap: 8px; align-items: center; font-size: 12px; padding: 7px 0; border-bottom: 1px solid rgba(90,70,150,.08); }
+  .hl:last-child { border: 0; } .hl .g { flex: 1; } .hl .btn { font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: rgba(92,78,165,.12); color: var(--accent); }
+  .now { display: flex; gap: 8px; } .now .glass { flex: 1; padding: 9px 10px; font-size: 11px; } .now b { display: block; font-size: 16px; }
+  .q { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .q .glass { aspect-ratio: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; gap: 3px; } .q i { font-style: normal; font-size: 24px; }
+  .rec { padding: 4px 10px; } .rr { display: flex; gap: 8px; align-items: center; font-size: 12px; padding: 7px 0; } .rr .g { flex: 1; } .rr small { color: var(--muted); }
+  .pill { display: inline-block; font-size: 9.5px; font-weight: 800; color: #fff; padding: 1px 7px; border-radius: 99px; margin-left: 5px; vertical-align: 1px; }
+  .more { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--accent); margin-top: 10px; }
+  .sheet { position: absolute; left: 7px; right: 7px; bottom: 0; top: 70px; border-radius: 28px 28px 0 0; background: rgba(248,245,255,.97); padding: 16px 16px; box-shadow: 0 -10px 30px rgba(40,20,90,.15); }
+  .sheet h3 { margin: 0 0 12px; font-size: 19px; }
+  .big { text-align: center; font-size: 44px; font-weight: 800; margin: 4px 0 2px; } .big small { font-size: 15px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; } .chip { font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 99px; background: #fff; border: 1px solid rgba(90,70,150,.12); } .chip.on { background: #d9f3fb; border-color: #9fdcef; } .chip.dash { border-style: dashed; color: var(--accent); }
+  .sum { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 12.5px; margin-top: 7px; } .sum .g { flex: 1; } .sum small { display: block; color: var(--muted); font-size: 10.5px; } .sum .ch { color: #a39cc0; font-size: 14px; }
+  .cta { margin-top: 14px; text-align: center; padding: 12px; border-radius: 16px; font-weight: 800; background: linear-gradient(90deg, #8ee6f4, #b7a9ff); }
+  .link { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--accent); margin-top: 10px; }
+  .wob { animation: wob .5s ease-in-out infinite alternate; position: relative; } @keyframes wob { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+  .wob::after { content: '✏️'; position: absolute; top: -5px; right: -5px; font-size: 12px; background: #fff; border-radius: 50%; padding: 2px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .gear { position: absolute; right: 26px; top: 34px; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-size: 16px; }
+  .pop { padding: 10px 12px; font-size: 12px; margin-top: 8px; } .pop b { display: block; margin-bottom: 4px; }
+  .tog { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 7px 0; } .sw { width: 30px; height: 18px; border-radius: 9px; background: linear-gradient(90deg,#8ee6f4,#b7a9ff); position: relative; } .sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; } .sw.off { background: #ddd8ea; } .sw.off::after { left: 2px; right: auto; }
+  .choice { padding: 12px; margin-top: 8px; font-size: 12px; } .choice b { font-size: 14px; display: block; margin-bottom: 3px; } .choice.on { box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(60,40,120,.12); }
+  .nudge { padding: 10px 12px; font-size: 11.5px; margin-top: 10px; display: flex; gap: 8px; align-items: center; background: rgba(255,247,220,.85); } .nudge .g { flex: 1; }
+  .ul { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 14px; max-width: 1100px; } .ul li { margin-bottom: 6px; }
+</style></head><body>
+<h1>Making EveryCoo easier to use – proposal</h1>
+<p class="lead">A mockup only – nothing here is built. Four ideas that work together: <b>one "needs you" card</b> instead of many banners, <b>short forms</b> that show only what usually changes, <b>edit things where you see them</b>, and a <b>simple start</b> that grows with you. Tell me which ones you like (or what to change) and I'll build just those.</p>
+<div class="row">
+
+<div class="col"><div class="cap">1 · Today: calm by default</div>
+<div class="phone"><div class="scr">
+  <div class="h">Good evening</div>
+  <div class="sec">Needs you</div>
+  <div class="glass heads">
+    <div class="hl">💧<span class="g">No wet nappy for <b>6h 10m</b></span><span class="btn">Log</span></div>
+    <div class="hl">💊<span class="g">Calpol can be given again</span><span class="btn">Give</span></div>
+    <div class="hl">🥄<span class="g"><span class="pill" style="background:#22c55e;margin:0 3px 0 0">Kenda</span> about 3 days left</span><span class="btn">Bought</span></div>
+  </div>
+  <div class="sec">Going on now</div>
+  <div class="now"><div class="glass">🍼 Bottle<b>1h 12m</b>left · 90 ml</div><div class="glass">😴 Asleep<b>42m</b>since 18:20</div></div>
+  <div class="sec">Log</div>
+  <div class="q"><div class="glass"><i>🍼</i>Bottle</div><div class="glass"><i>💧</i>Wet</div><div class="glass"><i>💩</i>Dirty</div><div class="glass"><i>😴</i>Sleep</div><div class="glass"><i>💊</i>Medicine</div><div class="glass"><i>＋</i>More</div></div>
+  <div class="sec">Recent</div>
+  <div class="glass rec"><div class="rr">🍼<span class="g">Bottle<span class="pill" style="background:#22c55e">Kenda</span></span><small>30m</small></div><div class="rr">💧<span class="g">Wet nappy</span><small>2h</small></div></div>
+  <div class="more">Show more cards ▾</div>
+</div></div></div>
+
+<div class="col"><div class="cap">2 · Short forms</div>
+<div class="phone"><div class="scr"><div class="sheet">
+  <h3>Bottle 🍼</h3>
+  <div class="big">150<small> ml</small></div>
+  <div class="chips"><span class="chip">90</span><span class="chip">120</span><span class="chip on">150 ★</span><span class="chip">180</span><span class="chip dash">✏️</span></div>
+  <div class="glass sum">🥛<span class="g">Kenda formula<small>same as last time</small></span><span class="ch">›</span></div>
+  <div class="glass sum">🕐<span class="g">Just now<small>tap to change the time</small></span><span class="ch">›</span></div>
+  <div class="glass sum">🍼<span class="g">From the bottle on the go<small>90 ml left after this</small></span><span class="ch">›</span></div>
+  <div class="cta">Save</div>
+  <div class="link">More details (notes, spit-up, who fed)</div>
+</div></div></div></div>
+
+<div class="col"><div class="cap">3 · Edit where you see it</div>
+<div class="phone"><div class="scr">
+  <div class="h">Today</div><div class="glass gear">⚙︎</div>
+  <div class="sec">Hold any button to change it</div>
+  <div class="q"><div class="glass wob"><i>🍼</i>Bottle</div><div class="glass wob"><i>💧</i>Wet</div><div class="glass wob"><i>💩</i>Dirty</div></div>
+  <div class="glass pop"><b>⚙︎ on every page = that page's settings</b>
+    <div class="tog">Tummy / hunger bar<span class="sw"></span></div>
+    <div class="tog">Ask if a new bottle was made<span class="sw"></span></div>
+    <div class="tog">Bottle sizes<span style="font-weight:700;color:var(--accent)">90 · 120 · 150 ›</span></div>
+    <div class="tog">Made bottle lasts<span style="font-weight:700;color:var(--accent)">2h ›</span></div>
+  </div>
+  <div class="glass pop"><b>🔍 Search settings</b><span style="color:var(--muted)">"bottle" → 4 settings across Feeding and Reminders</span></div>
+</div></div></div>
+
+<div class="col"><div class="cap">4 · Simple start, grows with you</div>
+<div class="phone"><div class="scr">
+  <div class="h">How much do you want?</div>
+  <div class="glass choice on"><b>Keep it simple</b>Feeds, sleep, nappies and medicine. Everything else stays tucked away.</div>
+  <div class="glass choice"><b>A bit more</b>Adds growth, milestones, health and the made-bottle timer.</div>
+  <div class="glass choice"><b>Everything</b>Every tracker and card, like now.</div>
+  <div class="nudge">💡<span class="g">You've logged 20 bottles. Want EveryCoo to keep count of your formula tub?</span><span class="btn" style="font-weight:700;color:var(--accent)">Yes</span></div>
+  <div class="nudge">💡<span class="g">Lots of naps logged – try the sleep predictions?</span><span class="btn" style="font-weight:700;color:var(--accent)">Show me</span></div>
+</div></div></div>
+
+</div>
+<h2 style="margin-top:30px">Also, smaller fixes across the app</h2>
+<ul class="ul">
+<li><b>One word for one thing</b> – e.g. "Made bottle", "bottle on the go" and "made-up bottle" become one name; "Wee/Wet", "Poo/Dirty" picked once and used everywhere.</li>
+<li><b>Every list of amounts or choices is editable in place</b> with the same ✏️ chip used for bottle sizes now.</li>
+<li><b>Undo instead of "are you sure?"</b> – deleting shows "Deleted · Undo" for a few seconds, so fewer pop-ups.</li>
+<li><b>First-time tips, one at a time</b> – a small hint the first time you open a page, never a wall of text.</li>
+<li><b>Fewer Today cards by default</b> – the rest under "Show more cards", and you can still pin any back.</li>
+</ul>
+</body></html>
