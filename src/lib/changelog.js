@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.34.0-alpha';
+export const VERSION = '0.34.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.34.1', date: '2026-12-11', title: 'See the cards before you add them', was: null,
+    items: [
+      '"＋ Add a card" now opens big category tiles (Today, Feeding, Sleep, Nappies, Health, Growing and more), each showing how many cards it has and how many are already on Today.',
+      'Tap a category to see its cards as live previews, with your real numbers, so you can see exactly what you are adding. Tap ＋ Add, or ✓ On Today to take it off again. Search still finds cards across every category.',
+      'Adding cards to Today, and moving, hiding and deleting cards on any page, is part of Pro.',
+    ],
+  },
   {
     v: '0.34.0', date: '2026-12-11', title: 'Where it happened, and a photo overview', was: null,
     items: [

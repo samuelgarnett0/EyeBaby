@@ -16,7 +16,7 @@ export const FREE_SOUNDS = ['white', 'shush'];
 /** What Pro adds, shown in the upgrade sheet. */
 export const PRO_LIST = [
   ['👨‍👩‍👧', 'More than one child', 'Switch between children, share medicines between siblings'],
-  ['🎨', 'Make it yours', 'Rearrange and resize the Today board, edit Quick log, pick the bottom bar, colours and moving background'],
+  ['🎨', 'Make it yours', 'Add any card to Today, and move, resize, hide or delete cards on every page, edit Quick log, pick the bottom bar, colours and moving background'],
   ['📈', 'Insights', 'Sleep sweet spots and nap predictions, trends, patterns and centile charts'],
   ['📄', 'PDF reports', 'Health summaries for the GP or health visitor, carer handovers, full records'],
   ['📱', 'The big widget', '8 buttons plus the latest feed, nappy and sleep, your own buttons and styles (the small widget is free)'],

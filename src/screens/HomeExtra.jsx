@@ -118,67 +118,106 @@ function useCatalog() {
   return { node, hosts, map };
 }
 
+/** A small, live, untouchable copy of a card, so you can see what you're adding. */
+function Preview({ children }) {
+  // The inner card is scaled to 0.6, which doesn't shrink its layout box: size the frame to fit, up to 170px
+  const [h, setH] = useState(170);
+  const [inner, setInner] = useState(null);
+  useEffect(() => {
+    if (!inner) return;
+    const fit = () => setH(Math.max(40, Math.min(170, Math.ceil(inner.offsetHeight * 0.6))));
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(inner);
+    return () => ro.disconnect();
+  }, [inner]);
+  return <div class={`ac-prev ${h >= 170 ? 'clip' : ''}`} style={{ height: `${h}px` }} aria-hidden="true"><div ref={setInner} class="ac-prev-inner">{children}</div></div>;
+}
+
+/** Preview of one card from a page's board (same trick as on Today: the page renders out of sight). */
+function BoardPreview({ h, card }) {
+  const [el, setEl] = useState(null);
+  const ctx = useMemo(() => ({ board: h.board, card, el }), [h.board, card, el]);
+  return (
+    <Preview>
+      <div ref={setEl} />
+      {el && <PickCtx.Provider value={ctx}><div hidden><h.Host /></div></PickCtx.Provider>}
+    </Preview>
+  );
+}
+
+function CardTile({ label, sub, on, onToggle, children }) {
+  return (
+    <button type="button" class={`ac-tile ${on ? 'on' : ''}`} onClick={onToggle}>
+      <span class="ac-tile-head"><span class="grow"><b>{label}</b>{sub && <small>{sub}</small>}</span><span class="ac-add">{on ? '✓ On Today' : '＋ Add'}</span></span>
+      {children}
+    </button>
+  );
+}
+
 function AddCard({ homeCards }) {
   const s = useStore();
   const [q, setQ] = useState('');
+  const [cat, setCat] = useState(null);
   const { node, hosts, map } = useCatalog();
   const layout = s.settings.homeLayout || {};
   const hidden = new Set(layout.hidden || []);
-  const extras = homeExtras(s);
-  const on = (b, c) => extras.some((x) => x.board === b && x.card === c) && !hidden.has(extraId(b, c));
-  const match = (t) => !q || t.toLowerCase().includes(q.toLowerCase());
   const removed = new Set(layout.removed || []);
+  const extras = homeExtras(s);
+  const onX = (b, c) => extras.some((x) => x.board === b && x.card === c) && !hidden.has(extraId(b, c));
+  const onHome = (c) => !hidden.has(c.id) && !removed.has(c.id);
+  const match = (t) => !q || t.toLowerCase().includes(q.toLowerCase());
   const toggleHome = (c) => {
     haptic('light');
-    const shown = !hidden.has(c.id) && !removed.has(c.id);
     const h = new Set(layout.hidden || []);
     const r = new Set(layout.removed || []);
-    if (shown) r.add(c.id); else { h.delete(c.id); r.delete(c.id); }
+    if (onHome(c)) r.add(c.id); else { h.delete(c.id); r.delete(c.id); }
     updateSettings({ homeLayout: { ...layout, hidden: [...h], removed: [...r] } });
   };
   const toggle = (h, c) => {
     haptic('light');
-    if (on(h.board, c.id)) removeExtra(h.board, c.id); else addExtra(h.board, c.id, c.label);
+    if (onX(h.board, c.id)) removeExtra(h.board, c.id); else addExtra(h.board, c.id, c.label);
   };
-  const today = homeCards.filter((c) => c.hideable !== false && match(c.label));
+  // every category with the cards it offers
+  const today = homeCards.filter((c) => c.hideable !== false);
+  const cats = [
+    { id: 'today', label: 'Today', icon: '🏠', items: today.map((c) => ({ key: c.id, label: c.label, sub: null, on: onHome(c), toggle: () => toggleHome(c), prev: <Preview>{c.render('normal')}</Preview> })) },
+    ...CATS.map((ct) => ({
+      ...ct,
+      items: hosts.filter((h) => h.cat === ct.id).flatMap((h) => (map.get(h.board)?.cards || []).map((c) => ({
+        key: `${h.board}/${c.id}`, label: c.label, sub: `${h.icon} ${h.label}`, on: onX(h.board, c.id), toggle: () => toggle(h, c), prev: <BoardPreview h={h} card={c.id} />,
+      }))),
+    })),
+  ].filter((c) => c.items.length);
+  const open = cats.find((c) => c.id === cat);
+  const found = q ? cats.flatMap((c) => c.items.filter((i) => match(i.label) || match(i.sub || '') || match(c.label))) : [];
+  const tiles = (items) => <div class="ac-tiles">{items.map((i) => <CardTile key={i.key} label={i.label} sub={i.sub} on={i.on} onToggle={i.toggle}>{i.prev}</CardTile>)}</div>;
   return (
     <div class="form add-card">
       {node}
-      <input class="input" type="search" placeholder="🔍 Search cards" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
-      <p class="muted small">Put any card from any page on Today, so you can stay on one screen. New cards go to the bottom – hold one to move it. Tap ✓ to take it off again.</p>
-      {today.length > 0 && (
-        <div class="ac-cat">
-          <div class="ac-head">🏠 Today</div>
-          <div class="ac-grid">
-            {today.map((c) => { const yes = !hidden.has(c.id) && !removed.has(c.id); return (
-              <button type="button" key={c.id} class={`ac-item ${yes ? 'on' : ''}`} onClick={() => toggleHome(c)}>
-                <span class="ac-ico">{c.icon}</span><span class="grow">{c.label}</span><span class="ac-pl">{yes ? '✓' : '＋'}</span>
-              </button>
-            ); })}
-          </div>
+      <input class="input" type="search" placeholder="🔍 Search all cards" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+      {q ? (found.length ? tiles(found) : <p class="muted small center">No cards match “{q}”.</p>) : open ? (
+        <div class="pop-in" key={open.id}>
+          <button type="button" class="ac-back" onClick={() => { haptic('light'); setCat(null); }}>‹ All categories</button>
+          <div class="ac-cat-title">{open.icon} {open.label}</div>
+          {tiles(open.items)}
         </div>
-      )}
-      {CATS.map((cat) => {
-        const groups = hosts.filter((h) => h.cat === cat.id).map((h) => ({ h, cards: (map.get(h.board)?.cards || []).filter((c) => match(c.label) || match(h.label)) })).filter((g) => g.cards.length);
-        if (!groups.length) return null;
-        return (
-          <div class="ac-cat" key={cat.id}>
-            <div class="ac-head">{cat.icon} {cat.label}</div>
-            {groups.map(({ h, cards }) => (
-              <div key={h.board}>
-                {groups.length > 1 && <div class="ac-sub">{h.icon} {h.label}</div>}
-                <div class="ac-grid">
-                  {cards.map((c) => { const yes = on(h.board, c.id); return (
-                    <button type="button" key={c.id} class={`ac-item ${yes ? 'on' : ''}`} onClick={() => toggle(h, c)}>
-                      <span class="grow">{c.label}</span><span class="ac-pl">{yes ? '✓' : '＋'}</span>
-                    </button>
-                  ); })}
-                </div>
-              </div>
-            ))}
+      ) : (
+        <>
+          <p class="muted small">Put any card from any page on Today, so you can stay on one screen. Pick a category to see its cards.</p>
+          <div class="ac-cats">
+            {cats.map((c) => {
+              const n = c.items.filter((i) => i.on).length;
+              return (
+                <button type="button" key={c.id} class="ac-catbtn" onClick={() => { haptic('light'); setCat(c.id); }}>
+                  <span class="ac-cat-ico">{c.icon}</span>
+                  <b>{c.label}</b>
+                  <small>{c.items.length} card{c.items.length === 1 ? '' : 's'}{n ? ` · ${n} on Today` : ''}</small>
+                </button>
+              );
+            })}
           </div>
-        );
-      })}
+        </>
+      )}
     </div>
   );
 }

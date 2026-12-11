@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.34.1-alpha · See the cards before you add them
+_2026-12-11_
+
+- "＋ Add a card" now opens big category tiles (Today, Feeding, Sleep, Nappies, Health, Growing and more), each showing how many cards it has and how many are already on Today.
+- Tap a category to see its cards as live previews, with your real numbers, so you can see exactly what you are adding. Tap ＋ Add, or ✓ On Today to take it off again. Search still finds cards across every category.
+- Adding cards to Today, and moving, hiding and deleting cards on any page, is part of Pro.
+
 ## 0.34.0-alpha · Where it happened, and a photo overview
 _2026-12-11_
 
