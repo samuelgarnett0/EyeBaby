@@ -92,10 +92,10 @@ export function SleepTimerCard() {
           <div>
             <div class="muted small">{p.current.kind === 'night' ? 'Night sleep' : 'Napping'} since {fmtTime(p.current.start)}</div>
             <div class="big-clock">{fmtElapsed(el)}</div>
-            {p.wakeAt && <div class="muted small">Usually wakes ~{fmtTime(p.wakeAt)} ({until(p.wakeAt)})</div>}
           </div>
         </div>
         <div class="progress"><span style={{ width: `${prog * 100}%` }} /></div>
+        <NextSleepPill p={p} now={now} />
         <Btn class="full" onClick={wakeUp}><Icon name="sun" size={18} /> Wake up</Btn>
       </Card>
     );
@@ -111,11 +111,33 @@ export function SleepTimerCard() {
         </div>
       </div>
       {p.awakeSince && <div class="progress"><span style={{ width: `${Math.min(100, ((now - p.awakeSince) / p.wakeWindow) * 100)}%` }} class={now - p.awakeSince > p.wakeWindow ? 'over' : ''} /></div>}
+      <NextSleepPill p={p} now={now} />
       <div class="row gap">
         <Btn class="grow" onClick={() => startSleep('nap')}>💤 Start nap</Btn>
         <Btn class="grow" kind="secondary" onClick={() => startSleep('night')}>🌙 Bedtime</Btn>
       </div>
     </Card>
+  );
+}
+
+/** The next thing to expect: when they'll probably wake (asleep), or the next nap / bedtime (awake). */
+function NextSleepPill({ p, now }) {
+  const soon = (t) => (t > now ? `in ${fmtDur(t - now)}` : t > now - 90 * 60e3 ? `${fmtDur(now - t)} ago` : null);
+  if (p.asleep) {
+    if (!p.wakeAt) return <div class="next-sleep muted">⏰ Wake-up estimate after a few more {p.current.kind === 'night' ? 'nights' : 'naps'}</div>;
+    const w = soon(p.wakeAt);
+    return <div class="next-sleep">⏰ Expected to wake <b>~{fmtTime(p.wakeAt)}</b>{w && <span> · {w}</span>}</div>;
+  }
+  // next nap if there is one before bedtime, otherwise bedtime
+  const nap = p.nextNap && (!p.bedtime || p.nextNap < p.bedtime) ? p.nextNap : null;
+  const t = nap || p.bedtime;
+  if (!t) return p.awakeSince ? null : <div class="next-sleep muted">😴 Log a sleep to see when the next one is due</div>;
+  const w = soon(t);
+  const late = t <= now;
+  return (
+    <div class={`next-sleep ${late ? 'due' : ''}`}>
+      {nap ? '😴' : '🌙'} {late ? (nap ? 'Nap due' : 'Bedtime') : nap ? 'Next nap' : 'Bedtime'} <b>~{fmtTime(t)}</b>{w && <span> · {w}</span>}
+    </div>
   );
 }
 

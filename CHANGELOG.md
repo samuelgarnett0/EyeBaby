@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.32.6-alpha · What's next on the sleep card
+_2026-12-11_
+
+- The sleep card on Today now shows what to expect next: while awake, the next nap or bedtime (e.g. "Next nap ~14:30 · in 25m"), turning amber once it's due; while asleep, when they'll probably wake.
+
 ## 0.32.5-alpha · Bottle sizes you can change
 _2026-12-11_
 

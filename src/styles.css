@@ -2092,3 +2092,10 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .preset-del .x { margin-left: 4px; font-size: 11px; opacity: .6; }
 .preset-del { border-color: color-mix(in srgb, #ef4444 35%, transparent); }
 .mini-btn.on { background: color-mix(in srgb, var(--accent) 32%, transparent); color: var(--text); font-weight: 700; }
+
+/* sleep card: next expected sleep / wake */
+.next-sleep { margin: 2px 0 12px; padding: 9px 14px; border-radius: 14px; font-size: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
+.next-sleep b { font-size: 16px; }
+.next-sleep span { opacity: .75; }
+.next-sleep.muted { font-size: 12.5px; background: none; }
+.next-sleep.due { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); }

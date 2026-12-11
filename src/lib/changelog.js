@@ -1,9 +1,15 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.32.5-alpha';
+export const VERSION = '0.32.6-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.32.6', date: '2026-12-11', title: 'What\'s next on the sleep card', was: null,
+    items: [
+      'The sleep card on Today now shows what to expect next: while awake, the next nap or bedtime (e.g. "Next nap ~14:30 · in 25m"), turning amber once it\'s due; while asleep, when they\'ll probably wake.',
+    ],
+  },
   {
     v: '0.32.5', date: '2026-12-11', title: 'Bottle sizes you can change', was: null,
     items: [

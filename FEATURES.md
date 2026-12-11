@@ -60,6 +60,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Feature | Tier |
 |---|---|
 | Sleep timer, naps vs night, add a past sleep with "X min ago" chips, "Still asleep" or "Woke up at…" | FREE |
+| Sleep card shows what to expect next: next nap or bedtime while awake (amber once due), expected wake time while asleep | FREE |
 | Sleep predictions (wake windows, nap sweet spots, likely wake and bedtime) | PRO |
 | Week view (seven days of sleep and feeds side by side) | PRO |
 | **Sleep sounds**, generated on the phone, keep playing with the screen off, with a volume control and a fade-out timer. White noise and Shush are free | FREE (2 sounds) |
