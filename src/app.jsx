@@ -137,18 +137,9 @@ export function App() {
       const y = el.scrollTop;
       const dy = y - last; last = y;
       acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
-      if (y < 140) { if (root.dataset.topbar === '1') home(); else if (root.dataset.topbar !== 'home') set('topbar', '0'); }
+      if (y < 140) set('topbar', '0');
       else if (acc > 12) set('topbar', '0');
       else if (acc < -14) set('topbar', '1');
-    };
-    // Back at the top: the pill shrinks into a little ball and pops up out of sight.
-    let homeT = 0;
-    const home = () => {
-      const pill = document.querySelector('.top-bar-pill');
-      if (pill) { const r = pill.getBoundingClientRect(); root.style.setProperty('--ball', String(Math.min(1, r.height / Math.max(1, r.width)))); }
-      set('topbar', 'home');
-      clearTimeout(homeT);
-      homeT = setTimeout(() => { if (root.dataset.topbar === 'home') set('topbar', '0'); }, 640);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
     el.addEventListener('scroll', on, { passive: true });

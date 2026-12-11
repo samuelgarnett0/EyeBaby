@@ -33,7 +33,7 @@ These tags show the *current* split, which is what's up for discussion.
 | "Logged by" pills showing who logged an entry (when shared with a partner); setting auto/always/never | FREE |
 | "Already logged?" warning when a partner logged the same thing minutes ago | FREE |
 | Once-a-day parent check-in (five faces, gentle support for low days) | FREE |
-| Slim header pill that drops in on scroll-up and glides back on reaching the top | FREE |
+| Slim header pill that drops in on scroll-up and slides back up out of sight on scroll-down or at the top | FREE |
 
 ## 2. Feeding
 

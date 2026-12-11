@@ -1,9 +1,15 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.33.0-alpha';
+export const VERSION = '0.33.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.33.1', date: '2026-12-11', title: 'Calmer top bar', was: null,
+    items: [
+      'The name pill at the top now simply slides up out of sight when you scroll down or get back to the top – no more squashing into a coloured ball, which could leave a ghostly smudge behind.',
+    ],
+  },
   {
     v: '0.33.0', date: '2026-12-11', title: 'Any card on Today', was: null,
     items: [

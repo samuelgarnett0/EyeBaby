@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.33.1-alpha · Calmer top bar
+_2026-12-11_
+
+- The name pill at the top now simply slides up out of sight when you scroll down or get back to the top – no more squashing into a coloured ball, which could leave a ghostly smudge behind.
+
 ## 0.33.0-alpha · Any card on Today
 _2026-12-11_
 

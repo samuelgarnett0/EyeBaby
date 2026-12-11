@@ -1305,23 +1305,12 @@ textarea.input { resize: none; }
 .lang-pill { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--chip-bg); border: 1px solid var(--glass-border); }
 .word-lang { display: block; font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
 
-/* top bar: a slim pill, centred at the top, that drops in when you scroll back up and
-   glides back into the page's own name when you return to the top */
+/* top bar: a slim pill, centred at the top, that drops in when you scroll back up
+   and simply slides back up out of sight when you scroll down or return to the top */
 .top-bar { position: fixed; left: 50%; top: calc(var(--safe-top) + 8px); z-index: 50; pointer-events: none;
-  transform: translate(-50%, -160%) scale(.9); opacity: 0;
-  transition: transform 460ms var(--spring-soft), opacity 220ms ease; will-change: transform, opacity; }
-html[data-topbar='1'] .top-bar { transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto; }
-/* back at the top: squash into a ball, then pop up and away */
-html[data-topbar='home'] .top-bar { transform: translate(-50%, 0); opacity: 0; transition: opacity 0s linear 600ms; pointer-events: none; }
-html[data-topbar='home'] .top-bar-pill { animation: pill-ball 600ms cubic-bezier(.3,.7,.3,1) forwards; background: color-mix(in srgb, var(--accent) 75%, transparent); transition: background 180ms ease; }
-html[data-topbar='home'] .top-bar-pill > * { animation: pill-fade 160ms ease-out forwards; }
-@keyframes pill-ball {
-  0% { transform: none; }
-  38% { transform: scale(var(--ball, .2), 1); border-radius: 99px; }
-  52% { transform: scale(calc(var(--ball, .2) * 1.15), 1.15); }
-  100% { transform: translateY(-140px) scale(calc(var(--ball, .2) * .4), .4); opacity: 0; }
-}
-@keyframes pill-fade { to { opacity: 0; } }
+  transform: translate(-50%, calc(-100% - var(--safe-top) - 16px)); opacity: 0;
+  transition: transform 380ms cubic-bezier(.3, .7, .3, 1), opacity 0s linear 380ms; will-change: transform; }
+html[data-topbar='1'] .top-bar { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; transition: transform 460ms var(--spring-soft), opacity 0s; }
 html[data-boardedit='1'] .top-bar { transform: translate(-50%, -160%); opacity: 0; pointer-events: none; }
 .top-bar-pill { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 5px; border-radius: 99px; max-width: min(78vw, 360px);
   background: linear-gradient(180deg, var(--topbar-a), var(--topbar-b));
