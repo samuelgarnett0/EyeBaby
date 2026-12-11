@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fitCols } from '../lib/cols.js';
 import { haptic } from '../lib/native.js';
 import { onBack } from '../lib/nav.js';
+import { toast } from './kit.jsx';
 
 const LONG_MS = 450;   // hold to start editing
 const EDIT_MS = 140;   // hold to pick up a card while editing
@@ -29,12 +30,19 @@ export function useWide(px = 720) {
 
 /** Fill in defaults so new cards always appear somewhere. */
 export function resolveLayout(cards, layout = {}) {
-  const ids = cards.map((c) => c.id);
+  const removed = layout.removed || [];
+  const ids = cards.map((c) => c.id).filter((id) => !removed.includes(id));
   const order = [...(layout.order || []).filter((id) => ids.includes(id)), ...ids.filter((id) => !(layout.order || []).includes(id))];
   const side = {};
   cards.forEach((c) => { side[c.id] = layout.side?.[c.id] || (c.tall ? 'right' : 'left'); });
-  return { order, hidden: (layout.hidden || []).filter((id) => ids.includes(id)), size: { ...(layout.size || {}) }, side };
+  return { order, hidden: (layout.hidden || []).filter((id) => ids.includes(id)), size: { ...(layout.size || {}) }, side, removed };
 }
+
+const TrashIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+  </svg>
+);
 
 const EyeIcon = ({ off }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -53,7 +61,7 @@ class CardBody extends Component {
 const EDGE = 110;           // px from the top/bottom of the screen where dragging scrolls the page
 const MAX_SPEED = 22;       // px per frame
 
-export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen', locked, columns = true }) {
+export function CardBoard({ cards, layout, onChange, editing, setEditing, title = 'home screen', locked, columns = true, comeBack = 'Reset brings it back' }) {
   const wideScreen = useWide();
   useEffect(() => { fitCols(); });
   const wide = columns && wideScreen;
@@ -234,7 +242,7 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
   const onDown = (id) => (e) => {
     if (e.button > 0 || drag.current) return;
     if (!editRef.current && e.target.closest?.('.quick-grid .quick, input, textarea, select, .no-board-hold, .hold-btn, .cat-scroll')) return;
-    if (e.target.closest?.('.cb-eye, .cb-sizes, .cb-lock, .cb-arrows')) return;
+    if (e.target.closest?.('.cb-eye, .cb-del, .cb-sizes, .cb-lock, .cb-arrows')) return;
     cleanup();
     pending.current = { id, cx: e.clientX, cy: e.clientY, timer: setTimeout(pickUp, editRef.current ? EDIT_MS : LONG_MS) };
     window.addEventListener('pointermove', onMove);
@@ -248,6 +256,16 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
     haptic('light');
     const hidden = live.hidden.includes(id) ? live.hidden.filter((x) => x !== id) : [...live.hidden, id];
     onChange({ ...live, hidden });
+  };
+  // delete: off the board altogether (not just hidden). A card can bring its own (e.g. a borrowed card is dropped);
+  // otherwise it's remembered in layout.removed until it's added back or the board is reset.
+  const del = (id) => {
+    const c = byId[id];
+    haptic('medium');
+    const before = liveRef.current;
+    if (c.onDelete) c.onDelete();
+    else onChange({ ...before, removed: [...(before.removed || []), id], hidden: before.hidden.filter((x) => x !== id) });
+    toast(`${c.label} deleted`, 'ok', { label: 'Undo', run: () => (c.onUndo ? c.onUndo() : onChange(before)) });
   };
   const setSize = (id, v) => { haptic('light'); onChange({ ...live, size: { ...live.size, [id]: v } }); };
   // ↑ ↓ for people who'd rather not drag: swap with the neighbour in the same column
@@ -289,6 +307,7 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
             {c.hideable !== false
               ? <button type="button" class={`cb-eye ${hidden ? 'off' : ''}`} aria-label={hidden ? `Show ${c.label}` : `Hide ${c.label}`} onClick={() => toggleHide(id)}><EyeIcon off={hidden} /></button>
               : <span class="cb-lock" title={`${c.label} is always shown`}>🔒</span>}
+            {c.hideable !== false && <button type="button" class="cb-del" aria-label={`Delete ${c.label}`} title={comeBack} onClick={() => del(id)}><TrashIcon /></button>}
             {c.sizes !== false && !hidden && (
               <span class="cb-sizes" style={{ '--i': sizeIdx }} role="radiogroup" aria-label={`${c.label} size`}>
                 <i class="cb-thumb" />
@@ -306,7 +325,7 @@ export function CardBoard({ cards, layout, onChange, editing, setEditing, title 
     <div ref={board} class={`card-board ${wide ? 'wide' : ''} ${editing ? 'editing' : ''} ${dragId ? 'dragging' : ''}`}>
       {editing && createPortal(
         <div class="cb-bar glass-strong pop-in">
-          <div class="grow"><b>Editing {title}</b><small>Drag{wide ? ' (left or right)' : ''} or use ▲▼ · back to finish</small></div>
+          <div class="grow"><b>Editing {title}</b><small>Drag{wide ? ' (left or right)' : ''} or use ▲▼ · 👁 hide · 🗑 delete</small></div>
           <button type="button" class="link small" onClick={() => { haptic('light'); onChange({}); }}>Reset</button>
           <button type="button" class="btn btn-primary cb-done" onClick={() => { haptic('success'); setEditing(false); }}>Done</button>
         </div>,

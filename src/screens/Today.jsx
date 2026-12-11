@@ -587,7 +587,7 @@ export function TodayScreen() {
         </div>
       </header>
       <CardBoard cards={cards} layout={layout} editing={editing} setEditing={setEditing} locked={pro ? null : () => openPro('Arranging the Today screen')}
-        onChange={(l) => updateSettings({ homeLayout: l })} />
+        onChange={(l) => updateSettings({ homeLayout: l })} comeBack="＋ Add a card brings it back" />
       <button type="button" class={`add-card-btn ${editing ? 'big' : ''}`} onClick={() => { haptic('light'); openAddCard(HOME_CARDS); }}>＋ Add a card</button>
       {!editing && !s.settings.homeLayout && <p class="muted small center board-hint">Hold any card to move, resize or hide it</p>}
       <CheckInPopup />

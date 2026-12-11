@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.33.1-alpha';
+export const VERSION = '0.33.2-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.33.2', date: '2026-12-11', title: 'Delete cards, a living background', was: null,
+    items: [
+      'Hold a card to arrange things and there\'s now a 🗑 next to the 👁: delete takes a card off altogether rather than just hiding it, with Undo. On Today, "＋ Add a card" brings deleted cards back; on other pages, Reset does.',
+      'The background glow now slowly drifts for everyone (it was Pro only). Turn it off in Customise if you\'d rather a still background.',
+      'New: tilt your phone and the glow shifts a little, as if it sits behind the screen. Also in Customise, with its own off switch. It pauses while you scroll so everything stays smooth.',
+    ],
+  },
   {
     v: '0.33.1', date: '2026-12-11', title: 'Calmer top bar', was: null,
     items: [

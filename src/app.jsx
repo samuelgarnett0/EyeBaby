@@ -91,7 +91,7 @@ export function App() {
   const scroller = useRef();
 
   const childGlow = useStore((s) => s.baby.glow);
-  useEffect(() => { applyTheme(lookSettings(settings)); }, [childId, childGlow, settings.glow, settings.theme, settings.glass, settings.cards, settings.glowIntensity, settings.bgAnim, settings.pro]);
+  useEffect(() => { applyTheme(lookSettings(settings)); }, [childId, childGlow, settings.glow, settings.theme, settings.glass, settings.cards, settings.glowIntensity, settings.bgAnim, settings.bgTilt, settings.pro]);
   // Pause the moving background while the app is in the background (saves battery).
   useEffect(() => {
     const v = () => { document.documentElement.dataset.hidden = document.hidden ? '1' : '0'; };

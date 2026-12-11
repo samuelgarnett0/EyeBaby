@@ -1,3 +1,4 @@
+import { setTilt } from './tilt.js';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 // Ambient glow palettes. `blobs` drive the animated background, `accent` the UI.
 export const GLOWS = {
@@ -30,6 +31,7 @@ export function applyTheme(settings) {
   root.dataset.glass = settings.glass;
   root.dataset.cards = settings.cards || 'liquid';
   root.dataset.bganim = settings.bgAnim === false ? 'off' : 'on';
+  setTilt(settings.bgTilt !== false);
   const st = root.style;
   g.blobs.forEach((c, i) => st.setProperty(`--b${i + 1}`, c));
   st.setProperty('--accent', g.accent);

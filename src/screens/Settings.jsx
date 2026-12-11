@@ -234,9 +234,8 @@ function LookSettings() {
         <Field label="Two-column scrolling" hint="On tablets and unfolded phones. Each side: swipe one column and only that side moves. Classic: the whole page scrolls together.">
           <Segmented options={[{ value: 'split', label: 'Each side' }, { value: 'classic', label: 'Classic' }]} value={st.colScroll === 'classic' ? 'classic' : 'split'} onChange={(v) => set({ colScroll: v })} />
         </Field>
-        {pro ? <>
-          <Toggle label="Moving background" sub="The glow slowly drifts. Turn off to save battery" value={st.bgAnim} onChange={(v) => set({ bgAnim: v })} />
-        </> : <ProRow ico="🌊" title="Moving background" sub="The glow slowly drifts behind everything" />}
+        <Toggle label="Moving background" sub="The glow slowly drifts behind everything. Turn off to save battery" value={st.bgAnim !== false} onChange={(v) => set({ bgAnim: v })} />
+        <Toggle label="Tilt to move the glow" sub="Tilt your phone and the glow shifts a little, as if it sits behind the screen" value={st.bgTilt !== false} onChange={(v) => set({ bgTilt: v })} />
         <Toggle label="Haptic feedback" value={st.haptics} onChange={(v) => set({ haptics: v })} />
       </Card>
     </div>

@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.33.2-alpha · Delete cards, a living background
+_2026-12-11_
+
+- Hold a card to arrange things and there's now a 🗑 next to the 👁: delete takes a card off altogether rather than just hiding it, with Undo. On Today, "＋ Add a card" brings deleted cards back; on other pages, Reset does.
+- The background glow now slowly drifts for everyone (it was Pro only). Turn it off in Customise if you'd rather a still background.
+- New: tilt your phone and the glow shifts a little, as if it sits behind the screen. Also in Customise, with its own off switch. It pauses while you scroll so everything stays smooth.
+
 ## 0.33.1-alpha · Calmer top bar
 _2026-12-11_
 

@@ -87,7 +87,7 @@ export const defaultState = () => ({
     units: 'ml', temp: 'C', clock: '24', theme: 'system', glow: 'aurora',
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
     haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
-    parentName: '', wellbeing: true, bgAnim: true, dock: ['feed', 'sleep', 'health'],
+    parentName: '', wellbeing: true, bgAnim: true, bgTilt: true, dock: ['feed', 'sleep', 'health'],
     bottleLifeMin: 120, bottleFridgeH: 24, pumpTo: 'fridge', lastFormula: null,
     features: { tv: false, play: false, books: false, baths: false, occasions: false }, tvGoalMin: null,
     occasionRemind: [14, 7, 1, 0], occasionHour: 9, eastereggs: true,

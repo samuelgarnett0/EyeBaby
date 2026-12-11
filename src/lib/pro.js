@@ -16,7 +16,7 @@ export const FREE_SOUNDS = ['white', 'shush'];
 /** What Pro adds, shown in the upgrade sheet. */
 export const PRO_LIST = [
   ['👨‍👩‍👧', 'More than one child', 'Switch between children, share medicines between siblings'],
-  ['🎨', 'Make it yours', 'Rearrange and resize the Today board, edit Quick log, pick the bottom bar, colours and moving background'],
+  ['🎨', 'Make it yours', 'Rearrange and resize the Today board, edit Quick log, pick the bottom bar and colours'],
   ['📈', 'Insights', 'Sleep sweet spots and nap predictions, trends, patterns and centile charts'],
   ['📄', 'PDF reports', 'Health summaries for the GP or health visitor, carer handovers, full records'],
   ['📱', 'The big widget', '8 buttons plus the latest feed, nappy and sleep, your own buttons and styles (the small widget is free)'],
@@ -24,6 +24,5 @@ export const PRO_LIST = [
   ['🧸', 'Extra trackers', 'TV time, play, books, baths, birthdays & presents'],
 ];
 
-/** Look & feel actually used: free users get the standard colours and a still background. */
 /** The look actually applied: free users get the default; Pro users get their choice, or this child's own glow. */
-export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: earned(s).includes(st.glow) ? st.glow : 'aurora', glowIntensity: 1, bgAnim: false });
+export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: earned(s).includes(st.glow) ? st.glow : 'aurora', glowIntensity: 1 });

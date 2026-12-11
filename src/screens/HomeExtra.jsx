@@ -77,7 +77,8 @@ function ExtraCard({ x }) {
 
 /** The borrowed cards as CardBoard cards. */
 export function extraCards(s) {
-  return homeExtras(s).map((x) => ({ id: extraId(x.board, x.card), label: `${x.label} · ${HOST[x.board].label}`, icon: HOST[x.board].icon, sizes: false, render: () => <ExtraCard x={x} /> }));
+  return homeExtras(s).map((x) => ({ id: extraId(x.board, x.card), label: `${x.label} · ${HOST[x.board].label}`, icon: HOST[x.board].icon, sizes: false, render: () => <ExtraCard x={x} />,
+    onDelete: () => removeExtra(x.board, x.card), onUndo: () => addExtra(x.board, x.card, x.label) }));
 }
 
 export function addExtra(board, card, label) {
@@ -126,11 +127,14 @@ function AddCard({ homeCards }) {
   const extras = homeExtras(s);
   const on = (b, c) => extras.some((x) => x.board === b && x.card === c) && !hidden.has(extraId(b, c));
   const match = (t) => !q || t.toLowerCase().includes(q.toLowerCase());
+  const removed = new Set(layout.removed || []);
   const toggleHome = (c) => {
     haptic('light');
+    const shown = !hidden.has(c.id) && !removed.has(c.id);
     const h = new Set(layout.hidden || []);
-    h.has(c.id) ? h.delete(c.id) : h.add(c.id);
-    updateSettings({ homeLayout: { ...layout, hidden: [...h] } });
+    const r = new Set(layout.removed || []);
+    if (shown) r.add(c.id); else { h.delete(c.id); r.delete(c.id); }
+    updateSettings({ homeLayout: { ...layout, hidden: [...h], removed: [...r] } });
   };
   const toggle = (h, c) => {
     haptic('light');
@@ -146,7 +150,7 @@ function AddCard({ homeCards }) {
         <div class="ac-cat">
           <div class="ac-head">🏠 Today</div>
           <div class="ac-grid">
-            {today.map((c) => { const yes = !hidden.has(c.id); return (
+            {today.map((c) => { const yes = !hidden.has(c.id) && !removed.has(c.id); return (
               <button type="button" key={c.id} class={`ac-item ${yes ? 'on' : ''}`} onClick={() => toggleHome(c)}>
                 <span class="ac-ico">{c.icon}</span><span class="grow">{c.label}</span><span class="ac-pl">{yes ? '✓' : '＋'}</span>
               </button>

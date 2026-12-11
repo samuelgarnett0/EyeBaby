@@ -25,7 +25,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Editing, adding, removing and rearranging Quick log buttons | PRO |
 | "Optional extras" in Quick log + (Play, Story, Bath, Present, TV, School): adding one switches its category on | PRO (the categories are Pro) |
 | **Cards** on Today: Tummy (energy-bar style fullness), Up next, Today so far, Recent, Sleep, Coming up, medicine alerts, health alerts, made-bottle countdown, TV live timer, bath live timer, sleep sounds mini player, school day card, vaccines due card | FREE |
-| Card board editing: hold to wobble, drag to reorder, hide (eye), S/M/L sizes (large cards show more detail), Reset | PRO |
+| Card board editing: hold to wobble, drag to reorder, hide (eye), delete (🗑, with Undo), S/M/L sizes (large cards show more detail), Reset | PRO |
 | **Any card on Today**: "＋ Add a card" picker sorted by category (Feeding, Sleep, Nappies, Health, Growing, Everyday, Family life) with search; borrowed cards are the live originals with a "from …" link; hidden Today cards can be brought back | FREE |
 | Two-column layout on tablets and unfolded foldables | FREE |
 | Up next: estimates for next feed, nap and medicine from your own last 7 days | FREE |
@@ -136,7 +136,8 @@ These tags show the *current* split, which is what's up for discussion.
 | Category settings (feeding methods, units, bottle times, etc.) | FREE |
 | Arranging cards on every page (Feed, Sleep, Nappies, Health, Milestones, Growth, Allergies, Solids, the Everyday pages, Progress) | PRO |
 | Light, dark or system theme | FREE |
-| Colours and ambient glow (several palettes), glow intensity, moving background | PRO |
+| Colours and ambient glow (several palettes), glow intensity | PRO |
+| Moving background glow (slow drift) and tilt-to-move glow, each with an off switch | FREE |
 | A different glow for each child | PRO |
 | Reward glows: Friendship (1 friend), Golden hour (5 friends) | REWARD (usable without Pro) |
 | Card style: Liquid glass, Frosted glass, Soft, Raised (3D shadow), Solid | FREE |
@@ -222,7 +223,7 @@ These are listed there as always free:
    - Today board layout;
    - Quick log editing;
    - bottom bar;
-   - colours and moving background.
+   - colours.
 3. Insights: sleep sweet spots, nap predictions, trends, charts, week view, centile charts and the Progress page.
 4. PDF reports.
 5. The big home-screen widget and widget styles (the small widget is free).
