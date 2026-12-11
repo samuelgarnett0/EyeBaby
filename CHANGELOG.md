@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.33.3-alpha · Moving glow back in Pro
+_2026-12-11_
+
+- The drifting background and tilt-to-move glow are part of Pro again, each with its own switch in Customise.
+
 ## 0.33.2-alpha · Delete cards, a living background
 _2026-12-11_
 

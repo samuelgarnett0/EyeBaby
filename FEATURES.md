@@ -137,7 +137,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Arranging cards on every page (Feed, Sleep, Nappies, Health, Milestones, Growth, Allergies, Solids, the Everyday pages, Progress) | PRO |
 | Light, dark or system theme | FREE |
 | Colours and ambient glow (several palettes), glow intensity | PRO |
-| Moving background glow (slow drift) and tilt-to-move glow, each with an off switch | FREE |
+| Moving background glow (slow drift) and tilt-to-move glow, each with an off switch | PRO |
 | A different glow for each child | PRO |
 | Reward glows: Friendship (1 friend), Golden hour (5 friends) | REWARD (usable without Pro) |
 | Card style: Liquid glass, Frosted glass, Soft, Raised (3D shadow), Solid | FREE |
@@ -223,7 +223,7 @@ These are listed there as always free:
    - Today board layout;
    - Quick log editing;
    - bottom bar;
-   - colours.
+   - colours and moving background.
 3. Insights: sleep sweet spots, nap predictions, trends, charts, week view, centile charts and the Progress page.
 4. PDF reports.
 5. The big home-screen widget and widget styles (the small widget is free).
