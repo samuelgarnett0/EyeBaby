@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.35.0-alpha';
+export const VERSION = '0.35.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.35.1', date: '2026-12-11', title: 'A new look', was: null,
+    items: [
+      'New logo: a line-drawn dove carrying a heart, on the home screen, the launch screen, onboarding and What\'s new. On Android 13 and later it follows your wallpaper colours when themed icons are on.',
+      'The Play Store app is now just "EveryCoo". The test build is "EveryCoo OG", with a golden icon so the two are easy to tell apart.',
+    ],
+  },
   {
     v: '0.35.0', date: '2026-12-11', title: 'Ready for Google Play', was: null,
     items: [

@@ -1,0 +1,70 @@
+# One-off: creates the Play Store UPLOAD key for EveryCoo.
+#
+# Before running: add a repository secret KEY_EXPORT_PASSWORD (Settings → Secrets and variables → Actions),
+# any long password you'll remember. This repo is public, so the key only ever leaves the runner inside an
+# AES-256 encrypted .7z locked with that password, and the artifact is deleted after 1 day.
+#
+# Then: Actions → "Make Play upload key" → Run workflow. Download "everycoo-upload-key", open the .7z with
+# your KEY_EXPORT_PASSWORD (7-Zip on Windows, Keka / The Unarchiver on Mac), and inside SECRETS.txt you'll
+# find the four values to add as repository secrets. Keep the .7z somewhere safe (password manager / drive).
+name: Make Play upload key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    env:
+      EXPORT_PW: ${{ secrets.KEY_EXPORT_PASSWORD }}
+      ALREADY: ${{ secrets.UPLOAD_KEYSTORE_B64 != '' }}
+    steps:
+      - name: Check it's safe to make a key
+        run: |
+          if [ -z "$EXPORT_PW" ]; then echo "::error::Add the KEY_EXPORT_PASSWORD repository secret first"; exit 1; fi
+          if [ "${#EXPORT_PW}" -lt 12 ]; then echo "::error::KEY_EXPORT_PASSWORD should be at least 12 characters"; exit 1; fi
+          if [ "$ALREADY" = "true" ]; then echo "::error::UPLOAD_KEYSTORE_B64 is already set – an upload key exists. Delete that secret first if you really want a new key."; exit 1; fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Make the key
+        run: |
+          set -e
+          umask 077
+          W="$RUNNER_TEMP/key"; mkdir -p "$W"
+          PW=$(openssl rand -base64 33 | tr -d '/+=\n' | head -c 32)
+          echo "::add-mask::$PW"
+          keytool -genkeypair -v -storetype PKCS12 -keystore "$W/everycoo-upload.jks" -alias upload \
+            -keyalg RSA -keysize 4096 -validity 10000 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=EveryCoo, O=EveryCoo, C=GB" > /dev/null 2>&1
+          B64=$(base64 -w0 "$W/everycoo-upload.jks")
+          echo "::add-mask::$B64"
+          {
+            echo "EveryCoo – Google Play upload key ($(date -u +%Y-%m-%d))"
+            echo
+            echo "Add these four as repository secrets (Settings → Secrets and variables → Actions → New repository secret):"
+            echo
+            echo "UPLOAD_KEYSTORE_PASSWORD"; echo "$PW"; echo
+            echo "UPLOAD_KEY_PASSWORD"; echo "$PW"; echo
+            echo "UPLOAD_KEY_ALIAS"; echo "upload"; echo
+            echo "UPLOAD_KEYSTORE_B64"; echo "$B64"; echo
+            echo "Keep everycoo-upload.jks and this file safe. If the upload key is ever lost, Google Play"
+            echo "can reset it (Play Console → Setup → App signing → Request upload key reset)."
+          } > "$W/SECRETS.txt"
+          echo "SHA-256 fingerprint (safe to share, Play Console shows the same):"
+          keytool -list -keystore "$W/everycoo-upload.jks" -storepass "$PW" -alias upload | grep -i "SHA-256" || true
+          cd "$W" && 7z a -t7z -mhe=on -p"$EXPORT_PW" "$RUNNER_TEMP/everycoo-upload-key.7z" everycoo-upload.jks SECRETS.txt > /dev/null
+          rm -f everycoo-upload.jks SECRETS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: everycoo-upload-key
+          path: ${{ runner.temp }}/everycoo-upload-key.7z
+          retention-days: 1
+          if-no-files-found: error

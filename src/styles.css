@@ -500,7 +500,7 @@ textarea.input { resize: none; }
 .onboard { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--safe-top) + 20px) 18px calc(var(--safe-bottom) + 20px); overflow-y: auto; }
 .onboard-card { width: 100%; max-width: 440px; padding: 26px 20px; display: flex; flex-direction: column; gap: 16px; text-align: center; }
 .onboard-card .field { text-align: left; }
-.onboard-logo { font-size: 64px; }
+.onboard-logo { width: 96px; height: 96px; display: block; margin: 0 auto; border-radius: 50%; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
@@ -961,7 +961,7 @@ textarea.input { resize: none; }
 /* ---------------- changelog (0.11) ---------------- */
 .changelog { display: flex; flex-direction: column; gap: 16px; }
 .cl-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; }
-.cl-logo { font-size: 34px; }
+.cl-logo { width: 44px; height: 44px; border-radius: 50%; }
 .alpha-pill { display: inline-block; margin-left: 6px; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
   background: color-mix(in srgb, var(--accent) 25%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
 .cl-release { display: flex; flex-direction: column; gap: 4px; }

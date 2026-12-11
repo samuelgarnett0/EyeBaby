@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EveryCoo OG (our own phones): golden, so it's easy to tell apart from the Play Store app -->
+    <color name="ic_launcher_background">#DEB862</color>
+</resources>

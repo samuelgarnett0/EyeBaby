@@ -4,7 +4,7 @@ EveryCoo is an Android baby and child tracker (UK-focused, NHS-based guidance), 
 
 **Current plan for Pro:** one payment of **£9.99**, kept forever. No subscription. All future Pro updates are included.
 
-**Where the split applies:** only in the Play Store build ("EveryCoo store"). The personal test build has everything unlocked.
+**Where the split applies:** only in the Play Store app ("EveryCoo", sage icon). Our own build, "EveryCoo OG" (golden icon), has everything unlocked.
 
 **Tags:**
 - **[FREE]**: free today.

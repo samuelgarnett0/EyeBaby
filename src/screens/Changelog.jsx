@@ -9,7 +9,7 @@ function Changelog() {
   return (
     <div class="changelog">
       <div class="cl-hero glass">
-        <div class="cl-logo">🕊️</div>
+        <img class="cl-logo" src="./logo-mark.png" alt="" />
         <div><b>{APP_NAME}</b> <span class="alpha-pill">alpha</span><div class="muted small">Version {VERSION}. Thanks for helping shape it 💛</div></div>
       </div>
       {CHANGELOG.map((r, i) => (

@@ -2,6 +2,12 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.35.1-alpha · A new look
+_2026-12-11_
+
+- New logo: a line-drawn dove carrying a heart, on the home screen, the launch screen, onboarding and What's new. On Android 13 and later it follows your wallpaper colours when themed icons are on.
+- The Play Store app is now just "EveryCoo". The test build is "EveryCoo OG", with a golden icon so the two are easy to tell apart.
+
 ## 0.35.0-alpha · Ready for Google Play
 _2026-12-11_
 

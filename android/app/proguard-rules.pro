@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# EveryCoo's own plugins, widgets and services are small: keep them whole (reflection from Capacitor and the manifest)
+-keep class app.eyebaby.tracker.** { *; }

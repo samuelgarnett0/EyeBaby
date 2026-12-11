@@ -9,7 +9,29 @@ The store app (`app.eyebaby.tracker.store`, the `store` flavour) is the one for 
   - `dist-store` (`vite build --mode store`) → the store app, with **no Firebase code in it**.
 - `node scripts/flavor-assets.mjs` (after `npx cap sync android`) gives each app its own bundle.
 - CI fails if Firebase or analytics code ever shows up in the store APK.
-- For Play you need a signed **release** bundle: `./gradlew bundleStoreRelease`, signed with your upload key. CI only builds debug APKs. In a release build the "Preview only: unlock Pro without paying" button is hidden, and any test unlock is cleared.
+- In a release build the "Preview only: unlock Pro without paying" button is hidden, and any test unlock is cleared.
+
+## Apps and icons
+- **EveryCoo**: the Play Store app (`app.eyebaby.tracker.store`), sage icon.
+- **EveryCoo OG**: our own sideloaded app (`app.eyebaby.tracker`), golden icon, everything unlocked, self-updates from GitHub.
+- Icons are made from `branding/logo-source.jpg` by `python3 scripts/make-icons.py`. The script:
+  - lifts the dove off as clean line art;
+  - redraws the circle crisply;
+  - writes every launcher size, the themed (Android 13+) icon, the splash screen, the web icon and the in-app logo.
+- **Play listing icon:** `branding/play-store-icon-512.png` (512 × 512, no transparency).
+
+## Upload key and signed bundle (one-off setup)
+This repo is public, so the key never leaves GitHub unencrypted.
+1. Add a repository secret **`KEY_EXPORT_PASSWORD`**: any long password you'll remember. Find it under Settings → Secrets and variables → Actions → New repository secret.
+2. Go to Actions → **Make Play upload key** → **Run workflow**.
+3. Download the **everycoo-upload-key** artifact within a day. Open the `.7z` with `KEY_EXPORT_PASSWORD` using 7-Zip, Keka or The Unarchiver.
+4. `SECRETS.txt` inside lists four values. Add each as a repository secret: `UPLOAD_KEYSTORE_B64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`.
+5. Keep the `.7z` somewhere safe, such as a password manager or a private drive. You can then delete the `KEY_EXPORT_PASSWORD` secret.
+6. From then on, every CI build also makes **`everycoo-play.aab`**, signed with the upload key. It's on the `latest-dev` / `latest-main` release. Upload that to Play Console.
+7. When you first upload, keep **Play App Signing** on (Google manages the app signing key). If the upload key is ever lost, use Play Console → App signing → Request upload key reset.
+8. **Drive sign-in:** add an Android OAuth client with Play's **app signing** SHA-1. See `docs/GOOGLE_DRIVE_SETUP.md`, step 4.
+
+Every upload needs a higher `versionCode` (`android/app/build.gradle`). Each release bumps it.
 
 ## EveryCoo Pro (Play Billing 8)
 - In Play Console → Monetize → Products → In-app products, create **`pro_lifetime`**: one-time, £9.99, active.

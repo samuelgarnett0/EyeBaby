@@ -36,9 +36,9 @@ Go to **Clients → Create client → Android**. Create one client for each app:
 
 | Name | Package name | SHA-1 |
 |---|---|---|
-| EveryCoo (personal build) | `app.eyebaby.tracker` | `E7:58:E8:65:8E:2B:EC:75:DD:F2:5D:D9:71:46:F2:9D:8E:FF:73:CC` |
-| EveryCoo store preview | `app.eyebaby.tracker.store` | `E7:58:E8:65:8E:2B:EC:75:DD:F2:5D:D9:71:46:F2:9D:8E:FF:73:CC` |
-| EveryCoo (Play Store) | `app.eyebaby.tracker.store` (or the final Play package name) | the **App signing key certificate** SHA-1 from Play Console → your app → **Test and release → Setup → App signing** |
+| EveryCoo OG (personal build) | `app.eyebaby.tracker` | `E7:58:E8:65:8E:2B:EC:75:DD:F2:5D:D9:71:46:F2:9D:8E:FF:73:CC` |
+| EveryCoo store preview (sideloaded, debug-signed) | `app.eyebaby.tracker.store` | `E7:58:E8:65:8E:2B:EC:75:DD:F2:5D:D9:71:46:F2:9D:8E:FF:73:CC` |
+| EveryCoo (Play Store) | `app.eyebaby.tracker.store` | the **App signing key certificate** SHA-1 (Google re-signs Play downloads with its own key, so this differs from the upload key) from Play Console → your app → **Test and release → Setup → App signing** |
 
 Google matches the app by package name + signing certificate. Nothing has to be copied into the code.
 

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#140C2E</color>
+    <!-- sage, from the logo (the EveryCoo OG build overrides this with gold) -->
+    <color name="ic_launcher_background">#A6B99B</color>
 </resources>

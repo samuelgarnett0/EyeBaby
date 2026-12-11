@@ -433,7 +433,7 @@ export function Onboarding() {
       <div class="onboard-card glass-strong bounce-in" key={step}>
         {step === 0 ? (
           <>
-            <div class="onboard-logo float">🕊️</div>
+            <img class="onboard-logo float" src="./logo-mark.png" alt="EveryCoo" />
             <h1>Welcome to EveryCoo</h1>
             <p class="muted">Feeds, sleep, medicine safety, health and milestones – with smart estimates learned from your own week.</p>
             <Field label="Your name"><input class="input" value={parent} onInput={(e) => setParent(e.currentTarget.value)} placeholder="e.g. Sam" /></Field>
