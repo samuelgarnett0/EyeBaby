@@ -7,6 +7,8 @@ import { fmtTime, fmtDur, fmtVol, toDisplayVol, fromDisplayVol, volUnit, MIN, HO
 import { haptic, scheduleReminder, cancelReminder } from '../lib/native.js';
 import { Card, Btn, Chips, Field, Stepper, Segmented, openSheet, toast, useNow } from '../ui/kit.jsx';
 import { MILK_TYPES, openFeed, FormulaPick, MilkTag } from './feedForms.jsx';
+import { PresetChips } from '../ui/PresetChips.jsx';
+import { updateCustom } from '../lib/store.js';
 import { defaultFormula, liveFormulas, formulaName, stockForBottle, undoStock, milkTag } from '../lib/milkStock.js';
 
 // a bottle feed came from a made-up bottle if the milk matches (formula and mixed count as alike)
@@ -67,12 +69,33 @@ function drop(id) {
 }
 
 // ---------- "New bottle made?" on a bottle feed ----------
-/** The bottle size they usually make: the last made-up bottle, else the biggest quick amount near this feed. */
+// ---------- bottle sizes ----------
+export const DEFAULT_MADE = [90, 120, 150, 180, 210, 240];
+/** The sizes offered for a made-up bottle (their own list, edited right on the form). */
+export const madeSizes = (s = getState()) => (s.custom.madeAmounts?.length ? s.custom.madeAmounts : DEFAULT_MADE);
+export const saveMadeSizes = (list) => updateCustom({ madeAmounts: list });
+
+/** The size they normally make: the most common of their last dozen made bottles (latest wins a tie). */
+export function usualMade(s = getState()) {
+  const h = s.settings.madeHist || [];
+  if (h.length) {
+    const n = {};
+    h.forEach((x) => { n[x] = (n[x] || 0) + 1; });
+    return h.reduce((best, x) => (n[x] > n[best] ? x : best), h[0]);
+  }
+  return s.settings.lastMadeMl || madeSizes(s).find((a) => a >= 120) || 120;
+}
+
+/** Remember a bottle size they made, for the "usual" default. */
+export function noteMade(size, extra = {}) {
+  setState((st) => ({ settings: { ...st.settings, ...extra, lastMadeMl: size, madeHist: [size, ...(st.settings.madeHist || [])].slice(0, 12) } }));
+}
+
+/** The bottle size they usually make, or the next size up if this feed was more than that. */
 export function usualBottle(feedMl = 0, s = getState()) {
-  const last = s.settings.lastMadeMl;
-  if (last && last >= feedMl) return last;
-  const amts = s.custom.bottleAmounts || [];
-  return amts.find((a) => a >= feedMl && a >= 120) || Math.max(feedMl, ...amts, 0) || feedMl;
+  const u = usualMade(s);
+  if (u >= feedMl) return u;
+  return madeSizes(s).find((a) => a >= feedMl) || feedMl;
 }
 
 /** Is this bottle feed probably from a newly made bottle? No made-up bottle is waiting, and either there's been no
@@ -97,7 +120,7 @@ export function madeFromFeed(feed, size) {
   const made = feed.start || Date.now();
   const id = uid();
   const took = stockForBottle({ type: 'bottle', milk: feed.milk, amount: size, formulaId: fm?.id, start: made });
-  setState((st) => ({ settings: { ...st.settings, lastMadeMl: size } }));
+  noteMade(size);
   const left = Math.round(size - (feed.amount || 0));
   const expires = Math.min(made + bottleLife(false), made + openedLife());
   if (left >= 10 && expires > Date.now()) {
@@ -126,9 +149,10 @@ export function openMadeBottle() {
 function MadeBottleForm({ close }) {
   const s = getState();
   const settings = useStore((st) => st.settings);
+  useStore((st) => st.custom);
   const last = s.feeds.filter((f) => f.type === 'bottle').sort((a, b) => b.start - a.start)[0];
   const unit = volUnit();
-  const [b, setB] = useState({ amount: toDisplayVol(last?.amount || s.custom.bottleAmounts[2] || 120), milk: s.settings.lastMilk || last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0, formulaId: defaultFormula(s)?.id || null });
+  const [b, setB] = useState({ amount: toDisplayVol(usualMade(s)), milk: s.settings.lastMilk || last?.milk || 'formula', milkTop: last?.milkTop || 'blue', fridge: false, agoMin: 0, formulaId: defaultFormula(s)?.id || null });
   const set = (p) => setB((x) => ({ ...x, ...p }));
   // made: "x min ago" chips, or a time typed in (for a bottle someone forgot to log until later)
   const madeAt = () => {
@@ -150,7 +174,7 @@ function MadeBottleForm({ close }) {
     // the powder / pumped milk is used when the bottle is made, not when it's drunk
     const took = stockForBottle({ type: 'bottle', milk: b.milk, amount, formulaId: fm?.id, start: made });
     if (took) item.took = took;
-    setState((st) => ({ settings: { ...st.settings, lastMilk: b.milk, lastMadeMl: amount, ...(fm ? { lastFormula: fm.id } : {}) } }));
+    noteMade(amount, { lastMilk: b.milk, ...(fm ? { lastFormula: fm.id } : {}) });
     // made a while ago? bottle feeds logged since then came out of this bottle
     const since = getState().feeds.filter((f) => f.type === 'bottle' && !f.fromMade && !f.madeId && f.start >= made - MIN && f.amount && sameMilk(f.milk, b.milk));
     let nb = item;
@@ -179,7 +203,7 @@ function MadeBottleForm({ close }) {
       <FormulaPick milk={b.milk} value={b.formulaId} amount={fromDisplayVol(b.amount)} onChange={(v) => set({ formulaId: v })} />
       <Field label={`Amount (${unit})`}>
         <Stepper value={b.amount} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} unit={unit} onChange={(v) => set({ amount: v })} />
-        <Chips options={s.custom.bottleAmounts.map((a) => ({ value: toDisplayVol(a), label: `${toDisplayVol(a)}` }))} value={b.amount} onChange={(v) => v && set({ amount: v })} />
+        <PresetChips list={madeSizes(s)} value={Math.round(fromDisplayVol(b.amount))} usual={usualMade(s)} onPick={(ml) => set({ amount: toDisplayVol(ml) })} onSave={saveMadeSizes} />
       </Field>
       <Field label="Where is it?">
         <Segmented options={[{ value: false, label: 'Ready to use', icon: '🌡️' }, { value: true, label: 'In the fridge', icon: '❄️' }]} value={b.fridge} onChange={(v) => set({ fridge: v })} />

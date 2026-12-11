@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.32.5-alpha · Bottle sizes you can change
+_2026-12-11_
+
+- Made bottle now starts on the size you usually make – the one you've made most out of your last dozen bottles – marked with a ★.
+- Change the sizes right on the form: tap ✏️ Edit to remove a size or type a new one. Or step to any amount and tap "＋ Save" to keep it as a size.
+- Made-up bottle sizes are now their own list, separate from the feed amounts (which can be edited the same way on the Bottle form). Both are also in Settings › Trackers › Feeding.
+- The "New bottle made?" question uses your bottle sizes and your usual one.
+
 ## 0.32.4-alpha · Last wee, last poo & tummy
 _2026-12-11_
 

@@ -64,7 +64,7 @@ export function flatten(s) {
   });
   SHARED_ARRAYS.forEach((k) => (s[k] || []).forEach((x) => x?.id && put(k, null, x.id, x)));
   const c = s.custom || {};
-  put('custom', null, 'one', { symptoms: c.symptoms, milkColours: c.milkColours, bottleAmounts: c.bottleAmounts, customFoods: c.customFoods, foods: c.foods, weaning: c.weaning });
+  put('custom', null, 'one', { symptoms: c.symptoms, milkColours: c.milkColours, bottleAmounts: c.bottleAmounts, ...(c.madeAmounts ? { madeAmounts: c.madeAmounts } : {}), customFoods: c.customFoods, foods: c.foods, weaning: c.weaning });
   return out;
 }
 

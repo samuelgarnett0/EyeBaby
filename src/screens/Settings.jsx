@@ -341,6 +341,9 @@ function TrackerSettings() {
         <Field label={`Quick bottle amounts (${st.units})`}>
           <ListEditor items={s.custom.bottleAmounts} placeholder="e.g. 120" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ bottleAmounts: v.sort((a, b) => a - b) })} />
         </Field>
+        <Field label={`Made-up bottle sizes (${st.units})`} hint="Also editable with ✏️ Edit on the Made bottle form. The one you make most is picked for you.">
+          <ListEditor items={s.custom.madeAmounts?.length ? s.custom.madeAmounts : [90, 120, 150, 180, 210, 240]} placeholder="e.g. 180" format={(x) => toDisplayVol(x)} parse={(x) => Math.round(fromDisplayVol(x))} onChange={(v) => updateCustom({ madeAmounts: v.sort((a, b) => a - b) })} />
+        </Field>
         <Toggle label="Ask if a new bottle was made" sub="When you log a formula bottle and it looks like a fresh one (nothing made in the last hour, or the last one was binned), so the whole bottle's formula comes out of the tub" value={st.askNewBottle !== false} onChange={(v) => set({ askNewBottle: v })} />
         <Field label="A made-up bottle is good for" hint="Starts counting when you tap Made bottle. NHS advice for formula is to use it within 2 hours of making it, and throw away any left once a feed is over.">
           <Segmented small options={[60, 90, 120, 180, 240].map((m) => ({ value: m, label: `${m / 60}h` }))} value={st.bottleLifeMin || 120} onChange={(v) => set({ bottleLifeMin: v })} />

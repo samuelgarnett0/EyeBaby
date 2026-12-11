@@ -44,6 +44,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Feeding guide: usual ranges for age, labelled scale with traffic lights; top-ups within 45 min count as one feed | FREE |
 | Hunger hints | FREE |
 | **Made bottle** countdown (2 h at room temperature, 24 h in the fridge, 1 h once started, all adjustable), set the time it was made, bottle feeds logged afterwards come off it automatically, leftovers, reminders | FREE |
+| Bottle sizes and feed amounts editable right on the form (✏️ Edit, ＋ Save); made bottles default to the size you usually make (★) | FREE |
 | **Milk pill** on the Bottle button: next bottle's milk/formula in its colour, tap for details and to switch; new bottles default to the last milk and formula | FREE |
 | Formula/milk pills on bottles in Recent, Feed history, Last 24 hours, the made-bottle card and stock banners | FREE |
 | Formula colours and short names; change the formula on past bottles (this week, this month, all) | FREE |

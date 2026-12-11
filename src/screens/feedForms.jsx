@@ -15,7 +15,8 @@ import { COW_MILK, cowMilkWarning } from '../lib/growth.js';
 import { ageMonths } from '../lib/format.js';
 import { milkTag, applyFormulaToPast, pillName, formulaColour, liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
 import { openFormulaEdit } from './MilkStock.jsx';
-import { takeFromMadeBottle, newBottleLikely, usualBottle, madeFromFeed, undoMadeFromFeed } from './MadeBottle.jsx';
+import { takeFromMadeBottle, newBottleLikely, usualBottle, madeFromFeed, undoMadeFromFeed, madeSizes, saveMadeSizes } from './MadeBottle.jsx';
+import { PresetChips } from '../ui/PresetChips.jsx';
 
 export const FEED_TYPES = [
   { value: 'breast', label: 'Breast', icon: '🤱' },
@@ -243,7 +244,7 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
           <Field label="What's in the bottle?"><Chips options={MILK_TYPES} value={f.milk} onChange={(v) => v && set({ milk: v })} /></Field>
           <Field label={`Amount (${unit})`}>
             <Stepper value={f.amountDisplay ?? toDisplayVol(f.amount)} step={unit === 'oz' ? 0.5 : 5} decimals={unit === 'oz' ? 1 : 0} unit={unit} onChange={(v) => set({ amountDisplay: v })} />
-            <Chips options={s.custom.bottleAmounts.map((a) => ({ value: a, label: `${toDisplayVol(a)}` }))} value={Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} onChange={(v) => v && set({ amountDisplay: toDisplayVol(v) })} />
+            <PresetChips list={s.custom.bottleAmounts} value={Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} onPick={(v) => set({ amountDisplay: toDisplayVol(v) })} onSave={(l) => updateCustom({ bottleAmounts: l })} />
           </Field>
           {f.milk === 'cow' && <CowTop value={f.milkTop} onChange={(v) => set({ milkTop: v })} />}
           {f.milk === 'lactosefree' && <LactoseFreeNote />}
@@ -311,11 +312,11 @@ function NewBottle({ f, set }) {
   const val = f.newBottle ?? (likely ? usual : null);
   if (!formulaShare(f.milk, 1)) return null;
   if (val == null) return <button type="button" class="link small-link" onClick={() => set({ newBottle: usual })}>🍼 This was from a newly made bottle</button>;
-  const sizes = [...new Set([...(s.custom.bottleAmounts || []).filter((a) => a >= ml), usual])].sort((a, b) => a - b);
+  const sizes = [...new Set([...madeSizes(s).filter((a) => a >= ml), usual])].sort((a, b) => a - b);
   return (
     <Field label="New bottle made?" hint={val ? `Takes a ${fmtVol(Math.max(val, ml))} bottle's formula from the tub and keeps the ${fmtVol(Math.max(0, Math.max(val, ml) - ml))} left on Today` : 'Just logs the feed'}>
-      <Chips options={[...sizes.map((a) => ({ value: a, label: `${toDisplayVol(a)} ${volUnit()}` })), { value: 0, label: 'No' }]} value={val}
-        onChange={(v) => set({ newBottle: v ?? 0 })} />
+      <PresetChips list={sizes} value={val} usual={usual} unit extra={[{ value: 0, label: 'No' }]} onPick={(v) => set({ newBottle: v })}
+        onSave={saveMadeSizes} />
     </Field>
   );
 }
