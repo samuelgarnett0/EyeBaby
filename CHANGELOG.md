@@ -2,6 +2,11 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.38.1-alpha · Everyday is back
+_2026-12-11_
+
+- Fixed Everyday (Play, Books, Screens, Baths) going missing from More if it had been hidden in an older version, with no way to show it again. It's back, and Customise categories now has an eye for Growing, Everyday and Family life too.
+
 ## 0.38.0-alpha · Raised and smooth
 _2026-12-11_
 

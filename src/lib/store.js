@@ -159,6 +159,9 @@ function normalise(parsed) {
   if (!st.settings.themeChosen) st.settings.theme = 'system';
   // v0.36: Coo (the logo's colours) replaces Aurora as the default glow
   // Raised cards and Smooth animations became the defaults (the other styles are Pro)
+  // v0.38.1: Growing, Everyday and Family life became groups in 0.32, but a group hidden as a page before then
+  // had no switch left to show it again. Show them once; they can be hidden again from Customise categories.
+  if (!st.settings.groupsUnhidden) { st.settings.hiddenPages = (st.settings.hiddenPages || []).filter((id) => !['growing', 'activities', 'family'].includes(id)); st.settings.groupsUnhidden = true; }
   if (!st.settings.lookDefaults2) { if (!st.settings.cards) st.settings.cards = 'raised'; if (st.settings.motion === 'bouncy') st.settings.motion = 'smooth'; st.settings.lookDefaults2 = true; }
   if (!st.settings.cooGlow) { if (st.settings.glow === 'aurora') st.settings.glow = 'coo'; st.settings.cooGlow = true; }
   // v1.5: home buttons are per child – give older profiles a copy of the shared set.

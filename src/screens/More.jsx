@@ -181,6 +181,8 @@ function CategoryEditor() {
       <p class="muted small">Hidden categories disappear from More and the bottom bar. Nothing is deleted – show them again any time.</p>
       <SectionTitle>Everyday care</SectionTitle>
       {core.map((p) => row(p, eye(p)))}
+      <SectionTitle>Groups</SectionTitle>
+      {PAGES.filter((p) => p.isGroup).map((p) => row(p, eye(p)))}
       <SectionTitle>Extras</SectionTitle>
       {extras.map(({ f, p }) => {
         const on = !!s.settings.features?.[f.id] && pro;
