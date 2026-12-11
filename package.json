@@ -4,7 +4,7 @@
   "description": "everycoo – baby feeding, sleep, meds, health and milestone tracker",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --mode store --outDir dist-store",
     "preview": "vite preview",
     "cap:sync": "vite build && cap sync android"
   },

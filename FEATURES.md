@@ -203,6 +203,8 @@ All FREE:
 | What's new changelog, check for updates | FREE |
 | Onboarding: name, child, choose categories, demo week | FREE |
 | Privacy: everything stored on the phone, with sharing only if you turn it on | FREE |
+| **Play Store app**: no Firebase, analytics or tracking code at all; buying Pro through Google Play (pro_lifetime), Restore purchase, Redeem a promo code (Pro sheet and Settings → EveryCoo Pro) | FREE |
+| **Send feedback or report a problem** (Settings): an email to EveryCoo.app@gmail.com with the app version filled in; "personal tracker only, not medical advice" note with GP / NHS 111 / 999 | FREE |
 
 ---
 

@@ -10,3 +10,6 @@ android/app/src/main/assets/public/
 android/capacitor-cordova-android-plugins/build/
 *.apk
 everycoo-logos.zip
+dist-store/
+android/app/src/personal/assets/public/
+android/app/src/store/assets/public/

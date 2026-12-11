@@ -17,11 +17,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ReferralTokenPlugin.class);
         registerPlugin(ClockAlarmPlugin.class);
         registerPlugin(DriveAuthPlugin.class);
-        if ("store".equals(BuildConfig.FLAVOR)) {
-            registerPlugin(StoreBuildPlugin.class);   // Play Store preview: no self-updater
-        } else {
-            registerPlugin(UpdaterPlugin.class);
-        }
+        FlavorSetup.register(this);   // personal: self-updater · store: Play Billing, no updater
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         FileInboxPlugin.receive(this, getIntent());

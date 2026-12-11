@@ -110,6 +110,11 @@ export function applyRemote(changes) {
 // ---------- firebase ----------
 export async function loadFirebase() {
   if (fb) return fb;
+  // The Play Store build has no Firebase in it at all (Data safety: no data collected)
+  if (import.meta.env.MODE === 'store') throw new Error('Live sync is not part of the Play Store version');
+  else return startFirebase();
+}
+async function startFirebase() {
   const [{ initializeApp }, auth, fs] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
   const emu = useEmulator();
   const app = initializeApp(emu ? { apiKey: 'demo', projectId: 'demo-everycoo', authDomain: 'localhost' } : FIREBASE_CONFIG, 'everycoo');

@@ -5,7 +5,7 @@ import { useStore, getState } from './store.js';
 import { isStoreBuild } from './native.js';
 
 export const PRO_PRICE = '£9.99';
-export const isPro = (s = getState()) => !isStoreBuild || !!s.settings?.pro || !!s.settings?.proLife || (s.settings?.proUntil || 0) > Date.now();
+export const isPro = (s = getState()) => !isStoreBuild || !!s.settings?.pro || !!s.settings?.proPlay || !!s.settings?.proLife || (s.settings?.proUntil || 0) > Date.now();
 /** Glows earned by inviting friends work without Pro. */
 const earned = (s) => { const r = s.settings?.rewards || {}; return [r.friendship && 'friendship', r.golden && 'golden'].filter(Boolean); };
 export const useIsPro = () => useStore((s) => isPro(s));

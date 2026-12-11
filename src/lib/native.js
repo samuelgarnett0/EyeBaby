@@ -6,7 +6,7 @@ import { getState } from './store.js';
 
 export const isNative = Capacitor.isNativePlatform();
 /** The Play Store build (installed alongside the personal one): no self-updater, no live sync server. */
-export const isStoreBuild = (isNative && Capacitor.isPluginAvailable('StoreBuild')) || (() => { try { return localStorage.getItem('everycoo:store-preview') === '1'; } catch { return false; } })();
+export const isStoreBuild = import.meta.env.MODE === 'store' || (isNative && Capacitor.isPluginAvailable('StoreBuild')) || (() => { try { return localStorage.getItem('everycoo:store-preview') === '1'; } catch { return false; } })();
 
 export function haptic(kind = 'light') {
   if (!getState().settings.haptics) return;

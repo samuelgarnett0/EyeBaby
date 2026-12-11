@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.34.1-alpha';
+export const VERSION = '0.35.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.35.0', date: '2026-12-11', title: 'Ready for Google Play', was: null,
+    items: [
+      'Play Store app: buy EveryCoo Pro through Google Play, with the price in your own currency. Restore purchase and Redeem a promo code are in the Pro screen and in Settings → EveryCoo Pro, and a code redeemed in the Play Store unlocks Pro as soon as you come back.',
+      'Play Store app: no Firebase, analytics or tracking code at all. Nothing about you or your children leaves your phone unless you share it, back it up to your own Google Drive or search for a book.',
+      'Settings → Send feedback or report a problem opens an email with the app version filled in, next to a clear note that EveryCoo is a personal tracker, not medical advice.',
+    ],
+  },
   {
     v: '0.34.1', date: '2026-12-11', title: 'See the cards before you add them', was: null,
     items: [

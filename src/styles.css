@@ -2144,3 +2144,5 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .ac-prev-inner { width: 166.7%; transform: scale(.6); transform-origin: top left; }
 .ac-prev.clip { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 .ac-prev .pop-in { animation: none !important; opacity: 1 !important; }
+.pro-store-links { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.settings-help { line-height: 1.45; }

@@ -19,7 +19,8 @@ import { openExport, BackupPanel } from './Export.jsx';
 export const openBackup = () => openSheet(() => <BackupPanel />, { title: 'Backup & restore' });
 import { openDockEditor, Row, dockIds } from './More.jsx';
 import { navigate } from '../lib/nav.js';
-import { ProRow, proGate } from '../ui/pro.jsx';
+import { ProRow, proGate, openPro } from '../ui/pro.jsx';
+import { SUPPORT_EMAIL, feedbackLink } from '../lib/feedback.js';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
@@ -155,7 +156,12 @@ function Settings({ close }) {
         <Row ico="👨‍👩‍👧" title="You & your children" sub={`${childList(s).length} child${childList(s).length === 1 ? '' : 'ren'} · your name · daily check-in`} onClick={sub('You & your children', YouSettings)} />
         <Row ico="💾" title="Backup & restore" sub={s.settings.lastBackup ? `Last backup ${new Date(s.settings.lastBackup).toLocaleDateString()}` : 'Not backed up yet – keep a copy safe'} onClick={openBackup} />
         <Row ico="📤" title="Data" sub="Export, share, import from other apps, start again" onClick={sub('Data', DataSettings)} />
+        {isStoreBuild && <Row ico="⭐" title="EveryCoo Pro" sub={isPro(s) ? 'Unlocked · restore or redeem a code' : `${PRO_PRICE} once · restore a purchase · redeem a promo code`} onClick={() => openPro()} />}
       </Card>
+      <Card class="more-list">
+        <Row ico="💬" title="Send feedback or report a problem" sub={`Opens an email to ${SUPPORT_EMAIL}`} onClick={() => { window.location.href = feedbackLink(); }} />
+      </Card>
+      <p class="muted small center disclaimer settings-help"><b>EveryCoo is a personal tracker only – it isn't medical advice.</b> If you're worried about your child, contact your GP, health visitor or NHS 111. In an emergency, call 999.</p>
       <p class="muted small center disclaimer">Category settings (feeding, sleep, medicines and more) live in More → Customise categories. Colours, glow and the bottom bar are in More → Customise.</p>
       <p class="muted small center disclaimer">EveryCoo estimates are averages from your own logs, not medical advice. Always follow medicine labels and professional guidance.</p>
     </div>

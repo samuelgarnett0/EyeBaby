@@ -36,6 +36,7 @@ jobs:
           npm ci
           npm run build
           npx cap sync android
+          node scripts/flavor-assets.mjs
 
       - name: Build APK
         working-directory: android
@@ -54,6 +55,14 @@ jobs:
           path: |
             everycoo.apk
             everycoo-store.apk
+
+      - name: Check the store app has no Firebase or tracking code
+        run: |
+          if unzip -p everycoo-store.apk 'assets/public/*' | grep -aqiE 'firestore\.googleapis|identitytoolkit|everycoo-8e991|google-analytics|firebase-analytics|crashlytics'; then
+            echo "::error::Firebase / tracking code found in the store APK"; exit 1; fi
+          if unzip -l everycoo-store.apk | grep -qiE 'firebase|crashlytics|analytics'; then
+            echo "::error::Firebase / analytics files found in the store APK"; exit 1; fi
+          echo "store APK clean"
 
       - name: Publish to "latest" release
         uses: softprops/action-gh-release@v2

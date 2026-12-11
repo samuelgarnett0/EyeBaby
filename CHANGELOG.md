@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.35.0-alpha · Ready for Google Play
+_2026-12-11_
+
+- Play Store app: buy EveryCoo Pro through Google Play, with the price in your own currency. Restore purchase and Redeem a promo code are in the Pro screen and in Settings → EveryCoo Pro, and a code redeemed in the Play Store unlocks Pro as soon as you come back.
+- Play Store app: no Firebase, analytics or tracking code at all. Nothing about you or your children leaves your phone unless you share it, back it up to your own Google Drive or search for a book.
+- Settings → Send feedback or report a problem opens an email with the app version filled in, next to a clear note that EveryCoo is a personal tracker, not medical advice.
+
 ## 0.34.1-alpha · See the cards before you add them
 _2026-12-11_
 

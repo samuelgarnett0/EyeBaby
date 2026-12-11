@@ -97,6 +97,9 @@ const within = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTim
  * Returns 'mine' | 'taken' | 'offline'.
  */
 async function claimPhone(id, code) {
+  // The Play Store build sends nothing anywhere (Data safety: no data collected), so it keeps no online
+  // register: each phone is still checked by its hardware attestation and counted once on the inviter's phone.
+  if (import.meta.env.MODE === 'store') return 'mine';
   try {
     const { FIREBASE_CONFIG } = await import('./firebaseConfig.js');
     if (!FIREBASE_CONFIG?.projectId) return 'offline';
