@@ -31,6 +31,15 @@ export const formulaColour = (f) => f?.color || FORMULA_COLOURS[0];
 /** What the little pill says: the short name (or the full one if they chose that). */
 export const pillName = (f) => (!f ? 'Formula' : f.showFull ? formulaName(f) : (f.short || '').trim() || f.name || kindLabel(f.kind) || 'Formula');
 const MILK_PILL = { breast: ['Breast', '#f472b6'], mixed: ['Mixed', '#c084fc'], cow: ["Cows'", '#60a5fa'], lactosefree: ['Lact-free', '#38bdf8'], other: ['Other', '#94a3b8'] };
+/** The pill for a bottle (a feed or a made-up bottle): { label, colour, full }. */
+export function milkTag(x, s = getState()) {
+  const fm = x.formulaId && (s.formulas || []).find((f) => f.id === x.formulaId);
+  if (x.milk === 'formula' || !x.milk) return fm ? { label: pillName(fm), colour: formulaColour(fm), full: formulaName(fm) } : { label: x.formulaName ? x.formulaName.split(' ')[0] : 'Formula', colour: '#f59e0b', full: x.formulaName || 'Formula' };
+  if (x.milk === 'mixed') return { label: fm ? `Mixed · ${pillName(fm)}` : 'Mixed', colour: fm ? formulaColour(fm) : MILK_PILL.mixed[1], full: fm ? `Breast milk and ${formulaName(fm)}` : 'Mixed' };
+  const [label, colour] = MILK_PILL[x.milk] || ['Milk', '#94a3b8'];
+  return { label, colour, full: label };
+}
+
 /** The milk the next bottle will be, as { milk, formula, label, colour } – the last one picked. */
 export function nextMilk(s = getState()) {
   const milk = s.settings.lastMilk || 'formula';

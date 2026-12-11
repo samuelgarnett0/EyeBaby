@@ -13,7 +13,7 @@ import { SolidsFields, solidsItems } from './Solids.jsx';
 import { allFoods, findFood } from '../lib/foods.js';
 import { COW_MILK, cowMilkWarning } from '../lib/growth.js';
 import { ageMonths } from '../lib/format.js';
-import { applyFormulaToPast, pillName, formulaColour, liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
+import { milkTag, applyFormulaToPast, pillName, formulaColour, liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
 import { openFormulaEdit } from './MilkStock.jsx';
 import { takeFromMadeBottle, newBottleLikely, usualBottle, madeFromFeed, undoMadeFromFeed } from './MadeBottle.jsx';
 
@@ -346,6 +346,9 @@ function StashNote({ ml }) {
   return <div class="formula-left muted small">🧊 Taken from your pumped milk ({fmtVol(t.total)} stored){ml > t.total ? ' – that will use all of it' : ''}</div>;
 }
 
+/** A small coloured pill for a bottle's milk or formula (in lists). */
+export const MilkTag = ({ t }) => (t ? <span class="milk-pill inline" style={{ '--pill': t.colour }} title={t.full}>{t.label}</span> : null);
+
 export function feedSummary(f) {
   const colours = getState().custom.milkColours;
   const col = f.colour && colours.find((c) => c.id === f.colour);
@@ -356,9 +359,9 @@ export function feedSummary(f) {
     }
     case 'bottle': {
       const top = f.milk === 'cow' && COW_MILK.find((t) => t.id === f.milkTop);
-      const fm = f.formulaId && formulaShare(f.milk, 1) && liveFormulas().find((x) => x.id === f.formulaId);
-      if (fm && !col) return { icon: '🍼', title: `Bottle · ${f.milk === 'mixed' ? `Mixed · ${pillName(fm)}` : formulaName(fm)}`, detail: fmtVol(f.amount), col: { hex: formulaColour(fm), label: formulaName(fm) } };
-      return { icon: f.milk === 'cow' ? '🥛' : '🍼', title: top ? `Cows' milk · ${top.label}` : `Bottle · ${f.formulaName && f.milk === 'formula' ? f.formulaName : MILK_TYPES.find((m) => m.value === f.milk)?.label || 'Formula'}`, detail: fmtVol(f.amount), col: top ? { hex: top.color, label: top.label } : col };
+      // the milk / formula shows as a small coloured pill next to "Bottle"
+      const tag = top ? { label: top.label, colour: top.color, full: `Cows' milk · ${top.label}` } : milkTag(f);
+      return { icon: f.milk === 'cow' ? '🥛' : '🍼', title: 'Bottle', tag, detail: fmtVol(f.amount), col: top ? null : col };
     }
     case 'pump':
       return { icon: '💧', title: 'Pumped', detail: `${fmtVol(f.amount)} · L ${toDisplayVol(f.amountL)} / R ${toDisplayVol(f.amountR)}`, col };

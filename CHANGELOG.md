@@ -2,6 +2,12 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.32.3-alpha · Formula pills everywhere
+_2026-12-11_
+
+- Bottles in Recent, Feed history, Last 24 hours and the made-bottle card now show the formula as its small coloured pill (e.g. SMA, Kenda) instead of bold text. Breast milk and other milks get their own pills too.
+- The low-stock and expiry banner names formulas with their pills as well.
+
 ## 0.32.2-alpha · New bottle made?
 _2026-12-11_
 

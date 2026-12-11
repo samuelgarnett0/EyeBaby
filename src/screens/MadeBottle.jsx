@@ -6,8 +6,8 @@ import { getState, setState, useStore, uid } from '../lib/store.js';
 import { fmtTime, fmtDur, fmtVol, toDisplayVol, fromDisplayVol, volUnit, MIN, HOUR } from '../lib/format.js';
 import { haptic, scheduleReminder, cancelReminder } from '../lib/native.js';
 import { Card, Btn, Chips, Field, Stepper, Segmented, openSheet, toast, useNow } from '../ui/kit.jsx';
-import { MILK_TYPES, openFeed, FormulaPick } from './feedForms.jsx';
-import { defaultFormula, liveFormulas, formulaName, stockForBottle, undoStock } from '../lib/milkStock.js';
+import { MILK_TYPES, openFeed, FormulaPick, MilkTag } from './feedForms.jsx';
+import { defaultFormula, liveFormulas, formulaName, stockForBottle, undoStock, milkTag } from '../lib/milkStock.js';
 
 // a bottle feed came from a made-up bottle if the milk matches (formula and mixed count as alike)
 const sameMilk = (a, b) => a === b || (['formula', 'mixed'].includes(a) && ['formula', 'mixed'].includes(b));
@@ -221,7 +221,7 @@ export function MadeBottlesCard() {
             <div class="mb-head">
               <span class="mb-ico">{b.fridge ? '❄️' : '🍼'}</span>
               <div class="row-main">
-                <b>{fmtVol(b.amount)}{b.started ? ' left' : ''} · {b.milk === 'formula' && b.formulaName ? b.formulaName : milkLabel(b.milk)}</b>
+                <b>{fmtVol(b.amount)}{b.started ? ' left' : ''}<MilkTag t={milkTag(b)} /></b>
                 <span class="row-sub">
                   {state === 'gone' ? `No longer good since ${fmtTime(b.expires)} – best to throw it away`
                     : `${state === 'soon' ? '⚠️ ' : ''}Good for ${fmtDur(left)} · until ${fmtTime(b.expires)}`}

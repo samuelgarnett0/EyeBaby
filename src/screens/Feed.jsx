@@ -12,7 +12,7 @@ import { ProLockCard } from '../ui/pro.jsx';
 import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { haptic } from '../lib/native.js';
-import { openFeed, feedSummary } from './feedForms.jsx';
+import { openFeed, feedSummary, MilkTag } from './feedForms.jsx';
 import { SolidsPanel } from './Solids.jsx';
 import { WeaningGuide } from './Weaning.jsx';
 import { RowTime } from '../ui/who.jsx';
@@ -35,7 +35,7 @@ export function FeedRow({ f, i = 0 }) {
     <button type="button" class="list-row pop-in" style={{ '--d': `${Math.min(i, 12) * 35}ms` }} onClick={() => openFeed(f.type, f)}>
       <span class="row-ico">{s.icon}</span>
       <span class="row-main">
-        <span class="row-title">{s.title}{f.night && <span class="tag night">night</span>}</span>
+        <span class="row-title">{s.title}<MilkTag t={s.tag} />{f.night && <span class="tag night">night</span>}</span>
         <span class="row-sub">{s.detail}{f.note ? ` · ${f.note}` : ''}</span>
       </span>
       {s.col && <span class="dot-col" style={{ background: s.col.hex }} title={s.col.label} />}

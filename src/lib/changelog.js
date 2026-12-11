@@ -1,9 +1,16 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.32.2-alpha';
+export const VERSION = '0.32.3-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.32.3', date: '2026-12-11', title: 'Formula pills everywhere', was: null,
+    items: [
+      'Bottles in Recent, Feed history, Last 24 hours and the made-bottle card now show the formula as its small coloured pill (e.g. SMA, Kenda) instead of bold text. Breast milk and other milks get their own pills too.',
+      'The low-stock and expiry banner names formulas with their pills as well.',
+    ],
+  },
   {
     v: '0.32.2', date: '2026-12-11', title: 'New bottle made?', was: null,
     items: [

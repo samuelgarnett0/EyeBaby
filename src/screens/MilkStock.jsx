@@ -252,6 +252,8 @@ export function MilkStockPanel({ showFormula = true, showStash = true }) {
   );
 }
 
+const FTag = ({ f }) => <span class="milk-pill inline first" style={{ '--pill': formulaColour(f) }} title={formulaName(f)}>{pillName(f)}</span>;
+
 // ---------- Today ----------
 export function MilkStockBanner() {
   const s = useStore();
@@ -259,10 +261,10 @@ export function MilkStockBanner() {
   const rows = [];
   (s.formulas || []).filter((f) => !f.deleted && f.track).forEach((f) => {
     const i = formulaInfo(f);
-    if (i.empty) rows.push({ id: f.id, ico: '🥄', text: <><b>{formulaName(f)}</b> has run out</>, btn: '🛒 Bought one', act: () => { addSpare(f.id, 1); openNewTub(f.id); toast('New tub opened'); } });
-    else if (i.tubEmpty) rows.push({ id: f.id, ico: '🥄', text: <><b>{formulaName(f)}</b>: open tub is empty</>, btn: '✨ New tub', act: () => { openNewTub(f.id); toast('New tub opened'); } });
-    else if (i.low) rows.push({ id: f.id, ico: '🥄', text: <><b>{formulaName(f)}</b> running low · ~{Math.max(1, Math.round(i.daysLeft))} day{Math.max(1, Math.round(i.daysLeft)) === 1 ? '' : 's'} left</>, btn: '🛒 Bought one', act: () => { addSpare(f.id, 1); toast('+1 spare tub'); } });
-    else if (i.expired) rows.push({ id: f.id, ico: '🥄', text: <><b>{formulaName(f)}</b>: opened tub is past {f.openDays} days</>, btn: '✨ New tub', act: () => { openNewTub(f.id); toast('New tub opened'); } });
+    if (i.empty) rows.push({ id: f.id, ico: '🥄', text: <><FTag f={f} /> has run out</>, btn: '🛒 Bought one', act: () => { addSpare(f.id, 1); openNewTub(f.id); toast('New tub opened'); } });
+    else if (i.tubEmpty) rows.push({ id: f.id, ico: '🥄', text: <><FTag f={f} /> open tub is empty</>, btn: '✨ New tub', act: () => { openNewTub(f.id); toast('New tub opened'); } });
+    else if (i.low) rows.push({ id: f.id, ico: '🥄', text: <><FTag f={f} /> running low · ~{Math.max(1, Math.round(i.daysLeft))} day{Math.max(1, Math.round(i.daysLeft)) === 1 ? '' : 's'} left</>, btn: '🛒 Bought one', act: () => { addSpare(f.id, 1); toast('+1 spare tub'); } });
+    else if (i.expired) rows.push({ id: f.id, ico: '🥄', text: <><FTag f={f} /> opened tub is past {f.openDays} days</>, btn: '✨ New tub', act: () => { openNewTub(f.id); toast('New tub opened'); } });
   });
   const t = stashTotals(s);
   t.gone.forEach((x) => rows.push({ id: x.id, ico: '🧊', text: <><b>{fmtVol(x.ml)}</b> pumped {fmtDay(x.at)} is past its time</>, btn: '🗑️ Thrown away', act: () => dropStash(x.id) }));
