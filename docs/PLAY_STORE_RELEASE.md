@@ -49,13 +49,19 @@ Every upload needs a higher `versionCode` (`android/app/build.gradle`). Each rel
   - Pro unlocks when they come back to EveryCoo.
 - **Testing:** add your Google account under Settings → License testing. Install the app from an internal testing track; billing doesn't work in a sideloaded debug APK.
 
-## Data safety form: "No data collected / No data shared"
-What the store app does:
+## Data safety, privacy policy and Play Console forms
+- Privacy policy: `docs/privacy/index.html`, live at https://samuelgarnett0.github.io/EyeBaby/privacy/ once GitHub Pages is on (Settings → Pages → Deploy from a branch → `main` / `/docs`). It's linked in the app under Settings → Privacy policy.
+- Every Play Console answer, ready to paste: `docs/PLAY_CONSOLE_ANSWERS.md`.
+- The store app never asks to install other apps: `android/app/src/store/AndroidManifest.xml` removes `REQUEST_INSTALL_PACKAGES`, which only the personal app's self-updater needs.
+- `android.permission.DUMP` in the merged manifest is not a request. It's the lock AndroidX's ProfileInstaller puts on its own receiver.
+- Versions: the store app is `1.0.0` on Play; inside the app it still says alpha.
+
+What the store app sends off the phone:
 - **No** analytics, crash reporting, ads or Firebase. Live family sync is not in the store app.
-- **Invite thank-you tokens** are checked on the phone using Android key attestation. Nothing is sent to us; the store app keeps no online register.
-- **Google Drive backup** (optional, started by the user) goes to the user's own Drive. We can't access it.
+- **Invite thank-you tokens** are checked on the phone using Android key attestation. Nothing is sent to us.
+- **Google Drive sharing** (optional, started by the user) goes to the user's own Drive, with the `drive.file` permission.
 - **Partner file swap** and **sharing** happen through Android's share sheet, when the user chooses.
-- **Book search** sends the typed search to Open Library when the user searches. Nothing is stored.
+- **Book search** sends the typed search to Open Library; **food picture search** sends the food name to Iconify.
 - **Purchases** are handled by Google Play Billing.
 
 ## Store listing

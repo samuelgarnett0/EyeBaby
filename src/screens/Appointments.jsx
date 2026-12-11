@@ -93,7 +93,7 @@ function ApptRow({ a, i = 0 }) {
   const soon = !a.done && a.t > Date.now() && a.t - Date.now() < 2 * DAY;
   const qs = (a.notes || '').split('\n').filter((x) => x.trim()).length;
   return (
-    <button type="button" class="list-row tinted pop-in" style={{ '--d': `${i * 35}ms`, ...tint(k.icon) }} onClick={() => openAppt(a)}>
+    <button type="button" class="list-row tinted pop-in" style={{ '--d': `${i * 35}ms`, ...tint('appt') }} onClick={() => openAppt(a)}>
       <span class="row-ico">{k.icon}</span>
       <span class="row-main">
         <span class="row-title">{apptTitle(a)}{a.done && <span class="tag">been</span>}</span>

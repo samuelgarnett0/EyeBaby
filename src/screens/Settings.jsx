@@ -3,7 +3,7 @@ import {
   useStore, setState, updateSettings, childList, updateCustom, resetAll, loadDemoData, uid, quickDefaultFor, updateChild,
 } from '../lib/store.js';
 import { GLOWS } from '../lib/themes.js';
-import { haptic } from '../lib/native.js';
+import { haptic, isNative } from '../lib/native.js';
 import { fmtAge, todayIso, toDisplayVol, fromDisplayVol } from '../lib/format.js';
 import { isShared } from '../ui/who.jsx';
 import { isStoreBuild } from '../lib/native.js';
@@ -21,13 +21,14 @@ import { openDockEditor, Row, dockIds } from './More.jsx';
 import { navigate } from '../lib/nav.js';
 import { ProRow, proGate, openPro, ProPill } from '../ui/pro.jsx';
 import { Logo } from '../ui/Logo.jsx';
-import { SUPPORT_EMAIL, feedbackLink } from '../lib/feedback.js';
+import { SUPPORT_EMAIL, feedbackLink, PRIVACY_URL } from '../lib/feedback.js';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
 import { FoodIcon } from '../ui/FoodIcon.jsx';
 import { scheduleGrowthReminder } from './Growth.jsx';
 import { FeaturePicker, FEATURES, featureOn, anyFeature } from './Activities.jsx';
 import { WidgetSettings } from './WidgetSettings.jsx';
+import { LogLooks } from './LogLooks.jsx';
 import { checkNow } from '../ui/UpdatePrompt.jsx';
 import { updatesSupported } from '../lib/updater.js';
 import { METHODS, feedMethods, setFeedMethod } from '../lib/feedMethods.js';
@@ -161,6 +162,7 @@ function Settings({ close }) {
       </Card>
       <Card class="more-list">
         <Row ico="💬" title="Send feedback or report a problem" sub={`Opens an email to ${SUPPORT_EMAIL}`} onClick={() => { window.location.href = feedbackLink(); }} />
+        <Row ico="🔒" title="Privacy policy" sub="Everything you log stays on your phone" onClick={() => { if (isNative) window.location.href = PRIVACY_URL; else window.open(PRIVACY_URL, '_blank', 'noopener'); }} />
       </Card>
       <p class="muted small center disclaimer settings-help"><b>EveryCoo is a personal tracker only – it isn't medical advice.</b> If you're worried about your child, contact your GP, health visitor or NHS 111. In an emergency, call 999.</p>
       <p class="muted small center disclaimer">Category settings (feeding, sleep, medicines and more) live in More → Customise categories. Colours, glow and the bottom bar are in More → Customise.</p>
@@ -181,6 +183,7 @@ function Customise() {
       <LookSettings />
       <Card class="more-list">
         <Row ico="🧭" title="Bottom bar" sub="Pick the pages that sit one tap away" pro={!pro} onClick={proGate('Customising the bottom bar', openDockEditor)} />
+        <Row ico="🎨" title="Log colours & icons" sub="The colour edge and icon for each kind of log in your history" pro={!pro} onClick={proGate('Log colours & icons', sub('Log colours & icons', LogLooks))} />
         <Row ico="📱" title="Home-screen widgets" sub={pro ? 'Buttons, look and see-through' : 'Small widget free · big widget with Pro'} onClick={sub('Home-screen widgets', WidgetSettings)} />
         <Row ico="🏠" title="Today screen" sub="Press and hold a card on Today to move, resize or hide it" pro={!pro} onClick={proGate('Arranging the Today screen', () => { closeAllSheets(); setTimeout(() => navigate('today'), 200); })} />
       </Card>

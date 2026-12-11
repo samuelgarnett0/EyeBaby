@@ -2,6 +2,15 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 1.0.0-alpha · Ready for Google Play
+
+- Picture books open like a real book on foldables and tablets: the cover first, then the pages side by side. Hold the corner and drag to turn a page, with a curl and a little physics, or tap the right or left side to go forward or back.
+- Book view on phones: in a picture book, tap ⛶ and the phone turns sideways, goes full screen and shows the book as a two-page spread. Tap ↙ to go back.
+- Every kind of log has its own clearly different colour: night sleep, bottle and sick no longer look alike.
+- Log colours & icons (Customise, Pro): pick the colour and icon for each kind of log (bottle, night sleep, nappies, sick and the rest), the same way you can for medicines.
+- Settings has a link to the privacy policy. In short: what you log stays on your phone.
+- The Play Store version no longer asks to install other apps (only the self-updating version needs that).
+
 ## 0.39.2-alpha · Colour at a glance
 
 - The day strip on Today has four clearly different colours: blue for feeds, violet for night sleep, teal for naps and amber for nappies, with bright solid pills to match.

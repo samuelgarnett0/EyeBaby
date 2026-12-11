@@ -17,3 +17,5 @@ export function feedbackLink() {
   ].join('\n');
   return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`EveryCoo feedback (${VERSION})`)}&body=${encodeURIComponent(body)}`;
 }
+
+export const PRIVACY_URL = 'https://samuelgarnett0.github.io/EyeBaby/privacy/';

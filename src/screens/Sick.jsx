@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { tint } from '../lib/emojiTint.js';
+import { tint, LookIcon } from '../lib/emojiTint.js';
 import { Board } from '../ui/Board.jsx';
 import { useStore, upsert, remove, getState } from '../lib/store.js';
 import { medStatus } from '../lib/stats.js';
@@ -186,8 +186,8 @@ export function SickPanel() {
             {sick.slice(0, 60).map((x, i) => {
               const c = colourOf(x.colour);
               return (
-                <button type="button" class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms`, ...tint('🤮') }} key={x.id} onClick={() => openSick(x)}>
-                  <span class="row-ico">🤮</span>
+                <button type="button" class="list-row tinted pop-in" style={{ '--d': `${Math.min(i, 10) * 30}ms`, ...tint('sick') }} key={x.id} onClick={() => openSick(x)}>
+                  <span class="row-ico"><LookIcon k="sick" /></span>
                   <span class="row-main">
                     <span class="row-title">{SICK_AMOUNTS.find((a) => a.value === x.amount)?.label}{x.projectile && <span class="tag danger">projectile</span>}{c && c.level !== 'ok' && c.level !== 'watch' && <span class="tag danger">check</span>}</span>
                     <span class="row-sub">{c?.label}{x.note ? ` · ${x.note}` : ''}</span>

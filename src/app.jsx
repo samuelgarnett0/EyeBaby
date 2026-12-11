@@ -3,6 +3,7 @@ import { App as CapApp } from '@capacitor/app';
 import { useStore, getState } from './lib/store.js';
 import { applyTheme } from './lib/themes.js';
 import { lookSettings, motionFor } from './lib/pro.js';
+import { applyLooks } from './lib/emojiTint.js';
 import { applyMotion, haptic, isNative } from './lib/native.js';
 import { SheetHost, closeSheet, hasOpenSheet } from './ui/kit.jsx';
 import { Icon } from './ui/icons.jsx';
@@ -154,6 +155,7 @@ export function App() {
     document.addEventListener('visibilitychange', on);
     return () => { mq.removeEventListener?.('change', on); document.removeEventListener('visibilitychange', on); };
   }, []);
+  useEffect(() => { applyLooks(settings); }, [settings.logLooks]);
   useEffect(() => { applyMotion(motionFor(settings)); }, [settings.motion, settings.pro, settings.proPlay]);
   // Tablets & unfolded phones: each column scrolls on its own ('split', default) or the page scrolls as one ('classic').
   useEffect(() => { document.documentElement.dataset.colscroll = settings.colScroll === 'classic' ? 'classic' : 'split'; fitCols(); }, [settings.colScroll]);

@@ -92,6 +92,9 @@ jobs:
             if unzip -p everycoo-store.apk "$dex" | grep -aqE 'Lcom/google/firebase/(analytics|crashlytics|firestore|auth|messaging|installations)/|Lcom/google/android/gms/measurement/'; then
               echo "::error::Firebase / analytics classes found in $dex"; exit 1; fi
           done
+          # The Play Store version updates through Play, so it must never ask to install other apps
+          if unzip -p everycoo-store.apk AndroidManifest.xml | tr -d '\0' | grep -aq 'REQUEST_INSTALL_PACKAGES'; then
+            echo "::error::the store APK asks to install other apps (REQUEST_INSTALL_PACKAGES)"; exit 1; fi
           echo "store APK clean"
 
       - name: Publish to "latest" release

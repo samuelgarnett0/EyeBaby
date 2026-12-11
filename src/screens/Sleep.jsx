@@ -1,5 +1,5 @@
 import { ChildChip } from './Children.jsx';
-import { tint } from '../lib/emojiTint.js';
+import { tint, LookIcon } from '../lib/emojiTint.js';
 import { Board } from '../ui/Board.jsx';
 import { guardDouble } from '../ui/double.jsx';
 import { useState } from 'preact/hooks';
@@ -189,8 +189,8 @@ function SleepHistory({ sleeps }) {
           <Card key={g.day} delay={gi * 40} class="list-card">
             <SectionTitle>{fmtDay(g.day)}</SectionTitle>
             {g.items.map((s, i) => (
-              <button type="button" class="list-row tinted pop-in" style={{ '--d': `${i * 35}ms`, ...tint(s.kind === 'night' ? '🌙' : '💤') }} key={s.id} onClick={() => openSleepForm(s)}>
-                <span class="row-ico">{s.kind === 'night' ? '🌙' : '💤'}</span>
+              <button type="button" class="list-row tinted pop-in" style={{ '--d': `${i * 35}ms`, ...tint(s.kind === 'night' ? 'night' : 'nap') }} key={s.id} onClick={() => openSleepForm(s)}>
+                <span class="row-ico"><LookIcon k={s.kind === 'night' ? 'night' : 'nap'} /></span>
                 <span class="row-main">
                   <span class="row-title">{s.kind === 'night' ? 'Night sleep' : 'Nap'}{s.where && <span class="tag">{s.where}</span>}</span>
                   <span class="row-sub">{fmtTime(s.start)} – {s.end ? fmtTime(s.end) : 'now'}{s.note ? ` · ${s.note}` : ''}</span>

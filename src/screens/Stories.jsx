@@ -12,6 +12,8 @@ import { ProPill, openPro } from '../ui/pro.jsx';
 import { STORIES, AGE_BANDS, storiesFor, bandStories, ageText } from '../lib/stories.js';
 import { useMediaUrl, mediaUrl } from '../lib/media.js';
 import { onBack } from '../lib/nav.js';
+import { BookSpread, wantsSpread, spreadOf, firstOf } from '../ui/BookSpread.jsx';
+import { setBookView } from '../lib/bookView.js';
 import { filesToPages, createBook, deleteBook, renameBook, bookAsStory, narrationFor, saveNarrationPage, clearNarration, recorderType } from '../lib/storybooks.js';
 
 // ---------------------------------------------------------------- library
@@ -354,11 +356,11 @@ function CountPage({ page, onDone }) {
   );
 }
 
-function PicturePage({ page, ratio }) {
+function PicturePage({ page, ratio, onSide }) {
   const stored = useMediaUrl(page.src ? null : page.img);
   const url = page.src || stored;
   return (
-    <div class="story-scene picture" style={{ '--ratio': ratio }}>
+    <div class="story-scene picture" style={{ '--ratio': ratio }} onClick={(e) => { const x = e.clientX / window.innerWidth; if (x < 0.4) onSide?.(-1); else if (x > 0.6) onSide?.(1); }}>
       {url ? <img src={url} alt={page.text || ''} draggable={false} /> : url === false ? <span class="muted">This page isn't on this phone</span> : null}
     </div>
   );
@@ -379,7 +381,37 @@ function Reader({ story, opts }) {
   const audio = useRef(null);
   const turnTimer = useRef(null);
 
+  // wide screens show picture books as two-page spreads
+  const stageRef = useRef(null);
+  const picture = !!(story.custom || story.art);
+  const ratio = story.ratio || 4 / 3;
+  const [wide, setWide] = useState(false);
+  // book view: sideways, full screen and always as spreads (the phone's own choice for picture books)
+  const [bookView, setBV] = useState(false);
+  const spread = picture && (wide || bookView);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || !picture) return undefined;
+    const fit = () => { const r = el.getBoundingClientRect(); setWide(wantsSpread(r.width, r.height, ratio)); };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, [picture, ratio]);
+  useEffect(() => {
+    if (!bookView) return undefined;
+    setBookView(true);
+    return () => { setBookView(false); };
+  }, [bookView]);
+  const toggleBook = () => { haptic('light'); setBV((v) => !v); };
   const go = (d) => {
+    if (spread && i < pages.length) {
+      const s = spreadOf(i), last = spreadOf(pages.length - 1);
+      if (d > 0 && s >= last) { haptic('light'); setI(pages.length); return; }
+      if (d < 0 && s === 0) return;
+      setI(firstOf(s + d));
+      return;
+    }
+    if (spread && i >= pages.length && d < 0) { setI(firstOf(spreadOf(pages.length - 1))); return; }
     const n = Math.max(0, Math.min(pages.length, i + d));
     if (n === i) return;
     haptic('light');
@@ -483,7 +515,7 @@ function Reader({ story, opts }) {
   const recorded = nar?.pages?.[i];
 
   return (
-    <div class={`sr-full ${story.custom ? 'custom' : ''} ${story.art ? 'art' : ''}`}>
+    <div class={`sr-full ${story.custom ? 'custom' : ''} ${story.art ? 'art' : ''} ${bookView ? 'bookview' : ''}`}>
       <div class="sr-bg" style={{ background: bg }} />
       <div class="sr-top">
         <button type="button" class="sr-btn" onClick={closeReader} aria-label="Close">✕</button>
@@ -493,10 +525,13 @@ function Reader({ story, opts }) {
             {mode === 'listen' ? '🔊' : '🔇'}
           </button>
         )}
+        {picture && (bookView || !wide) && mode !== 'record' && mode !== 'record-setup' && (
+          <button type="button" class={`sr-btn ${bookView ? 'on' : ''}`} onClick={toggleBook} aria-label={bookView ? 'Leave book view' : 'Book view: sideways, full screen'}>{bookView ? '↙' : '⛶'}</button>
+        )}
         {mode !== 'record' && mode !== 'record-setup' && <button type="button" class="sr-btn" onClick={() => (isPro() ? setMode('record-setup') : openPro('Recording yourself reading'))} aria-label="Record narration">🎙️</button>}
       </div>
 
-      <div class="sr-stage">
+      <div class={`sr-stage ${spread && !end ? 'spread' : ''}`} ref={stageRef}>
         {end ? (
           <div class="story-end">
             <Scene bg="linear-gradient(180deg, #fff3e6, #ffe0ec)">
@@ -515,7 +550,8 @@ function Reader({ story, opts }) {
               </div>
             )}
           </div>
-        ) : story.custom || story.art ? <PicturePage key={i} page={page} ratio={story.ratio || 4 / 3} />
+        ) : picture && spread ? <div class="bk-holder"><BookSpread pages={pages} i={i} ratio={ratio} onPage={(n) => setI(n)} onTap={(d) => d > 0 && go(1)} /></div>
+          : picture ? <PicturePage key={i} page={page} ratio={ratio} onSide={go} />
           : page.kind === 'find' ? <FindPage key={i} page={page} onDone={markDone} />
             : page.kind === 'sounds' ? <SoundsPage key={i} page={page} onDone={markDone} />
               : page.kind === 'count' ? <CountPage key={i} page={page} onDone={markDone} />
@@ -543,7 +579,7 @@ function Reader({ story, opts }) {
       ) : (
         <div class="sr-nav">
           <button type="button" class="sr-arrow" disabled={i === 0} onClick={() => go(-1)} aria-label="Back">‹</button>
-          <span class="story-dots">{pages.map((_, k) => <i key={k} class={k === i ? 'on' : k < i ? 'seen' : ''} />)}</span>
+          <span class="story-dots">{pages.map((_, k) => <i key={k} class={(spread ? spreadOf(k) === spreadOf(i) && i < pages.length : k === i) ? 'on' : k < i ? 'seen' : ''} />)}</span>
           <button type="button" class={`sr-arrow next ${needsTap ? '' : 'ready'}`} onClick={() => go(1)} aria-label="Next">›</button>
         </div>
       ))}

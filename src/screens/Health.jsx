@@ -178,7 +178,7 @@ function IllnessCard({ ill, readings, delay }) {
         <details class="ill-log">
           <summary>All checks</summary>
           {rs.slice().reverse().map((r) => (
-            <button type="button" class="list-row tinted" key={r.id} style={tint('🌡️')} onClick={() => openReading(ill.id, r)}>
+            <button type="button" class="list-row tinted" key={r.id} style={tint('temp')} onClick={() => openReading(ill.id, r)}>
               <span class="row-ico">{SEV_FACES[(r.severity || 1) - 1]}</span>
               <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'} · {SEVERITY[(r.severity || 1) - 1].label}{moodOf(r) ? ` · ${moodOf(r).face}` : ''}</span><span class="row-sub">{(r.symptoms || []).join(', ') || 'No symptoms'}{r.note ? ` · ${r.note}` : ''}</span></span>
               <RowTime x={r}>{fmtDateTime(r.t)}</RowTime>
@@ -208,7 +208,7 @@ function Illness() {
         <Card class="list-card">
           <SectionTitle>Other checks</SectionTitle>
           {loose.slice(0, 20).map((r) => (
-            <button type="button" class="list-row tinted" key={r.id} style={tint('🌡️')} onClick={() => openReading(null, r)}>
+            <button type="button" class="list-row tinted" key={r.id} style={tint('temp')} onClick={() => openReading(null, r)}>
               <span class="row-ico">{moodOf(r)?.face || SEV_FACES[(r.severity || 1) - 1]}</span>
               <span class="row-main"><span class="row-title">{r.temp != null ? fmtTemp(r.temp) : 'No temp'}{moodOf(r) ? ` · ${moodOf(r).label}` : ''}</span><span class="row-sub">{(r.symptoms || []).join(', ') || '—'}</span></span>
               <RowTime x={r}>{fmtDateTime(r.t)}</RowTime>

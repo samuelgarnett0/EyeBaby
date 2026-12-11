@@ -88,6 +88,8 @@ These tags show the *current* split, which is what's up for discussion.
 | Double-dose protection: big red alert, who gave the last dose, 3-second hold to override; "Not due yet" warning for required meds | FREE |
 | Scheduled medicine reminders, overdue alerts, and reminders that follow a partner's logged doses | FREE |
 | Medicine photos, icons (bottle, syringe, drops, tablets…), colours, tinted dose history | FREE |
+| Coloured edges on every history row, a clearly different colour for each kind of log | FREE |
+| **Log colours & icons**: choose the colour and icon for each kind of log (Customise) | PRO |
 | Stock tracking (bottle volume or tablet count), low-stock and opened-expiry warnings, Restocked button | FREE |
 | Medicines shared between siblings, with double-dose checks per child | PRO (needs more than one child) |
 | Deleted-medicine undo and restore; reassign orphaned doses | FREE |
@@ -121,6 +123,8 @@ These tags show the *current* split, which is what's up for discussion.
 | **Stories with EveryCoo**: seven built-in picture books starring Coo the dove, interactive for toddlers (hide and seek, animal sounds, counting), full-screen reader. "Goodnight, Coo" is a fully illustrated rhyming book (painted pages with the cover as its tile) and is free; the rest are Pro | FREE taster (1 story); PRO for all |
 | Your own books: import Canva PDFs, PNGs or ZIPs | PRO (inside Books) |
 | Parent narration: record each page, auto page-turn playback | PRO (inside Books) |
+| **Book spreads** on foldables and tablets: cover on its own, then pages side by side; drag a page to turn it with a curl and spring physics, tap the left or right side to go back or forward | FREE |
+| **Book view** on phones: turns the phone sideways, hides the system bars and shows picture books as spreads | FREE |
 | **Screen time**: TV timer, daily goal (WHO: none under 2, up to 1 h for ages 2–4, or your own), over-limit nudges, alternatives, tips | PRO |
 | **Baths**: bath timer, type (bath, baby bath, sink, shower, top & tail, swim), products (bubbles, gel, oatmeal, emollient, antiseptic such as TCP, salts, bath bomb), toys, hair wash, enjoyment faces, "enjoys most with…", NHS safety tips | PRO |
 | **School & nursery**: default UK school week, or nursery days and times; calendar of days in, holidays, closures and events; absences (sick, appointment, holiday) with attendance %; England & Wales bank holidays; bag checklist (per-day items); night-before and morning reminders or a real Clock alarm | PRO |
