@@ -60,8 +60,15 @@ jobs:
         run: |
           if unzip -p everycoo-store.apk 'assets/public/*' | grep -aqiE 'firestore\.googleapis|identitytoolkit|everycoo-8e991|google-analytics|firebase-analytics|crashlytics'; then
             echo "::error::Firebase / tracking code found in the store APK"; exit 1; fi
-          if unzip -l everycoo-store.apk | grep -iE 'firebase|crashlytics|analytics'; then
+          # Play Billing 8 brings Google's data-transport encoders (firebase-encoders*.properties): they are
+          # serialisation helpers, not Firebase services. Anything else with these names fails the build.
+          if unzip -l everycoo-store.apk | grep -iE 'firebase|crashlytics|analytics' | grep -vE ' firebase-encoders(-json|-proto)?\.properties$'; then
             echo "::error::Firebase / analytics files found in the store APK"; exit 1; fi
+          # and no Firebase Analytics / Crashlytics / Firestore / Auth / Messaging classes in the compiled code
+          for dex in $(unzip -Z1 everycoo-store.apk 'classes*.dex'); do
+            if unzip -p everycoo-store.apk "$dex" | grep -aqE 'Lcom/google/firebase/(analytics|crashlytics|firestore|auth|messaging|installations)/|Lcom/google/android/gms/measurement/'; then
+              echo "::error::Firebase / analytics classes found in $dex"; exit 1; fi
+          done
           echo "store APK clean"
 
       - name: Publish to "latest" release
