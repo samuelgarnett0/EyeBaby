@@ -60,7 +60,7 @@ jobs:
         run: |
           if unzip -p everycoo-store.apk 'assets/public/*' | grep -aqiE 'firestore\.googleapis|identitytoolkit|everycoo-8e991|google-analytics|firebase-analytics|crashlytics'; then
             echo "::error::Firebase / tracking code found in the store APK"; exit 1; fi
-          if unzip -l everycoo-store.apk | grep -qiE 'firebase|crashlytics|analytics'; then
+          if unzip -l everycoo-store.apk | grep -iE 'firebase|crashlytics|analytics'; then
             echo "::error::Firebase / analytics files found in the store APK"; exit 1; fi
           echo "store APK clean"
 

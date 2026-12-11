@@ -170,7 +170,7 @@ function MadeBottleForm({ close }) {
     if (!amount) { toast('Add an amount', 'warn'); return; }
     if (gone) { toast(`A bottle made at ${fmtTime(made)} is already past its time – best to make a fresh one`, 'warn'); return; }
     const fm = liveFormulas().find((x) => x.id === b.formulaId);
-    const item = { id: uid(), made, expires, amount, milk: b.milk, milkTop: b.milk === 'cow' ? b.milkTop : undefined, fridge: b.fridge, formulaId: fm?.id, formulaName: fm ? formulaName(fm) : undefined };
+    const item = { id: uid(), made, expires, amount, size: amount, milk: b.milk, milkTop: b.milk === 'cow' ? b.milkTop : undefined, fridge: b.fridge, formulaId: fm?.id, formulaName: fm ? formulaName(fm) : undefined };
     // the powder / pumped milk is used when the bottle is made, not when it's drunk
     const took = stockForBottle({ type: 'bottle', milk: b.milk, amount, formulaId: fm?.id, start: made });
     if (took) item.took = took;
@@ -227,7 +227,10 @@ export function MadeBottlesCard() {
   const list = useStore((s) => bottles(s));
   const settings = useStore((s) => s.settings);
   const now = useNow(30e3);
+  const feeds = useStore((s) => s.feeds);
   if (!list.length) return null;
+  // the bottle's full size (older bottles didn't store it: add back what's been drunk from it)
+  const fullOf = (b) => b.size || Math.round(b.amount + feeds.filter((f) => f.madeId === b.id).reduce((a, f) => a + (f.amount || 0), 0));
   return (
     <Card class="made-bottles" delay={40}>
       {list.slice().sort((a, b) => a.expires - b.expires).map((b) => {
@@ -235,6 +238,7 @@ export function MadeBottlesCard() {
         const life = b.expires - b.made;
         const frac = Math.max(0, Math.min(1, left / life));
         const state = left <= 0 ? 'gone' : left < 15 * MIN ? 'soon' : 'ok';
+        const full = Math.max(fullOf(b), b.amount);
         const outOfFridge = () => {
           const nb = { ...b, fridge: false, made: Date.now(), expires: Math.min(b.expires, Date.now() + bottleLife(false, { settings })) };
           setBottles((l) => l.map((x) => (x.id === b.id ? nb : x)));
@@ -245,11 +249,11 @@ export function MadeBottlesCard() {
             <div class="mb-head">
               <span class="mb-ico">{b.fridge ? '❄️' : '🍼'}</span>
               <div class="row-main">
-                <b>{fmtVol(b.amount)}{b.started ? ' left' : ''}<MilkTag t={milkTag(b)} /></b>
+                <b>{fmtVol(b.amount)}<span class="mb-of"> / {fmtVol(full)}</span><MilkTag t={milkTag(b)} /></b>
                 <span class="row-sub">
                   {state === 'gone' ? `No longer good since ${fmtTime(b.expires)} – best to throw it away`
                     : `${state === 'soon' ? '⚠️ ' : ''}Good for ${fmtDur(left)} · until ${fmtTime(b.expires)}`}
-                  {b.started && state !== 'gone' ? ` · started ${fmtTime(b.started)}` : ''}
+                  {b.started && state !== 'gone' ? ` · ${fmtVol(Math.max(0, full - b.amount))} drunk` : ''}
                 </span>
               </div>
             </div>

@@ -2146,3 +2146,4 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .ac-prev .pop-in { animation: none !important; opacity: 1 !important; }
 .pro-store-links { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
 .settings-help { line-height: 1.45; }
+.mb-of { font-weight: 600; opacity: .55; }
