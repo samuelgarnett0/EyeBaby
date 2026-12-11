@@ -2,6 +2,14 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.32.2-alpha · New bottle made?
+_2026-12-11_
+
+- When you log a formula bottle and it looks like a fresh one, EveryCoo asks "New bottle made?" with your usual size already picked. It looks fresh when nothing is on the go and there's been no bottle in the last hour, or the last one was finished or binned. Saving takes the whole bottle's formula from the tub, not just what was drunk, and keeps the rest on Today with its countdown.
+- Lots of small feeds close together don't ask – they come off the bottle that's on the go. If one was a new bottle anyway, there's a small "This was from a newly made bottle" link on the feed.
+- Deleting the feed that made a bottle puts the formula back, unless later feeds came out of that bottle.
+- Turn the question off in Category settings › Feeding.
+
 ## 0.32.1-alpha · Formula pill, colours and history edits
 _2026-12-11_
 

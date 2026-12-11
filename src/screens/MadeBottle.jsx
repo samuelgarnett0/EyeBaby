@@ -62,7 +62,61 @@ function remind(b) {
 
 function drop(id) {
   cancelReminder(`bottle-${id}-soon`); cancelReminder(`bottle-${id}`);
-  setBottles((list) => list.filter((b) => b.id !== id));
+  // remember when the last bottle was finished or binned: the next feed probably means a new bottle
+  setState((s) => ({ timers: { ...s.timers, bottles: (s.timers?.bottles || []).filter((b) => b.id !== id), bottleEnded: Date.now() } }));
+}
+
+// ---------- "New bottle made?" on a bottle feed ----------
+/** The bottle size they usually make: the last made-up bottle, else the biggest quick amount near this feed. */
+export function usualBottle(feedMl = 0, s = getState()) {
+  const last = s.settings.lastMadeMl;
+  if (last && last >= feedMl) return last;
+  const amts = s.custom.bottleAmounts || [];
+  return amts.find((a) => a >= feedMl && a >= 120) || Math.max(feedMl, ...amts, 0) || feedMl;
+}
+
+/** Is this bottle feed probably from a newly made bottle? No made-up bottle is waiting, and either there's been no
+ *  bottle in the last hour (how long a started bottle stays good) or the last one was finished / binned since. */
+export function newBottleLikely(feed, s = getState()) {
+  if (s.settings.askNewBottle === false) return false;
+  const milk = feed.milk || 'formula';
+  if (!['formula', 'mixed'].includes(milk)) return false;
+  // only worth asking if they count formula or use made-up bottles
+  if (!(s.formulas || []).some((f) => !f.deleted && f.track) && !s.settings.lastMadeMl) return false;
+  const t = feed.start || Date.now();
+  if (bottles(s).some((b) => b.expires > t && b.made <= t + MIN && sameMilk(milk, b.milk))) return false;
+  const recent = (s.feeds || []).find((f) => f.type === 'bottle' && sameMilk(f.milk, milk) && f.start <= t && f.start > t - openedLife(s));
+  return !recent || (s.timers?.bottleEnded || 0) > recent.start;
+}
+
+/** A feed from a bottle they've just made: make the bottle (its powder comes out of the tub), take this feed off it,
+ *  and keep what's left on Today with its "once drunk from" countdown. Returns what to keep on the feed for undoing. */
+export function madeFromFeed(feed, size) {
+  size = Math.max(size, feed.amount || 0);
+  const fm = liveFormulas().find((x) => x.id === feed.formulaId);
+  const made = feed.start || Date.now();
+  const id = uid();
+  const took = stockForBottle({ type: 'bottle', milk: feed.milk, amount: size, formulaId: fm?.id, start: made });
+  setState((st) => ({ settings: { ...st.settings, lastMadeMl: size } }));
+  const left = Math.round(size - (feed.amount || 0));
+  const expires = Math.min(made + bottleLife(false), made + openedLife());
+  if (left >= 10 && expires > Date.now()) {
+    const b = { id, made, started: made, expires, amount: left, milk: feed.milk, formulaId: fm?.id, formulaName: fm ? formulaName(fm) : undefined, fridge: false, size, took: took || undefined };
+    setBottles((l) => [...l, b]);
+    remind(b);
+    toast(`New ${fmtVol(size)} bottle · ${fmtVol(left)} left, good until ${fmtTime(expires)}`);
+  } else toast(`New ${fmtVol(size)} bottle logged${left >= 10 ? ' – the rest is past its hour' : ''}`);
+  return { madeId: id, madeSize: size, madeTook: took || null };
+}
+
+/** Deleting the feed that made a bottle: give the powder back and remove the bottle if nothing else came off it. */
+export function undoMadeFromFeed(feed) {
+  if (!feed?.madeSize) return;
+  const b = bottles().find((x) => x.id === feed.madeId);
+  // other feeds came out of it since: the bottle was real, so keep it (and its formula)
+  if (b && b.amount !== Math.round(feed.madeSize - (feed.amount || 0))) return;
+  if (b) { cancelReminder(`bottle-${b.id}-soon`); cancelReminder(`bottle-${b.id}`); setBottles((l) => l.filter((x) => x.id !== b.id)); }
+  if (feed.madeTook) undoStock(feed.madeTook);
 }
 
 export function openMadeBottle() {
@@ -96,7 +150,7 @@ function MadeBottleForm({ close }) {
     // the powder / pumped milk is used when the bottle is made, not when it's drunk
     const took = stockForBottle({ type: 'bottle', milk: b.milk, amount, formulaId: fm?.id, start: made });
     if (took) item.took = took;
-    setState((st) => ({ settings: { ...st.settings, lastMilk: b.milk, ...(fm ? { lastFormula: fm.id } : {}) } }));
+    setState((st) => ({ settings: { ...st.settings, lastMilk: b.milk, lastMadeMl: amount, ...(fm ? { lastFormula: fm.id } : {}) } }));
     // made a while ago? bottle feeds logged since then came out of this bottle
     const since = getState().feeds.filter((f) => f.type === 'bottle' && !f.fromMade && !f.madeId && f.start >= made - MIN && f.amount && sameMilk(f.milk, b.milk));
     let nb = item;

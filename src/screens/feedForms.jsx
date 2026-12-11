@@ -15,7 +15,7 @@ import { COW_MILK, cowMilkWarning } from '../lib/growth.js';
 import { ageMonths } from '../lib/format.js';
 import { applyFormulaToPast, pillName, formulaColour, liveFormulas, defaultFormula, formulaName, formulaShare, breastShare, formulaInfo, fmtAmt, powderFor, stockForBottle, stockForPump, undoStock, dropStash, stash as stashList, STASH_PLACES, stashTotals } from '../lib/milkStock.js';
 import { openFormulaEdit } from './MilkStock.jsx';
-import { takeFromMadeBottle } from './MadeBottle.jsx';
+import { takeFromMadeBottle, newBottleLikely, usualBottle, madeFromFeed, undoMadeFromFeed } from './MadeBottle.jsx';
 
 export const FEED_TYPES = [
   { value: 'breast', label: 'Breast', icon: '🤱' },
@@ -182,6 +182,9 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
       if (type === 'bottle') {
         // a made-up bottle is waiting: this feed came out of it (its powder was counted when it was made)
         if (!initial && !item.fromMade) { const mid = takeFromMadeBottle(item); if (mid) { item.madeId = mid; item.fromMade = true; } }
+        // …or it came from a bottle they've just made: make it (the whole bottle's powder) and take this feed off it
+        const nb = f.newBottle ?? (newBottleLikely(item) ? usualBottle(item.amount) : 0);
+        if (!initial && !item.fromMade && nb > 0 && formulaShare(item.milk, 1)) { Object.assign(item, madeFromFeed(item, nb)); item.fromMade = true; }
         const same = initial && initial.amount === item.amount && initial.milk === item.milk && initial.formulaId === item.formulaId;
         // feeds only take pumped milk; formula comes out of the tub when a bottle is made
         if (!same) item.took = stockForBottle({ ...item, took: null }, initial, { formula: false });
@@ -250,6 +253,7 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
               <Chips options={[{ value: 'one', label: 'Just this one' }, { value: 'week', label: 'This week' }, { value: 'month', label: 'This month' }, { value: 'all', label: 'All' }]} value={f.alsoRange || 'one'} onChange={(v) => set({ alsoRange: v || 'one' })} />
             </Field>
           )}
+          {!f.fromMade && !initial && <NewBottle f={f} set={set} />}
           {!f.fromMade && !initial && breastShare(f.milk, 1) > 0 && <StashNote ml={breastShare(f.milk, fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)))} />}
           {hasBreastMilk(f.milk) && <ColourPicker value={f.colour} note={f.colourNote} onChange={(v) => set({ colour: v })} onNote={(v) => set({ colourNote: v })} />}
         </>
@@ -282,7 +286,7 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
       <Field label="Notes"><textarea class="input" rows="2" placeholder="Anything to remember?" value={f.note} onInput={(e) => set({ note: e.currentTarget.value })} /></Field>
 
       <div class="row gap sticky-actions">
-        {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this feed?', () => { deleteFeedStock(initial); remove('feeds', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
+        {initial && <Btn kind="ghost" onClick={() => confirmDelete('Delete this feed?', () => { deleteFeedStock(initial); undoMadeFromFeed(initial); remove('feeds', initial.id); close(); })}><Icon name="trash" size={18} /></Btn>}
         {type === 'breast' && !manual && timer && <Btn kind="ghost" onClick={() => { setTimer('breast', null); toast('Timer discarded'); }}>Discard</Btn>}
         <Btn class="grow" onClick={save}>{type === 'breast' && !manual ? 'Finish & save' : 'Save'}</Btn>
       </div>
@@ -294,6 +298,26 @@ export function FeedForm({ type: initialType, initial, preset, onSaved, close })
 export function deleteFeedStock(f) {
   if (f?.took) undoStock(f.took);
   if (f?.type === 'pump' && f.stashId) { const x = stashList().find((y) => y.id === f.stashId); if (x && x.ml === f.amount) dropStash(x.id); }
+}
+
+/** "New bottle made?" – asked when it looks like one (no bottle on the go and none in the last hour, or the last one
+ *  was finished or binned); otherwise a small link. The whole bottle's formula comes out of the tub, not just this feed. */
+function NewBottle({ f, set }) {
+  const s = useStore();
+  const ml = Math.round(fromDisplayVol(f.amountDisplay ?? toDisplayVol(f.amount)));
+  const likely = newBottleLikely({ milk: f.milk, start: f.start }, s);
+  const usual = usualBottle(ml, s);
+  // follow the hunch unless they've answered themselves
+  const val = f.newBottle ?? (likely ? usual : null);
+  if (!formulaShare(f.milk, 1)) return null;
+  if (val == null) return <button type="button" class="link small-link" onClick={() => set({ newBottle: usual })}>🍼 This was from a newly made bottle</button>;
+  const sizes = [...new Set([...(s.custom.bottleAmounts || []).filter((a) => a >= ml), usual])].sort((a, b) => a - b);
+  return (
+    <Field label="New bottle made?" hint={val ? `Takes a ${fmtVol(Math.max(val, ml))} bottle's formula from the tub and keeps the ${fmtVol(Math.max(0, Math.max(val, ml) - ml))} left on Today` : 'Just logs the feed'}>
+      <Chips options={[...sizes.map((a) => ({ value: a, label: `${toDisplayVol(a)} ${volUnit()}` })), { value: 0, label: 'No' }]} value={val}
+        onChange={(v) => set({ newBottle: v ?? 0 })} />
+    </Field>
+  );
 }
 
 /** Which formula is in this bottle (shown when formula is in it). */
