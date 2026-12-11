@@ -8,9 +8,9 @@ import numpy as np, os
 
 SRC = 'branding/logo-source.jpg'
 RES = 'android/app/src/main/res'
-SAGE = (166, 185, 155)          # brand background (Play Store app)
+SAGE = (156, 175, 147)          # brand background (Play Store app), from the logo
 GOLD = (222, 184, 98)           # EveryCoo OG (our own phones): golden background
-CREAM = (249, 245, 235)
+CREAM = (244, 241, 232)         # the logo's cream: also the splash screen and light-mode cards
 DENS = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 
 # ---- 1. lift the dove off the circle ----
@@ -45,9 +45,9 @@ dove = np.dstack([np.clip(rgb, 0, 255), a * keep * 255]).astype(np.uint8)
 # themed icons: every line solid, whatever its colour. Background sits under ~16 (colour distance), lines over 120.
 dist = np.sqrt((d ** 2).sum(2))
 solid = np.clip((dist - 20) / 70, 0, 1) * inside
-box = (int(cx - r), int(cy - r), int(cx + r), int(cy + r))                  # square, centred on the circle
-dove = Image.fromarray(dove, 'RGBA').crop(box)
-lines_a = Image.fromarray((solid * 255).astype(np.uint8), 'L').crop(box)
+crop_box = (int(cx - r), int(cy - r), int(cx + r), int(cy + r))                  # square, centred on the circle
+dove = Image.fromarray(dove, 'RGBA').crop(crop_box)
+lines_a = Image.fromarray((solid * 255).astype(np.uint8), 'L').crop(crop_box)
 
 def mark(px, circle=True):
     """Cream circle with the dove, px across (the circle fills it)."""
@@ -96,17 +96,36 @@ for flavour, bg in (('main', SAGE), ('personal', GOLD)):
 # ---- 3. Play Store listing icon (512 x 512, Play rounds the corners itself) and the web icon ----
 save(flat(512, SAGE).convert('RGB'), 'branding/play-store-icon-512.png')
 save(flat(512, SAGE), 'public/icon-512.png')
-save(mark(256), 'public/logo-mark.png')                            # in-app logo (onboarding, What's new)
 
-# ---- 4. splash for Android 7 and older-style launch screens: the mark on the app's dark background ----
-DARK = (11, 7, 22)
+
+# ---- 4. splash (launch screen before Android 12): the mark on the logo's cream ----
 for d in os.listdir(RES):
     p = f'{RES}/{d}/splash.png'
     if not (d.startswith('drawable') and os.path.exists(p)): continue
     w, h = Image.open(p).size
-    img = Image.new('RGB', (w, h), DARK)
+    img = Image.new('RGB', (w, h), CREAM)
     m = round(min(w, h) * 0.34)
     img.paste(mark(m), ((w - m) // 2, (h - m) // 2), mark(m))
     save(img, p)
+
+# ---- 5. in-app logo that follows the accent colour: the line work split into its three colours ----
+# terracotta lines → --logo-a, taupe → --logo-b, sage → --logo-c (white masks; CSS paints them)
+REFS = {'a': (217, 119, 95), 'b': (187, 149, 124), 'c': (168, 172, 142)}
+# classify by the direction each pixel moves away from the cream (anti-aliasing only scales it)
+unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-3)
+dirn = unit(src - c)
+sims = np.stack([(dirn * unit(np.array(v, np.float32) - np.array(CREAM, np.float32))).sum(2) for v in REFS.values()])
+raw = sims.argmax(0)
+# only the strong middle of each line decides; soft edges follow the group around them
+strong = (a > 0.22) & inside
+group = np.stack([blur((strong & (raw == i)).astype(np.float32), 7) for i in range(len(REFS))]).argmax(0)
+rgbc = src
+alpha = solid
+os.makedirs('public/logo', exist_ok=True)
+for i, k in enumerate(REFS):
+    m = Image.fromarray((alpha * (group == i) * 255).astype(np.uint8), 'L').crop(crop_box).resize((384, 384), Image.LANCZOS)
+    img = Image.new('RGBA', m.size, (255, 255, 255, 0)); img.putalpha(m)
+    save(img, f'public/logo/line-{k}.png')
+    print(k, 'mean colour', np.round(np.median(rgbc[(group == i) & (alpha > 0.3)], 0)), int(((group == i) & (alpha > 0.3)).sum()))
 
 print('icons done: circle centre', round(cx), round(cy), 'radius', round(r))

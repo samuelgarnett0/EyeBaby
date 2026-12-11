@@ -84,7 +84,7 @@ export const defaultState = () => ({
   quick: QUICK_DEFAULT.slice(),
   parentChecks: [],  // wellbeing check-ins for the parent (shared, not per child)
   settings: {
-    units: 'ml', temp: 'C', clock: '24', theme: 'system', glow: 'aurora',
+    units: 'ml', temp: 'C', clock: '24', theme: 'system', glow: 'coo',
     glowIntensity: 1, glass: 'high', nightStart: 19, nightEnd: 7,
     haptics: true, medReminders: true, stockReminders: true, growthReminderDays: 30, hunger: true, feedReminders: false, motion: 'bouncy',
     parentName: '', wellbeing: true, bgAnim: true, bgTilt: true, dock: ['feed', 'sleep', 'health'],
@@ -157,6 +157,8 @@ function normalise(parsed) {
   if (!st.baby.id) st.baby.id = uid();
   // Before v1.4 the theme defaulted to dark: move everyone to "System" unless they picked one since.
   if (!st.settings.themeChosen) st.settings.theme = 'system';
+  // v0.36: Coo (the logo's colours) replaces Aurora as the default glow
+  if (!st.settings.cooGlow) { if (st.settings.glow === 'aurora') st.settings.glow = 'coo'; st.settings.cooGlow = true; }
   // v1.5: home buttons are per child – give older profiles a copy of the shared set.
   Object.values(st.profiles).forEach((p) => { if (!Array.isArray(p.quick)) p.quick = p.baby?.birth ? quickDefaultFor(p.baby.birth) : st.quick.slice(); });
   // v1.5: capitalised default medicine names

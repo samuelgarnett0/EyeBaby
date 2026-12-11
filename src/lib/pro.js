@@ -25,4 +25,4 @@ export const PRO_LIST = [
 ];
 
 /** The look actually applied: free users get the default; Pro users get their choice, or this child's own glow. */
-export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: earned(s).includes(st.glow) ? st.glow : 'aurora', glowIntensity: 1, bgAnim: false, bgTilt: false });
+export const lookSettings = (st, s = getState()) => (isPro(s) ? { ...st, glow: s.baby?.glow || st.glow } : { ...st, glow: earned(s).includes(st.glow) ? st.glow : 'coo', glowIntensity: 1, bgAnim: false, bgTilt: false });

@@ -20,6 +20,7 @@ export const openBackup = () => openSheet(() => <BackupPanel />, { title: 'Backu
 import { openDockEditor, Row, dockIds } from './More.jsx';
 import { navigate } from '../lib/nav.js';
 import { ProRow, proGate, openPro } from '../ui/pro.jsx';
+import { Logo } from '../ui/Logo.jsx';
 import { SUPPORT_EMAIL, feedbackLink } from '../lib/feedback.js';
 import { isPro, useIsPro, PRO_PRICE } from '../lib/pro.js';
 import { openAddFood } from './Solids.jsx';
@@ -433,7 +434,7 @@ export function Onboarding() {
       <div class="onboard-card glass-strong bounce-in" key={step}>
         {step === 0 ? (
           <>
-            <img class="onboard-logo float" src="./logo-mark.png" alt="EveryCoo" />
+            <div class="onboard-logo float"><Logo size={88} /></div>
             <h1>Welcome to EveryCoo</h1>
             <p class="muted">Feeds, sleep, medicine safety, health and milestones – with smart estimates learned from your own week.</p>
             <Field label="Your name"><input class="input" value={parent} onInput={(e) => setParent(e.currentTarget.value)} placeholder="e.g. Sam" /></Field>

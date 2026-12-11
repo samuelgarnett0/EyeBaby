@@ -21,7 +21,7 @@ export function widgetIds(s, cat) {
 }
 
 export function widgetData(s, cat) {
-  const g = GLOWS[s.settings.glow] || GLOWS.aurora;
+  const g = GLOWS[s.settings.glow] || GLOWS.coo;
   const act = (k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊', label: cat[k].label });
   const lastFeed = s.feeds.find((f) => f.type !== 'pump');
   const lastNappy = s.nappies[0];
@@ -54,7 +54,7 @@ function push(getCatalog) {
   // the large one becomes a "Get Pro" button that explains Pro in the app.
   if (!isPro(s)) {
     const cat = getCatalog(s);
-    const g = GLOWS.aurora;
+    const g = GLOWS.coo;
     data = { ...data, actions: s.quick.filter((k) => cat[k]).slice(0, 4).map((k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊', label: cat[k].label })),
       blobs: g.blobs, accent: g.accent, glow: 1, alpha: 'glass' };
     data.locked = { ...data, actions: [{ id: 'pro', emoji: '⭐', label: 'Get Pro' }], title: 'The big widget is part of Pro', sub: 'Tap to see what Pro includes' };

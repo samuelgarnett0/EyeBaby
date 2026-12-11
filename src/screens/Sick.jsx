@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { Board } from '../ui/Board.jsx';
-import { useStore, upsert, remove } from '../lib/store.js';
+import { useStore, upsert, remove, getState } from '../lib/store.js';
+import { medStatus } from '../lib/stats.js';
 import { fmtDateTime, toLocalInput, fromLocalInput, ago, ageMonths, DAY } from '../lib/format.js';
 import { haptic } from '../lib/native.js';
 import { Card, Segmented, Field, Btn, Toggle, SectionTitle, Stat, Empty, openSheet, toast, confirmDelete } from '../ui/kit.jsx';
@@ -71,6 +72,45 @@ export function SickAlert({ a, onDismiss }) {
   );
 }
 
+/** How long after a dose a sick makes parents wonder whether to give it again. */
+export const SICK_AFTER_DOSE = 2 * 60 * 60e3;
+
+/** Medicines given in the 2 hours before a sick at time t, with when the next dose is allowed. */
+export function medsBeforeSick(t, s = getState()) {
+  const meds = s.meds || [];
+  const doses = (s.doses || []).filter((d) => d.t <= t && t - d.t <= SICK_AFTER_DOSE).sort((a, b) => b.t - a.t);
+  const seen = new Set();
+  return doses.flatMap((d) => {
+    const med = meds.find((m) => m.id === d.medId);
+    if (!med || seen.has(med.id)) return [];
+    seen.add(med.id);
+    const st = medStatus(med, meds, s.doses || [], Math.max(Date.now(), t));
+    return [{ med, dose: d, mins: Math.round((t - d.t) / 60e3), next: st.nextAllowed }];
+  });
+}
+
+const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+export function openDoubleDoseWarning(list) {
+  haptic('warning');
+  openSheet(({ close }) => (
+    <div class="form dd-warn">
+      <div class="dd-hero"><span class="big-emoji">⚠️</span><h2>Don't give another dose yet</h2></div>
+      <p>Being sick after a dose doesn't mean the medicine all came back up. Giving it again too soon can mean too much.</p>
+      {list.map(({ med, dose, mins, next }) => (
+        <div class="dd-row" key={med.id} style={{ '--mc': med.color || 'var(--accent)' }}>
+          <b>{med.name}</b>
+          <span>given at {clock(dose.t)}, {mins < 1 ? 'moments' : `${mins} min`} before the sick</span>
+          {next && next > Date.now() && <span class="dd-next">Next dose from <b>{clock(next)}</b>{new Date(next).toDateString() !== new Date().toDateString() ? ' tomorrow' : ''}</span>}
+        </div>
+      ))}
+      <p class="muted small">If they were sick very soon after the dose, or you're not sure what to do, ask a pharmacist or call NHS 111 before giving more. Always follow the label.</p>
+      <a class="btn btn-secondary full" href="https://111.nhs.uk" target="_blank" rel="noopener">NHS 111 online</a>
+      <Btn class="full" onClick={close}>OK, I won't double dose</Btn>
+    </div>
+  ), { title: 'Medicine and sickness' });
+}
+
 export function openSick(initial) {
   openSheet(({ close }) => <SickForm initial={initial} close={close} />, { title: initial ? 'Edit sick' : 'Log sick' });
 }
@@ -84,6 +124,8 @@ function SickForm({ initial, close }) {
     haptic(col && col.level !== 'ok' && col.level !== 'watch' ? 'warning' : 'success');
     toast(initial ? 'Updated' : 'Sick logged');
     close();
+    const recent = initial ? [] : medsBeforeSick(v.t);
+    if (recent.length) setTimeout(() => openDoubleDoseWarning(recent), 250);
   };
   return (
     <div class="form">

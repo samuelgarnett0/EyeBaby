@@ -2,6 +2,9 @@ import { setTilt } from './tilt.js';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 // Ambient glow palettes. `blobs` drive the animated background, `accent` the UI.
 export const GLOWS = {
+  // the logo's own colours: terracotta, sage and taupe on cream. The default, and the free one.
+  coo:      { name: 'Coo', blobs: ['#e0866f', '#9cb093', '#e3b48c', '#c08f7a'], accent: '#e8937d', accent2: '#a9c29c',
+              logo: { a: '#d9775f', b: '#bb957c', c: '#aaad8f', ring: '#9caf93' } },
   aurora:   { name: 'Aurora',    blobs: ['#22d3ee', '#a78bfa', '#34d399', '#6366f1'], accent: '#8be9fd', accent2: '#b49bff' },
   sunset:   { name: 'Sunset',    blobs: ['#fb923c', '#f472b6', '#facc15', '#a855f7'], accent: '#ffb38a', accent2: '#ff8fc8' },
   ocean:    { name: 'Ocean',     blobs: ['#0ea5e9', '#2dd4bf', '#3b82f6', '#06b6d4'], accent: '#67e8f9', accent2: '#93c5fd' },
@@ -23,8 +26,21 @@ export function resolveTheme(t) {
   return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
+/** Mix two #rrggbb colours: t = 0 gives a, 1 gives b. */
+function mix(a, b, t) {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a), y = p(b);
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+/** The in-app logo's line colours: the logo's own for Coo, otherwise two shades of the accent (e.g. blue and dark blue). */
+export function logoColours(g) {
+  if (g.logo) return g.logo;
+  const ink = '#1d1733';
+  return { a: mix(g.accent, ink, 0.5), b: mix(g.accent, ink, 0.22), c: mix(g.accent2, ink, 0.28), ring: mix(g.accent, ink, 0.08) };
+}
+
 export function applyTheme(settings) {
-  const g = GLOWS[settings.glow] || GLOWS.aurora;
+  const g = GLOWS[settings.glow] || GLOWS.coo;
   const root = document.documentElement;
   const theme = resolveTheme(settings.theme);
   root.dataset.theme = theme;
@@ -41,9 +57,11 @@ export function applyTheme(settings) {
   st.setProperty('--c3', g.blobs[1]);
   st.setProperty('--c4', g.accent);
   st.setProperty('--c5', g.accent2);
+  const lc = logoColours(g);
+  st.setProperty('--logo-a', lc.a); st.setProperty('--logo-b', lc.b); st.setProperty('--logo-c', lc.c); st.setProperty('--logo-ring', lc.ring);
   st.setProperty('--glow-o', String(settings.glowIntensity ?? 1));
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = theme === 'light' ? '#f4f1fb' : '#0b0716';
+  if (meta) meta.content = theme === 'light' ? '#ece8de' : '#0b0716';
   // Status-bar icons: dark icons on the light theme, light icons on the dark theme.
   if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: theme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {});
 }

@@ -2,6 +2,15 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.36.0-alpha · Coo, in its own colours
+_2026-12-11_
+
+- Updated logo (one wing too many in the last one!).
+- New default colours, Coo: the logo's terracotta, sage and taupe. Other colours come with Pro.
+- The logo inside the app takes on your colours: blue and dark blue lines with a blue ring if you pick Ocean, and so on.
+- Light mode cards and the launch screen now use the logo's warm cream instead of plain white.
+- Log a sick within 2 hours of a medicine and EveryCoo warns you not to double dose, with when the next dose is allowed.
+
 ## 0.35.1-alpha · A new look
 _2026-12-11_
 

@@ -92,7 +92,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Deleted-medicine undo and restore; reassign orphaned doses | FREE |
 | **Vaccines** (new in 0.29): NHS schedule from the birthday, one-tap logging per appointment, date, place, reactions, notes, NHS links, reminder two weeks before, Today card when due, catch-up "mark earlier as done", BCG and Hep B extras | FREE |
 | Paracetamol-after-MenB guide (3 doses) with reminders for doses 2 and 3 | FREE |
-| Sick tracker (vomits and similar) | FREE |
+| Sick tracker (vomits and similar); logging a sick within 2 hours of a medicine warns not to double dose and shows when the next dose is allowed | FREE |
 | Illness tracking with temperatures, symptoms, mood faces, severity and temperature advice | FREE |
 | **Symptom helper** (yes/no questions, emergency signs first, NHS links, saved checks to show a GP) | FREE |
 | Doctor's appointments (GP, health visitor, jabs, hospital, dentist), reminders, questions to ask, notes afterwards | FREE |
@@ -204,6 +204,7 @@ All FREE:
 | Onboarding: name, child, choose categories, demo week | FREE |
 | Privacy: everything stored on the phone, with sharing only if you turn it on | FREE |
 | **Play Store app**: no Firebase, analytics or tracking code at all; buying Pro through Google Play (pro_lifetime), Restore purchase, Redeem a promo code (Pro sheet and Settings → EveryCoo Pro) | FREE |
+| **Coo colours** (the logo's terracotta, sage and taupe) are the default and the free look; the in-app logo follows the chosen accent colours; light-mode cards and launch screen in the logo's cream | FREE |
 | **Send feedback or report a problem** (Settings): an email to EveryCoo.app@gmail.com with the app version filled in; "personal tracker only, not medical advice" note with GP / NHS 111 / 999 | FREE |
 
 ---
