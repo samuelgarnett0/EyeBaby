@@ -424,7 +424,7 @@ export function Onboarding() {
   const finish = (demo) => {
     setState((x) => {
       const extra = FEATURES.filter((f) => x.settings.features?.[f.id]).map((f) => f.quick);
-      return { onboarded: true, settings: { ...x.settings, parentName: parent.trim(), trackersIntro: true, trackersIntro2: true }, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth }, quick: [...quickDefaultFor(birth || x.baby.birth), ...extra] };
+      return { onboarded: true, settings: { ...x.settings, parentName: parent.trim(), trackersIntro: true, trackersIntro2: true, quickPickPending: true }, baby: { ...x.baby, name: name.trim() || x.baby.name, birth: birth || x.baby.birth }, quick: [...quickDefaultFor(birth || x.baby.birth), ...extra] };
     });
     if (demo) loadDemoData();
     haptic('success');

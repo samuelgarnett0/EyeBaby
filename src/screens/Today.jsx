@@ -15,7 +15,7 @@ import { Icon } from '../ui/icons.jsx';
 import { navigate } from '../lib/nav.js';
 import { MedGlyph, medEmoji } from '../ui/medicon.jsx';
 import { ProPill, proGate, openPro } from '../ui/pro.jsx';
-import { useIsPro, isPro } from '../lib/pro.js';
+import { useIsPro, isPro, isFreeQuick, FREE_QUICK_MAX } from '../lib/pro.js';
 import { openFeed, feedSummary, MilkTag } from './feedForms.jsx';
 import { SleepTimerCard, startSleep, wakeUp, openSleepForm } from './Sleep.jsx';
 import { openDose, openReading } from './Health.jsx';
@@ -124,19 +124,83 @@ export function quickCatalog(st = getState(), { all = false } = {}) {
   return cat;
 }
 
+/** Quick log buttons anyone can use: feeds, nappies, made bottle, sleep, medicine and sick. The rest are Pro. */
+/** The buttons actually shown: free users get the free ones, 8 at most. */
+export function shownQuick(st, cat = quickCatalog(st), pro = isPro(st)) {
+  const order = st.quick.filter((k) => cat[k]);
+  return pro ? order : order.filter(isFreeQuick).slice(0, FREE_QUICK_MAX);
+}
+/** A sensible first pick for this child's age. */
+function suggestedQuick(st, cat, pro) {
+  const birth = st.baby.birth;
+  const months = birth ? (Date.now() - new Date(birth + 'T12:00:00').getTime()) / (30.4375 * 864e5) : 0;
+  // a bit of everything first (feeds, nappies, sleep, medicine, sick), then the rest
+  const order = months >= 12
+    ? ['solids', 'bottle', 'nappy', 'sleep', 'meds', 'sick', 'nap', 'dirty', 'wet', 'breast', 'madebottle', 'pump']
+    : ['breast', 'bottle', 'madebottle', 'nappy', 'sleep', 'meds', 'wet', 'sick', 'dirty', 'solids', 'nap', 'pump'];
+  const free = order.filter((k) => cat[k]);
+  if (!pro) return free.slice(0, FREE_QUICK_MAX);
+  return [...free, ...quickDefaultFor(birth).filter((k) => cat[k] && !free.includes(k))].slice(0, 12);
+}
+const saveQuick = (list) => { setState({ quick: list }); updateSettings({ quickPicked: true, quickPickPending: false }); };
+
+export function openQuickPicker() {
+  openSheet(({ close }) => <QuickPicker close={close} />, { title: 'Pick your quick logs' });
+}
+
+function QuickPicker({ close }) {
+  const st = useStore();
+  const pro = useIsPro();
+  const cat = quickCatalog(st);
+  const first = !st.settings.quickPicked;
+  const [sel, setSel] = useState(() => (first ? suggestedQuick(st, cat, pro) : shownQuick(st, cat, pro)));
+  const max = pro ? Infinity : FREE_QUICK_MAX;
+  const keys = Object.keys(cat).sort((a, b) => (isFreeQuick(b) ? 1 : 0) - (isFreeQuick(a) ? 1 : 0));
+  const toggle = (k) => {
+    if (!pro && !isFreeQuick(k)) { openPro('More Quick log buttons'); return; }
+    if (sel.includes(k)) { haptic('light'); setSel(sel.filter((x) => x !== k)); return; }
+    if (sel.length >= max) { haptic('warning'); toast(`Free Quick log holds ${FREE_QUICK_MAX} – take one off first, or get Pro for as many as you like`, 'warn'); return; }
+    haptic('light'); setSel([...sel, k]);
+  };
+  return (
+    <div class="form">
+      <p class="muted">Choose the buttons you'll tap most – {pro ? 'as many as you like' : `up to ${FREE_QUICK_MAX}`}. The order you pick them in is the order they show. Change them any time with Edit.</p>
+      <div class="qp-count"><b>{sel.length}</b>{pro ? ' picked' : ` of ${FREE_QUICK_MAX}`}</div>
+      <div class="add-grid qp-grid">
+        {keys.map((k) => {
+          const on = sel.indexOf(k);
+          const lockedPro = !pro && !isFreeQuick(k);
+          return (
+            <button key={k} type="button" class={`quick glass ${on >= 0 ? 'qp-on' : ''} ${lockedPro ? 'qp-locked' : ''}`} onClick={() => toggle(k)}>
+              <span class="quick-ico">{cat[k].icon}</span><span class="quick-label">{cat[k].label}</span>
+              {on >= 0 && <span class="qp-num">{on + 1}</span>}
+              {lockedPro && <ProPill class="qp-pro" />}
+            </button>
+          );
+        })}
+      </div>
+      <Btn class="full" disabled={!sel.length} onClick={() => { haptic('success'); saveQuick(sel); toast('Quick log set ✨'); close(); }}>{sel.length ? `Use these ${sel.length}` : 'Pick at least one'}</Btn>
+    </div>
+  );
+}
+
 const FEATURE_NAME = { play: 'Play tracker', books: 'Books tracker', baths: 'Baths tracker', occasions: 'Occasions & presents', school: 'School & nursery', tv: 'Screen-time tracker' };
 
 function AddQuickSheet({ close }) {
   const st = useStore();
+  const pro = useIsPro();
   const cat = quickCatalog(st, { all: true });
-  const hidden = Object.keys(cat).filter((k) => !st.quick.includes(k));
+  const shown = shownQuick(st, quickCatalog(st), pro);
+  const hidden = Object.keys(cat).filter((k) => !shown.includes(k));
   if (!hidden.length) return <p class="muted center">Everything is already on your home screen ✨</p>;
   const add = (k) => {
+    if (!pro && !isFreeQuick(k)) { openPro('More Quick log buttons'); return; }
+    if (!pro && shown.length >= FREE_QUICK_MAX) { haptic('warning'); toast(`Free Quick log holds ${FREE_QUICK_MAX} – take one off first, or get Pro for as many as you like`, 'warn'); return; }
     haptic('success');
     const it = cat[k];
     if (it.feature) setFeature(it.feature, true);
     if (it.method) setFeedMethod(it.method, true);
-    setState((s) => ({ quick: s.quick.includes(k) ? s.quick : [...s.quick, k] }));
+    setState((s) => ({ quick: [...shown, k, ...s.quick.filter((x) => !shown.includes(x) && x !== k)] }));
     if (it.feature) toast(`${FEATURE_NAME[it.feature]} switched on`);
     if (hidden.length === 1) close();
   };
@@ -144,12 +208,14 @@ function AddQuickSheet({ close }) {
     <button key={k} type="button" class="quick glass pop-in" style={{ '--d': `${i * 30}ms` }} onClick={() => add(k)}>
       <span class="quick-ico">{cat[k].icon}</span><span class={`quick-label ${cat[k].label.length > 10 && !cat[k].label.includes(" ") ? "long" : ""}`}>{cat[k].label}</span>
       {(cat[k].feature || cat[k].method) && <span class="quick-new">off</span>}
+      {!pro && !isFreeQuick(k) && <ProPill class="qp-pro" />}
     </button>
   );
   const main = hidden.filter((k) => !cat[k].feature && !cat[k].method);
   const extras = hidden.filter((k) => cat[k].feature || cat[k].method);
   return (
     <div class="form">
+      {!pro && <p class="muted small">{shown.length} of {FREE_QUICK_MAX} free buttons used. Feeds, nappies, made bottle, sleep, medicine and sick are free – the rest come with Pro.</p>}
       {main.length > 0 && <div class="add-grid">{main.map(tile)}</div>}
       {extras.length > 0 && (
         <>
@@ -168,28 +234,40 @@ function HomeActions({ size = 'normal' }) {
   const [editing, setEditing] = useState(false);
   const pro = useIsPro();
   const cat = quickCatalog(st);
-  const order = st.quick.filter((k) => cat[k]);
+  const order = shownQuick(st, cat, pro);
+  // first use: everything greyed until they pick their own (free users always; Pro users when new)
+  const needsPick = !st.settings.quickPicked && (!pro || st.settings.quickPickPending);
+  const reset = () => { const c = quickDefaultFor(getState().baby.birth).filter((k) => cat[k] && (pro || isFreeQuick(k))); setState({ quick: pro ? c : c.slice(0, FREE_QUICK_MAX) }); toast('Reset to default'); };
   return (
     <div class={`home-actions qa-${size}`}>
       <div class="section-title qa-head">
         <h3>Quick log</h3>
-        <div class="row gap">
-          {editing && <button type="button" class="link small" onClick={() => { setState((x) => ({ quick: quickDefaultFor(x.baby.birth) })); toast('Reset to default'); }}>Reset</button>}
-          <button type="button" class={`edit-pill ${editing ? 'on' : ''}`} onClick={proGate('Editing Quick log', () => { haptic('light'); setEditing(!editing); })}>
-            {editing ? 'Done' : <><Icon name="edit" size={14} /> Edit{!pro && <> <ProPill /></>}</>}
+        {!needsPick && <div class="row gap">
+          {editing && <button type="button" class="link small" onClick={reset}>Reset</button>}
+          {editing && <button type="button" class="link small" onClick={openQuickPicker}>Pick</button>}
+          <button type="button" class={`edit-pill ${editing ? 'on' : ''}`} onClick={() => { haptic('light'); setEditing(!editing); }}>
+            {editing ? 'Done' : <><Icon name="edit" size={14} /> Edit</>}
           </button>
-        </div>
+        </div>}
       </div>
-      <QuickGrid
-        order={order}
-        actions={cat}
-        editing={editing}
-        onReorder={(o) => setState({ quick: [...o, ...st.quick.filter((k) => !o.includes(k))] })}
-        onRemove={(k) => setState((s) => ({ quick: s.quick.filter((x) => x !== k) }))}
-        onAdd={() => openSheet(({ close }) => <AddQuickSheet close={close} />, { title: 'Add to home' })}
-        locked={pro ? null : () => openPro('Rearranging Quick log')}
-      />
-      {editing && <p class="muted small center pop-in">Drag to reorder · tap − to remove · + to add more</p>}
+      <div class={`qa-wrap ${needsPick ? 'qa-pick' : ''}`}>
+        <QuickGrid
+          order={order}
+          actions={cat}
+          editing={editing && !needsPick}
+          onReorder={(o) => setState({ quick: [...o, ...st.quick.filter((k) => !o.includes(k))] })}
+          onRemove={(k) => setState((s) => ({ quick: s.quick.filter((x) => x !== k) }))}
+          onAdd={() => openSheet(({ close }) => <AddQuickSheet close={close} />, { title: 'Add to home' })}
+          locked={needsPick ? () => openQuickPicker() : null}
+        />
+        {needsPick && (
+          <div class="qa-pick-over pop-in">
+            <Btn onClick={openQuickPicker}>Pick your quick logs</Btn>
+            <span class="qa-pick-hint">Choose the {pro ? '' : `${FREE_QUICK_MAX} `}buttons you'll use most</span>
+          </div>
+        )}
+      </div>
+      {editing && !needsPick && <p class="muted small center pop-in">Drag to reorder · tap − to remove · + to add more{pro ? '' : ` · ${order.length} of ${FREE_QUICK_MAX}`}</p>}
     </div>
   );
 }
@@ -238,9 +316,9 @@ function UpNext({ size = 'normal' }) {
     const next = m.schedule.map((hm) => { const [h, mi] = hm.split(':').map(Number); const d = new Date(now); d.setHours(h, mi, 0, 0); if (d.getTime() < now) d.setDate(d.getDate() + 1); return d.getTime(); }).sort((a, b) => a - b)[0];
     if (next && next - now < DAY) items.push({ icon: <MedGlyph m={m} photo={false} size={22} />, title: m.name, time: next, sub: 'scheduled dose', key: `sched${m.id}`, onClick: () => openDose(m.id) });
   });
-  if (isPro(st0) && !ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
-  if (isPro(st0) && !ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
-  if (isPro(st0) && ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
+  if (!ps.asleep && ps.nextNap) items.push({ icon: '💤', title: 'Nap sweet spot', time: ps.nextNap, sub: `wake window ${fmtDur(ps.wakeWindow)}`, warn: ps.nextNap < now });
+  if (!ps.asleep && ps.bedtime) items.push({ icon: '🌙', title: 'Bedtime', time: ps.bedtime, sub: 'weekly average' });
+  if (ps.asleep && ps.wakeAt) items.push({ icon: '☀️', title: 'Likely wake', time: ps.wakeAt, sub: 'from average sleep length' });
   if (ns.nextChange) items.push({ icon: '🧷', title: 'Nappy check', time: ns.nextChange, sub: `usually every ${fmtDur(ns.avgGap)}`, warn: ns.nextChange < now - 30 * 60e3, onClick: () => openNappy('wet') });
   lockedMeds.forEach(({ m, st }) => items.push({ icon: <MedGlyph m={m} photo={false} size={22} />, title: m.name, time: st.nextAllowed, sub: st.safeNow ? 'can be given if needed' : st.limitHit ? '24h limit reached' : 'next dose allowed (if needed)', ok: st.safeNow, onClick: () => openDose(m.id) }));
   items.sort((a, b) => a.time - b.time);

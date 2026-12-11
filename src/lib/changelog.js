@@ -1,9 +1,17 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '0.36.0-alpha';
+export const VERSION = '0.37.0-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '0.37.0', date: '2026-12-11', title: 'Sleep predictions for everyone', was: null,
+    items: [
+      'Sleep predictions are free: nap sweet spots, likely wake-up and bedtime, on Today and in Sleep.',
+      'Everyone can edit Quick log now. Feeds, nappies, made bottle, sleep, medicine and sick buttons are free, up to 8 of them; the others (Temp, Milestone, Sleep sounds and more) and as many buttons as you like come with Pro.',
+      'First time in, Quick log asks you to pick your buttons, with a suggestion for your child\'s age to start from.',
+    ],
+  },
   {
     v: '0.36.0', date: '2026-12-11', title: 'Coo, in its own colours', was: null,
     items: [

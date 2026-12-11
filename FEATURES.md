@@ -22,7 +22,8 @@ These tags show the *current* split, which is what's up for discussion.
 | Greeting with your name and the child's name; age pill beside the name | FREE |
 | Tap the name to open children; flick up or down on the name or picture to switch child | FREE (but more than one child is PRO) |
 | **Quick log** buttons with one-tap logging (feeds, bottle, made bottle, pump, nappy, sleep, medicine, temperature, solids, milestone, word, sign, appointment, sleep sounds, send to partner, school bag, and so on); each child has their own set and age-based defaults | FREE |
-| Editing, adding, removing and rearranging Quick log buttons | PRO |
+| Picking, adding, removing and rearranging Quick log buttons: feeds, nappies, made bottle, sleep, medicine and sick, up to 8; "Pick your quick logs" on first use with an age-based suggestion | FREE |
+| Every other Quick log button (Temp, Milestone, Word, Sign, Measurements, Milk ladder, Appointment, Sleep sounds, Send to partner…) and no limit on how many | PRO |
 | "Optional extras" in Quick log + (Play, Story, Bath, Present, TV, School): adding one switches its category on | PRO (the categories are Pro) |
 | **Cards** on Today: Tummy (energy-bar style fullness), Up next, Today so far, Recent, Sleep, Coming up, medicine alerts, health alerts, made-bottle countdown, TV live timer, bath live timer, sleep sounds mini player, school day card, vaccines due card | FREE |
 | Card board editing: hold to wobble, drag to reorder, hide (eye), delete (🗑, with Undo), S/M/L sizes (large cards show more detail), Reset | PRO |
@@ -62,7 +63,7 @@ These tags show the *current* split, which is what's up for discussion.
 |---|---|
 | Sleep timer, naps vs night, add a past sleep with "X min ago" chips, "Still asleep" or "Woke up at…" | FREE |
 | Sleep card shows what to expect next: next nap or bedtime while awake (amber once due), expected wake time while asleep | FREE |
-| Sleep predictions (wake windows, nap sweet spots, likely wake and bedtime) | PRO |
+| Sleep predictions (wake windows, nap sweet spots, likely wake and bedtime) | FREE |
 | Week view (seven days of sleep and feeds side by side) | PRO |
 | **Sleep sounds**, generated on the phone, keep playing with the screen off, with a volume control and a fade-out timer. White noise and Shush are free | FREE (2 sounds) |
 | All sleep sounds: pink, brown, rain, waves, heartbeat, womb, fan | PRO |
@@ -228,7 +229,7 @@ These are listed there as always free:
    - Quick log editing;
    - bottom bar;
    - colours and moving background.
-3. Insights: sleep sweet spots, nap predictions, trends, charts, week view, centile charts and the Progress page.
+3. Insights: trends, charts, week view, centile charts and the Progress page.
 4. PDF reports.
 5. The big home-screen widget and widget styles (the small widget is free).
 6. All sleep sounds, and the sleep-mode glow.

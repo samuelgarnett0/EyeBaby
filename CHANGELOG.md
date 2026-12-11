@@ -2,6 +2,13 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.37.0-alpha · Sleep predictions for everyone
+_2026-12-11_
+
+- Sleep predictions are free: nap sweet spots, likely wake-up and bedtime, on Today and in Sleep.
+- Everyone can edit Quick log now. Feeds, nappies, made bottle, sleep, medicine and sick buttons are free, up to 8 of them; the others (Temp, Milestone, Sleep sounds and more) and as many buttons as you like come with Pro.
+- First time in, Quick log asks you to pick your buttons, with a suggestion for your child's age to start from.
+
 ## 0.36.0-alpha · Coo, in its own colours
 _2026-12-11_
 

@@ -9,7 +9,7 @@ import { GLOWS, resolveTheme } from './themes.js';
 import { fmtTime } from './format.js';
 import { navigate } from './nav.js';
 import { closeAllSheets } from '../ui/kit.jsx';
-import { isPro } from './pro.js';
+import { isPro, isFreeQuick } from './pro.js';
 import { openPro } from '../ui/pro.jsx';
 
 const Bridge = isNative ? registerPlugin('WidgetBridge') : null;
@@ -55,7 +55,7 @@ function push(getCatalog) {
   if (!isPro(s)) {
     const cat = getCatalog(s);
     const g = GLOWS.coo;
-    data = { ...data, actions: s.quick.filter((k) => cat[k]).slice(0, 4).map((k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊', label: cat[k].label })),
+    data = { ...data, actions: s.quick.filter((k) => cat[k] && isFreeQuick(k)).slice(0, 4).map((k) => ({ id: k, emoji: typeof cat[k].icon === 'string' ? cat[k].icon : cat[k].emoji || '💊', label: cat[k].label })),
       blobs: g.blobs, accent: g.accent, glow: 1, alpha: 'glass' };
     data.locked = { ...data, actions: [{ id: 'pro', emoji: '⭐', label: 'Get Pro' }], title: 'The big widget is part of Pro', sub: 'Tap to see what Pro includes' };
   }

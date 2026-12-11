@@ -217,7 +217,7 @@ export function SleepScreen() {
       <div class="tab-body" key={cur}>
         {cur === 'insights' && (
           <Board id="sleep-insights" title="Sleep insights">
-            {isPro() ? <SleepPredict key="sleep-predict" sleeps={sleeps} birth={birth} /> : <ProLockCard feature="Sleep predictions" emoji="🔮" text="Nap sweet spots from their wake windows, likely wake-up and bedtime." />}
+            <SleepPredict key="sleep-predict" sleeps={sleeps} birth={birth} />
             <Card key="card" delay={80}>
               <SectionTitle>7-day averages</SectionTitle>
               <div class="stats-grid">

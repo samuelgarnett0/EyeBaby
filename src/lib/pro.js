@@ -11,13 +11,18 @@ const earned = (s) => { const r = s.settings?.rewards || {}; return [r.friendshi
 export const useIsPro = () => useStore((s) => isPro(s));
 
 /** Free sleep sounds; the rest are Pro. */
+/** Quick log buttons anyone can use: feeds, nappies, made bottle, sleep, medicine and sick. The rest are Pro. */
+export const FREE_QUICK = new Set(['breast', 'bottle', 'madebottle', 'pump', 'solids', 'nappy', 'wet', 'dirty', 'sleep', 'nap', 'meds', 'sick']);
+export const FREE_QUICK_MAX = 8;
+export const isFreeQuick = (k) => FREE_QUICK.has(k) || String(k).startsWith('med:');
+
 export const FREE_SOUNDS = ['white', 'shush'];
 
 /** What Pro adds, shown in the upgrade sheet. */
 export const PRO_LIST = [
   ['👨‍👩‍👧', 'More than one child', 'Switch between children, share medicines between siblings'],
-  ['🎨', 'Make it yours', 'Add any card to Today, and move, resize, hide or delete cards on every page, edit Quick log, pick the bottom bar, colours and moving background'],
-  ['📈', 'Insights', 'Sleep sweet spots and nap predictions, trends, patterns and centile charts'],
+  ['🎨', 'Make it yours', 'As many Quick log buttons as you like (Temp, Milestone, Sleep sounds…), add any card to Today, and move, resize, hide or delete cards on every page, pick the bottom bar, colours and moving background'],
+  ['📈', 'Insights', 'Trends, patterns, the week view and centile charts'],
   ['📄', 'PDF reports', 'Health summaries for the GP or health visitor, carer handovers, full records'],
   ['📱', 'The big widget', '8 buttons plus the latest feed, nappy and sleep, your own buttons and styles (the small widget is free)'],
   ['🎵', 'All sleep sounds', 'Rain, waves, heartbeat, fan and more'],
