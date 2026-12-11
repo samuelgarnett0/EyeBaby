@@ -11,7 +11,7 @@ import { getState, setState, subscribe, emptyChild, uid } from './store.js';
 import { FIREBASE_CONFIG } from './firebaseConfig.js';
 import { isStoreBuild } from './native.js';
 
-const CHILD_ARRAYS = ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts', 'vaccines'];
+const CHILD_ARRAYS = ['feeds', 'sleeps', 'nappies', 'sick', 'growth', 'doses', 'illnesses', 'readings', 'milestones', 'allergies', 'tv', 'play', 'books', 'reads', 'baths', 'checks', 'appts', 'vaccines', 'gut'];
 const CHILD_SINGLES = ['baby', 'ladder', 'timers'];
 const SHARED_ARRAYS = ['meds', 'occasions', 'presents', 'formulas', 'stash'];
 const SHARED_SINGLES = ['custom'];

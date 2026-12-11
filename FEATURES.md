@@ -72,6 +72,8 @@ These tags show the *current* split, which is what's up for discussion.
 | Feature | Tier |
 |---|---|
 | Wet, dirty, mixed and dry, with wet amount, poo size, colour, consistency, bypass or blowout, rash and notes | FREE |
+| **Since the last wee / poo** tiles that turn amber then red; alerts for too long without either (age-based, adjustable per child, phone notification, quiet overnight); Today banner | FREE |
+| **Tummy**: mark constipation or a diarrhoea episode, with time since, poo count, NHS tips; past episodes; one-tap suggestion from hard or watery poos | FREE |
 | Nappy chart (wet and dirty per day) | PRO |
 
 ## 5. Health

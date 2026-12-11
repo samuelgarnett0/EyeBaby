@@ -35,6 +35,7 @@ import { UpcomingOccasionCard, quickPresent } from './Occasions.jsx';
 import { SchoolTodayCard, openSchoolBag } from './School.jsx';
 import { VaccineDueCard } from './Vaccines.jsx';
 import { MilkStockBanner, MilkPill } from './MilkStock.jsx';
+import { NappyBanner } from './NappyStatus.jsx';
 import { CardBoard } from '../ui/CardBoard.jsx';
 import { feedMethods, setFeedMethod } from '../lib/feedMethods.js';
 import { UpcomingApptCard, openAppt } from './Appointments.jsx';
@@ -503,6 +504,7 @@ function Alerts() {
       <HealthAlerts />
       <LowStockBanner />
       <MilkStockBanner />
+      <NappyBanner go={() => navigate('nappy')} />
       <TrackersIntro />
     </>
   );

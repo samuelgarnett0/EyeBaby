@@ -15,6 +15,7 @@ import('./lib/school.js').then((m) => m.startSchoolReminders());
 import('./lib/drive.js').then((m) => m.startDriveSync());
 // medicine reminders follow every dose, including a partner's synced ones
 import('./lib/medReminders.js').then((m) => m.startMedReminders());
+import('./lib/nappyAlerts.js').then((m) => m.startNappyAlerts());
 
 // installed from a friend's invite link: pick their code up by itself
 setTimeout(() => import('./lib/invites.js').then(async (m) => {

@@ -14,6 +14,8 @@ import { isPro } from '../lib/pro.js';
 import { Icon } from '../ui/icons.jsx';
 import { groupByDay } from './Feed.jsx';
 import { RowTime } from '../ui/who.jsx';
+import { SinceCard, GutCard } from './NappyStatus.jsx';
+import { activeGut, startGut } from '../lib/nappyAlerts.js';
 
 export const NAPPY_KINDS = [
   { value: 'wet', label: 'Wet', icon: '💧' },
@@ -143,20 +145,23 @@ export function NappyRow({ n, i = 0 }) {
 function Insights({ nappies }) {
   useNow(60e3);
   const birth = useStore((s) => s.baby.birth);
+  const gutList = useStore((s) => s.gut || []);
   const st = nappyStats(nappies);
   const months = ageMonths(birth);
   const tips = [];
   const recent = nappies.filter((n) => n.t > Date.now() - 2 * 864e5);
   if (recent.some((n) => ['white', 'red'].includes(n.colour) || (n.colour === 'black' && months != null && months > 0.2))) tips.push('A recent nappy had a colour that\'s worth checking with your GP or health visitor.');
   if (months != null && months < 2 && st.days >= 2 && st.wetPerDay < 6) tips.push(`Averaging ${st.wetPerDay.toFixed(1)} wet nappies a day – young babies usually have 6+. If it stays low, check feeding and get advice.`);
-  if (recent.filter((n) => n.consistency === 'Hard pellets').length >= 2) tips.push('Several hard poos recently – could be constipation.');
-  if (recent.filter((n) => n.consistency === 'Watery').length >= 3) tips.push('Lots of watery poos – watch for dehydration (fewer wet nappies, sunken soft spot, drowsiness).');
+  const gut = activeGut(gutList);
+  if (gut?.kind !== 'constipation' && recent.filter((n) => n.consistency === 'Hard pellets').length >= 2) tips.push({ t: 'Several hard poos recently – could be constipation.', act: 'Mark as constipated', kind: 'constipation' });
+  if (gut?.kind !== 'diarrhoea' && recent.filter((n) => n.consistency === 'Watery').length >= 3) tips.push({ t: 'Lots of watery poos – watch for dehydration (fewer wet nappies, sunken soft spot, drowsiness).', act: 'Mark a diarrhoea episode', kind: 'diarrhoea' });
   const colours = Object.entries(st.colourCounts).sort((a, b) => b[1] - a[1]);
   const totalCol = colours.reduce((a, [, n]) => a + n, 0);
   if (!nappies.length) return <Empty icon="🧷" text="No nappies yet. Tap Wet or Dirty above – one tap logs a wet nappy instantly." />;
   return (
     <Board id="nappy-insights" title="Nappy insights">
-      {tips.map((t) => <div class="alert info pop-in" key={t}><Icon name="alert" size={20} /><div><p>{t}</p></div></div>)}
+      <SinceCard key="since" title="Since the last wee & poo" />
+      {tips.map((t) => { const x = typeof t === 'string' ? { t } : t; return <div class="alert info pop-in" key={x.t}><Icon name="alert" size={20} /><div><p>{x.t}</p>{x.act && <button type="button" class="mini-btn" onClick={() => { startGut(x.kind); haptic('medium'); }}>{x.act}</button>}</div></div>; })}
       <Card key="card" class="glow-card">
         <SectionTitle>Today</SectionTitle>
         <div class="stats-grid">
@@ -165,8 +170,8 @@ function Insights({ nappies }) {
           <Stat label="last change" value={st.last ? fmtDur(Date.now() - st.last.t) : '—'} sub="ago" />
         </div>
         {st.nextChange && <div class="hint-pill">🧷 Next change usually around <b>{fmtTime(st.nextChange)}</b> ({until(st.nextChange)})</div>}
-        {st.lastDirty && <div class="muted small">Last dirty nappy {ago(st.lastDirty.t)}</div>}
       </Card>
+      <GutCard key="gut" title="Tummy" />
       <Card key="card-2" delay={60}>
         <SectionTitle>7-day averages <span class="muted small">per day</span></SectionTitle>
         <div class="stats-grid">

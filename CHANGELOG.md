@@ -2,6 +2,15 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 0.32.4-alpha · Last wee, last poo & tummy
+_2026-12-11_
+
+- The Nappies page opens with two big tiles: time since the last wee and the last poo. They turn amber as it gets close to the limit and red once it's gone over, with a short what-to-watch-for note.
+- Alerts for too long without a wee or a poo, starting from the child's age (wee 6h, or 8h from 1 year; poo 1 day under 6 weeks, otherwise 3 days). Tap a tile or 🔔 Alerts to change the limits, turn either off, turn phone notifications on or off, or hold them overnight (10pm–7am). Each child has their own.
+- When one is over, Today shows a banner with a button to the Nappies page.
+- New Tummy card: mark Normal, Constipated or Diarrhoea. While an episode is going on it shows how long it's been and how many poos since (and how many were watery), with NHS-based tips and a link. Past episodes are listed and can be edited or deleted.
+- Several hard or watery poos now offer a one-tap "Mark as constipated" or "Mark a diarrhoea episode". The poo alert pauses while marked constipated.
+
 ## 0.32.3-alpha · Formula pills everywhere
 _2026-12-11_
 

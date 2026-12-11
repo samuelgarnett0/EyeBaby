@@ -2052,3 +2052,33 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .milk-pill.inline { position: static; display: inline-block; vertical-align: 1px; margin-left: 7px; font-size: 10.5px; padding: 1px 8px; max-width: 150px; box-shadow: none; cursor: inherit; }
 .milk-pill.inline.first { margin: 0 4px 0 0; }
 .mb-row .milk-pill.inline { font-size: 11px; }
+
+/* nappy: since last wee / poo */
+.since-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.since-tile { --st: var(--accent); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 18px; text-align: left; color: inherit; font: inherit;
+  background: color-mix(in srgb, var(--st) 10%, transparent); border: 1px solid color-mix(in srgb, var(--st) 30%, transparent); cursor: pointer; transition: transform .15s; }
+.since-tile:active { transform: scale(.97); }
+.since-tile.soon { --st: #f59e0b; }
+.since-tile.over { --st: #ef4444; animation: sincePulse 2.4s ease-in-out infinite; }
+@keyframes sincePulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #ef4444 18%, transparent); } }
+.since-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; opacity: .8; }
+.since-ico { font-size: 18px; }
+.since-big { font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
+.since-sub { font-size: 12px; opacity: .7; }
+.since-lim { margin-top: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--st) 18%, transparent); color: color-mix(in srgb, var(--st) 70%, var(--text, currentColor)); }
+.since-card .section-title, .gut-card .section-title { display: flex; justify-content: space-between; align-items: center; }
+.since-card .alert { margin-top: 10px; font-size: 13.5px; }
+.since-card .alert p, .alert .mini-btn { margin-top: 0; }
+.alert .mini-btn { margin-top: 8px; }
+
+/* tummy: constipation / diarrhoea */
+.gut-seg { display: grid; grid-template-columns: repeat(3, 1fr); }
+.gut-seg button { font-size: 13px; padding-inline: 4px; white-space: nowrap; }
+.gut-now { margin-top: 10px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--gut) 12%, transparent); border: 1px solid color-mix(in srgb, var(--gut) 35%, transparent); display: flex; flex-direction: column; gap: 4px; }
+.gut-now .small-link { align-self: flex-start; }
+.gut-tips { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; display: grid; gap: 4px; }
+.gut-past { margin-top: 10px; display: grid; gap: 2px; }
+.gut-row { display: flex; gap: 8px; align-items: center; padding: 8px 4px; background: none; border: 0; color: inherit; font: inherit; text-align: left; border-top: 1px solid var(--line, rgba(127,127,127,.15)); cursor: pointer; }
+.gut-seg button.on { background: linear-gradient(140deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09)); border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 3px 12px rgba(0, 0, 0, 0.2); transition: background .3s; }
+:root[data-theme='light'] .gut-seg button.on { background: #fff; }
