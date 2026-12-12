@@ -1,9 +1,15 @@
 // Release history, newest first. Shown in the app (More → What's new) and written to CHANGELOG.md.
 // Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby; `was` keeps that number.
 export const APP_NAME = 'EveryCoo';
-export const VERSION = '1.0.0-alpha';
+export const VERSION = '1.0.1-alpha';
 
 export const CHANGELOG = [
+  {
+    v: '1.0.1', title: 'Pages that turn, one at a time', was: null,
+    items: [
+      'Picture books turn like real pages on a phone held upright too: drag a page and it lifts, curls and turns over to the left, with the next page underneath. Drag right to bring the last page back, flick to turn quickly, or tap the right or left side.',
+    ],
+  },
   {
     v: '1.0.0', title: 'Ready for Google Play', was: null,
     items: [

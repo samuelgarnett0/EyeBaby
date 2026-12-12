@@ -124,6 +124,7 @@ These tags show the *current* split, which is what's up for discussion.
 | Your own books: import Canva PDFs, PNGs or ZIPs | PRO (inside Books) |
 | Parent narration: record each page, auto page-turn playback | PRO (inside Books) |
 | **Book spreads** on foldables and tablets: cover on its own, then pages side by side; drag a page to turn it with a curl and spring physics, tap the left or right side to go back or forward | FREE |
+| **Page turns on phones held upright**: one page at a time, hinged on the left; drag to lift and curl it over, flick, or tap the sides | FREE |
 | **Book view** on phones: turns the phone sideways, hides the system bars and shows picture books as spreads | FREE |
 | **Screen time**: TV timer, daily goal (WHO: none under 2, up to 1 h for ages 2–4, or your own), over-limit nudges, alternatives, tips | PRO |
 | **Baths**: bath timer, type (bath, baby bath, sink, shower, top & tail, swim), products (bubbles, gel, oatmeal, emollient, antiseptic such as TCP, salts, bath bomb), toys, hair wash, enjoyment faces, "enjoys most with…", NHS safety tips | PRO |

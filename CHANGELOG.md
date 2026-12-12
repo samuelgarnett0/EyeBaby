@@ -2,6 +2,10 @@
 
 EveryCoo is in **alpha**. Builds before 0.11 were numbered 1.0–1.10 while the app was called EyeBaby.
 
+## 1.0.1-alpha · Pages that turn, one at a time
+
+- Picture books turn like real pages on a phone held upright too: drag a page and it lifts, curls and turns over to the left, with the next page underneath. Drag right to bring the last page back, flick to turn quickly, or tap the right or left side.
+
 ## 1.0.0-alpha · Ready for Google Play
 
 - Picture books open like a real book on foldables and tablets: the cover first, then the pages side by side. Hold the corner and drag to turn a page, with a curl and a little physics, or tap the right or left side to go forward or back.

@@ -13,9 +13,9 @@ android {
     defaultConfig {
         applicationId "app.eyebaby.tracker"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 75
+        versionCode 76
         // The app itself says "alpha"; Google Play shows the plain number (see the store flavour)
-        versionName "1.0.0-alpha"
+        versionName "1.0.1-alpha"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -57,7 +57,7 @@ android {
         store {
             dimension 'channel'
             applicationIdSuffix '.store'
-            versionName "1.0.0"
+            versionName "1.0.1"
         }
     }
     buildTypes {

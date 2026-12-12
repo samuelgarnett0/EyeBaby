@@ -220,3 +220,139 @@ export function BookSpread({ pages, i, ratio, onPage, onTap }) {
     </div>
   );
 }
+
+/**
+ * One page at a time (a phone held upright): the page is hinged at its left edge like the right-hand page of
+ * a book. Turning forward lifts it, curls it and lays it over to the left, showing the next page underneath;
+ * turning back brings the previous page in from the left. Same finger-following, flicks and springs as spreads.
+ */
+export function BookPage({ pages, i, ratio, onPage, onTap }) {
+  const box = useRef(null);
+  const [size, setSize] = useState({ W: 0, H: 0 });
+  const urls = usePageUrls(pages);
+  const last = pages.length - 1;
+  const target = Math.min(i, last);
+  const [shown, setShown] = useState(target);
+  const [flip, setFlip] = useState(null);          // { dir, theta }: theta 0 → 180 is the turn's progress
+  const anim = useRef(null);
+  const drag = useRef(null);
+  const sim = useRef({ theta: 0, v: 0 });
+
+  useEffect(() => {
+    const el = box.current?.parentElement?.parentElement;
+    if (!el) return undefined;
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      const W = Math.floor(Math.min(r.width - 8, r.height * ratio));
+      setSize({ W, H: Math.floor(W / ratio) });
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    return () => ro.disconnect();
+  }, [ratio]);
+  useEffect(() => () => cancelAnimationFrame(anim.current), []);
+
+  useEffect(() => {
+    if (target === shown || drag.current || anim.current) return;
+    sim.current = { theta: 0, v: 0.22 };
+    run(target > shown ? 1 : -1, 180, false);
+  }, [target, shown]);
+
+  const canTurn = (dir) => (dir > 0 ? shown < last : shown > 0);
+
+  function run(dir, to, report = true) {
+    cancelAnimationFrame(anim.current);
+    let t = performance.now();
+    const step = (now) => {
+      const dt = Math.min(32, now - t); t = now;
+      const s = sim.current;
+      s.v += (-K * (s.theta - to) - DAMP * s.v) * dt; s.theta += s.v * dt;
+      if (to === 180 && s.theta >= 179.5) s.theta = 180;
+      if (s.theta < 0) { s.theta = 0; s.v = Math.abs(s.v) * 0.15; }
+      setFlip({ dir, theta: s.theta });
+      if ((Math.abs(s.theta - to) < 0.4 && Math.abs(s.v) < 0.02) || s.theta === 180) {
+        anim.current = null;
+        setFlip(null);
+        if (to === 180) {
+          const next = shown + dir;
+          setShown(next);
+          haptic('light');
+          if (report) onPage(next);
+        }
+        return;
+      }
+      anim.current = requestAnimationFrame(step);
+    };
+    anim.current = requestAnimationFrame(step);
+  }
+
+  const hingeX = () => box.current.getBoundingClientRect().left;
+
+  const down = (e) => {
+    if (anim.current) return;
+    drag.current = { x0: e.clientX, y0: e.clientY, t0: e.timeStamp, dir: 0, pts: [[e.timeStamp, e.clientX]], id: e.pointerId };
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    d.pts.push([e.timeStamp, e.clientX]); if (d.pts.length > 6) d.pts.shift();
+    if (!d.dir) {
+      const dx = e.clientX - d.x0;
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - d.y0)) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (!canTurn(dir)) return;
+      d.dir = dir;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    // the page's free edge follows the finger: edge = hinge + W·cos(angle of the page)
+    const angle = (Math.acos(Math.max(-1, Math.min(1, (e.clientX - hingeX()) / size.W))) * 180) / Math.PI;
+    const theta = d.dir > 0 ? angle : 180 - angle;
+    sim.current = { theta, v: 0 };
+    setFlip({ dir: d.dir, theta });
+  };
+  const up = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (!d.dir) {
+      if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 12 && e.timeStamp - d.t0 < 500) {
+        const side = e.clientX < window.innerWidth * 0.4 ? -1 : e.clientX > window.innerWidth * 0.6 ? 1 : 0;
+        if (side && canTurn(side)) { sim.current = { theta: 0, v: 0.22 }; run(side, 180); }
+        else if (side > 0) onTap?.(1);
+        else if (!side) onTap?.(0);
+      }
+      return;
+    }
+    const [t1, x1] = d.pts[0], [t2, x2] = d.pts[d.pts.length - 1];
+    const vx = ((x2 - x1) / Math.max(1, t2 - t1)) * -d.dir;
+    const theta = sim.current.theta;
+    const vDeg = (vx / Math.max(40, size.W * Math.sin((Math.max(8, theta) * Math.PI) / 180))) * (180 / Math.PI);
+    sim.current.v = Math.max(-0.6, Math.min(0.6, vDeg));
+    run(d.dir, vx > 0.45 || (theta > 90 && vx > -0.3) ? 180 : 0);
+  };
+
+  const { W, H } = size;
+  const f = flip;
+  const pageAt = (k) => (k >= 0 && k <= last ? urls[k] : null);
+  // forward: the shown page lifts off the next one; back: the previous page comes down onto the shown one
+  const under = f ? (f.dir > 0 ? shown + 1 : shown) : shown;
+  const leafPage = f ? (f.dir > 0 ? shown : shown - 1) : -1;
+  const angle = f ? (f.dir > 0 ? f.theta : 180 - f.theta) : 0;            // how far the leaf has swung over
+  const p = angle / 180;
+  return (
+    <div class="bk-wrap" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div ref={box} class="bk one" style={{ width: `${W}px`, height: `${H}px` }}>
+        <div class="bk-page right" style={{ width: `${W}px`, height: `${H}px`, backgroundImage: pageAt(under) ? `url("${pageAt(under)}")` : 'none' }}>
+          <i class="bk-spine" />
+        </div>
+        {f && <i class="bk-under one" style={{ width: `${W}px`, opacity: Math.sin(p * Math.PI) * 0.55 }} />}
+        {f && W > 0 && (
+          // the leaf fades as it swings past the spine and out of the book
+          <div class="bk-hinge one" style={{ width: `${W}px`, height: `${H}px`, opacity: angle > 110 ? Math.max(0, (180 - angle) / 70) : 1 }}>
+            <Leaf dir={1} theta={angle} W={W} H={H} front={pageAt(leafPage)} back={null} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

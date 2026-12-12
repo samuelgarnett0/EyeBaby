@@ -2293,3 +2293,7 @@ html[data-flick="down"] .baby-name, html[data-flick="down"] .tb-name { animation
 .sr-full.bookview .sr-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 4px 10px 8px; pointer-events: none; }
 .sr-full.bookview .sr-nav .sr-arrow { pointer-events: auto; width: 44px; height: 44px; font-size: 26px; opacity: .55; }
 .sr-full.bookview .sr-nav .story-dots { opacity: .6; }
+/* one page at a time (phone upright): hinged at the left edge */
+.bk.one .bk-page.right { border-radius: 3px 10px 10px 3px; }
+.bk-hinge.one { left: 0; }
+.bk-under.one { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), transparent 55%); }

@@ -12,7 +12,7 @@ import { ProPill, openPro } from '../ui/pro.jsx';
 import { STORIES, AGE_BANDS, storiesFor, bandStories, ageText } from '../lib/stories.js';
 import { useMediaUrl, mediaUrl } from '../lib/media.js';
 import { onBack } from '../lib/nav.js';
-import { BookSpread, wantsSpread, spreadOf, firstOf } from '../ui/BookSpread.jsx';
+import { BookSpread, BookPage, wantsSpread, spreadOf, firstOf } from '../ui/BookSpread.jsx';
 import { setBookView } from '../lib/bookView.js';
 import { filesToPages, createBook, deleteBook, renameBook, bookAsStory, narrationFor, saveNarrationPage, clearNarration, recorderType } from '../lib/storybooks.js';
 
@@ -356,16 +356,6 @@ function CountPage({ page, onDone }) {
   );
 }
 
-function PicturePage({ page, ratio, onSide }) {
-  const stored = useMediaUrl(page.src ? null : page.img);
-  const url = page.src || stored;
-  return (
-    <div class="story-scene picture" style={{ '--ratio': ratio }} onClick={(e) => { const x = e.clientX / window.innerWidth; if (x < 0.4) onSide?.(-1); else if (x > 0.6) onSide?.(1); }}>
-      {url ? <img src={url} alt={page.text || ''} draggable={false} /> : url === false ? <span class="muted">This page isn't on this phone</span> : null}
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- the reader
 
 function Reader({ story, opts }) {
@@ -551,7 +541,7 @@ function Reader({ story, opts }) {
             )}
           </div>
         ) : picture && spread ? <div class="bk-holder"><BookSpread pages={pages} i={i} ratio={ratio} onPage={(n) => setI(n)} onTap={(d) => d > 0 && go(1)} /></div>
-          : picture ? <PicturePage key={i} page={page} ratio={ratio} onSide={go} />
+          : picture ? <div class="bk-holder"><BookPage pages={pages} i={i} ratio={ratio} onPage={(n) => setI(n)} onTap={(d) => d > 0 && go(1)} /></div>
           : page.kind === 'find' ? <FindPage key={i} page={page} onDone={markDone} />
             : page.kind === 'sounds' ? <SoundsPage key={i} page={page} onDone={markDone} />
               : page.kind === 'count' ? <CountPage key={i} page={page} onDone={markDone} />
